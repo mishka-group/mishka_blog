@@ -168,7 +168,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       assert has_element?(view, "#blog-kit-upgrade")
       refute has_element?(view, "#blog-kit-upgrade-report")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-headline", "up to date")
       assert has_element?(view, "#blog-kit-upgrade-current")
@@ -183,7 +183,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(
                view,
@@ -209,7 +209,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       html = view |> element("#blog-kit-upgrade-safe") |> render_click()
 
       assert html =~ "Updated #{@components} components"
@@ -221,7 +221,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       refute has_element?(view, "#blog-kit-upgrade-safe"), "there is still something to update"
 
-      html = view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      html = view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert html =~ "up to date"
 
@@ -237,7 +237,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-choice-0", "blog-post-list")
       assert has_element?(view, "#blog-kit-upgrade-choice-0", "edited here since")
@@ -272,7 +272,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-archived-0", "blog-tag-cloud")
       assert has_element?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
@@ -306,7 +306,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       create_blog_post!(site_id: site.id, status: :published, slug: "shared", language: "en")
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-share-cards")
       view |> element("#blog-kit-upgrade-share-cards-redraw-button") |> render_click()
@@ -363,7 +363,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
     } do
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(
                view,
@@ -401,7 +401,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       for path <- added do
         assert has_element?(view, "#blog-kit-upgrade-pages-absent", path),
@@ -413,7 +413,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
                "#{name} is not named as missing"
       end
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       for path <- added, do: assert(page!(site, path), "Repair did not write #{path}")
       for name <- drawn, do: assert(component!(site, name), "Repair did not install #{name}")
@@ -429,7 +429,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-pages-headline", "create a draft?")
       assert has_element?(view, "#blog-kit-upgrade-pages-behind-0", "/:lang/blog")
@@ -469,7 +469,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       refute has_element?(view, "#blog-kit-upgrade-pages-offer"),
              "a draft of a page this site cannot draw was offered"
@@ -485,7 +485,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       view |> element("#blog-kit-upgrade-pages-offer") |> render_click()
 
       refute has_element?(view, "#blog-kit-upgrade-pages-offer"),
@@ -493,7 +493,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       assert has_element?(view, "#blog-kit-upgrade-pages-waiting-0", "waiting as a draft")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-kit-upgrade-pages-headline", "waiting in the builder")
       assert [_one] = drafts(site, aged)
@@ -627,7 +627,15 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-kit-upgrade-form", %{"site_id" => other.id}) |> render_change()
+      view |> element("#blog-kit-upgrade-site-button") |> render_click()
+      render_async(view)
+
+      view
+      |> element("#blog-kit-upgrade-site-search")
+      |> render_keyup(%{"value" => other.name})
+
+      render_async(view)
+      view |> element("#blog-kit-upgrade-site-option-#{other.id}") |> render_click()
 
       assert has_element?(
                view,
