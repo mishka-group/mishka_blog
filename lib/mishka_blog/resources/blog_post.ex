@@ -1345,6 +1345,8 @@ defmodule MishkaBlog.BlogPost do
         end
 
         field :schema do
+          empty([])
+
           ui do
             label fn -> dgettext("mishka_gervaz", "Schema (JSON)") end
             placeholder ~s([{"@type": "BlogPosting", "name": "My Post"}])
