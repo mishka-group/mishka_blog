@@ -132,7 +132,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
     test "is not the screen a site that has been set up opens on", %{conn: conn, site: site} do
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       refute has_element?(view, "#blog-provision-first-run"),
              "the installer stayed up after it had run"
@@ -153,12 +153,12 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
       assert has_element?(view, "#blog-provision")
-      assert has_element?(view, "#blog-provision-site option[value='#{site.id}']")
+      assert has_element?(view, "#blog-provision-site-button")
 
       html =
         view
-        |> form("#blog-provision-form", %{"site_id" => site.id})
-        |> render_submit()
+        |> form("#blog-provision-form")
+        |> render_submit(%{"site_id" => site.id})
 
       assert html =~
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages."
@@ -189,8 +189,8 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html =
         view
-        |> form("#blog-provision-form", %{"site_id" => site.id})
-        |> render_submit()
+        |> form("#blog-provision-form")
+        |> render_submit(%{"site_id" => site.id})
 
       assert html =~
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages. 1 page created under another name."
@@ -205,8 +205,8 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html =
         view
-        |> form("#blog-provision-form", %{"site_id" => site.id})
-        |> render_submit()
+        |> form("#blog-provision-form")
+        |> render_submit(%{"site_id" => site.id})
 
       # AND THE SECOND PRESS ADDS NOTHING AND RENAMES NOTHING. The page is at its own address now,
       # so what holds it is its PATH — this is a site that has the blog's pages, and saying anything
@@ -237,8 +237,8 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
         html =
           view
-          |> form("#blog-provision-form", %{"site_id" => site.id})
-          |> render_submit()
+          |> form("#blog-provision-form")
+          |> render_submit(%{"site_id" => site.id})
 
         assert html =~ "#{@components} components, #{@pages - 1} pages."
         assert has_element?(view, "#blog-provision-skipped-0", "/:lang/blog")
@@ -265,7 +265,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#blog-provision-clashes"),
              "a held address was reported and not asked about"
@@ -295,7 +295,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       view
       |> form("#blog-provision-clashes", %{"site_id" => site.id, "prefix" => "/mish"})
@@ -316,7 +316,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(
                view,
@@ -349,9 +349,9 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
     test "presses it twice and is told nothing needed doing", %{conn: conn, site: site} do
       {:ok, view, _html} = live(conn, "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
-      html = view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      html = view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       assert html =~ "already has everything the blog ships"
       assert has_element?(view, "#blog-provision-added", "Nothing to add")
@@ -485,7 +485,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
     test "is on every version of every page it writes", %{conn: conn, site: site, admin: admin} do
       {:ok, view, _html} = live(log_in(conn, admin), "/admin/dashboard/blog")
 
-      view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       versions = page_versions(site)
 
@@ -509,7 +509,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       {:ok, view, _html} = live(log_in(conn, admin), "/admin/dashboard/blog")
 
-      html = view |> form("#blog-provision-form", %{"site_id" => site.id}) |> render_submit()
+      html = view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
       assert html =~ "Added"
       assert length(paths(site)) == length(Provision.page_paths())
