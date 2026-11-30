@@ -1345,7 +1345,7 @@ defmodule MishkaBlog.BlogPost do
         end
 
         field :schema do
-          empty([])
+          empty []
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Schema (JSON)") end
