@@ -5,7 +5,7 @@
 defmodule MishkaBlog.MixProject do
   use Mix.Project
 
-  @version "0.0.4"
+  @version "0.0.5"
   @source_url "https://github.com/mishka-group/mishka_blog"
 
   def project do
@@ -72,7 +72,7 @@ defmodule MishkaBlog.MixProject do
       {:ash_oban, "~> 0.10.3"},
       {:ash_json_api, "~> 1.7"},
       {:ash_phoenix, "~> 2.3"},
-      {:ash, "~> 3.38"},
+      {:ash, "~> 3.39 and >= 3.39.1"},
       {:html_sanitize_ex, "~> 1.5"},
       # The RSS and Atom feeds (`MishkaBlog.Feeds.Renderer`) are written with it.
       {:xml_builder, "~> 2.4"},
@@ -89,9 +89,9 @@ defmodule MishkaBlog.MixProject do
       {:oban, "~> 2.24"},
       mishka_dep(:mishka_installer, "~> 0.1.18"),
       {:guarded_struct, "~> 0.1.11"},
-      mishka_dep(:mishka_cms_core, "~> 0.0.7"),
-      mishka_dep(:mishka_gervaz, "~> 0.0.13"),
-      mishka_dep(:mishka_slug, "~> 0.0.3"),
+      mishka_dep(:mishka_cms_core, "~> 0.0.8"),
+      mishka_dep(:mishka_gervaz, "~> 0.0.14"),
+      mishka_dep(:mishka_slug, "~> 0.0.4"),
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.16", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},

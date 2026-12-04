@@ -631,8 +631,8 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       render_async(view)
 
       view
-      |> element("#blog-kit-upgrade-site-search")
-      |> render_keyup(%{"value" => other.name})
+      |> with_target("#blog-kit-upgrade-site")
+      |> render_change("search", %{"query" => other.name})
 
       render_async(view)
       view |> element("#blog-kit-upgrade-site-option-#{other.id}") |> render_click()
