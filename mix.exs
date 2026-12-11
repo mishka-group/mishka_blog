@@ -72,7 +72,7 @@ defmodule MishkaBlog.MixProject do
       {:ash_oban, "~> 0.10.3"},
       {:ash_json_api, "~> 1.7"},
       {:ash_phoenix, "~> 2.3"},
-      {:ash, "~> 3.39 and >= 3.39.1"},
+      {:ash, "~> 3.40 and >= 3.40.1"},
       {:html_sanitize_ex, "~> 1.5"},
       # The RSS and Atom feeds (`MishkaBlog.Feeds.Renderer`) are written with it.
       {:xml_builder, "~> 2.4"},
