@@ -626,9 +626,13 @@ defmodule MishkaBlog.LockFreeReadsTest do
     # none, one or two of them, tags on some posts, and a comment on each post.
     defp draw!(site, spec) do
       categories =
-        Enum.reduce(spec.categories, [], fn %{parent: parent, lock: lock}, made ->
-          made ++ [category!(site, lock, parent_collection_id: id_at(made, parent))]
+        spec.categories
+        |> Stream.with_index()
+        |> Enum.reduce(%{}, fn {%{parent: parent, lock: lock}, index}, made ->
+          Map.put(made, index, category!(site, lock, parent_collection_id: id_at(made, parent)))
         end)
+        |> Enum.sort()
+        |> Enum.map(&elem(&1, 1))
 
       posts =
         for %{lock: lock, filed: filed, status: status} <- spec.posts do
@@ -649,7 +653,7 @@ defmodule MishkaBlog.LockFreeReadsTest do
     end
 
     defp id_at(_made, nil), do: nil
-    defp id_at(made, index), do: Enum.at(made, index).id
+    defp id_at(made, index), do: Map.fetch!(made, index).id
 
     property "a drawn site costs a read and its count, locked or not, whoever reads" do
       check all(
