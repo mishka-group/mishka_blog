@@ -21,6 +21,9 @@ defmodule MishkaBlog.LockFreeReadsTest do
   """
   use MishkaBlog.DataCase, async: false
 
+  import ExUnitProperties
+  import StreamData
+
   alias MishkaBlog.{BlogPost, Collection, Comment, Tag}
   alias MishkaBlog.Plugins.SitemapUrls
   alias MishkaBlog.Provision
@@ -28,6 +31,8 @@ defmodule MishkaBlog.LockFreeReadsTest do
   alias MishkaCmsCore.Runtime.PageEditions
 
   require Ash.Query
+
+  @moduletag :property
 
   @members ["members:read"]
 
@@ -617,35 +622,23 @@ defmodule MishkaBlog.LockFreeReadsTest do
     defp actor(:member, ctx), do: ctx.member
     defp actor(:staff, ctx), do: ctx.staff
 
-    # One site drawn from `seed`: up to five categories in a tree, up to six posts filed under none,
-    # one or two of them, up to three tags, a comment on each post. `locks` is how many of every
-    # ten records name permissions.
-    defp draw!(
-           site,
-           seed,
-           locks,
-           names \\ fn -> [Enum.random(["members:read", "staff:read"])] end
-         ) do
-      :rand.seed(:exsss, {seed, seed * 7 + 1, seed * 13 + 2})
-      lock = fn -> if :rand.uniform(10) <= locks, do: names.(), else: [] end
-
+    # One site built from a drawn `spec` (see `site_gen/2`): categories in a tree, posts filed under
+    # none, one or two of them, tags on some posts, and a comment on each post.
+    defp draw!(site, spec) do
       categories =
-        Enum.reduce(1..:rand.uniform(5), [], fn _n, made ->
-          parent = if made != [] and :rand.uniform(3) > 1, do: Enum.random(made).id, else: nil
-          [category!(site, lock.(), parent_collection_id: parent) | made]
+        Enum.reduce(spec.categories, [], fn %{parent: parent, lock: lock}, made ->
+          made ++ [category!(site, lock, parent_collection_id: id_at(made, parent))]
         end)
 
       posts =
-        for n <- 1..:rand.uniform(6) do
-          filed = categories |> Enum.take_random(:rand.uniform(3) - 1)
-          status = if n > 1 and :rand.uniform(6) == 1, do: :draft, else: :published
-          {post!(site, lock.(), filed, status: status), filed}
+        for %{lock: lock, filed: filed, status: status} <- spec.posts do
+          filed = Enum.map(filed, &Enum.at(categories, &1))
+          {post!(site, lock, filed, status: status), filed}
         end
 
       tags =
-        for _n <- 1..:rand.uniform(3) do
-          attached = posts |> Enum.map(&elem(&1, 0)) |> Enum.take_random(:rand.uniform(3))
-          tag!(site, lock.(), attached)
+        for %{lock: lock, posts: attached} <- spec.tags do
+          tag!(site, lock, Enum.map(attached, &(posts |> Enum.at(&1) |> elem(0))))
         end
 
       comments =
@@ -655,26 +648,38 @@ defmodule MishkaBlog.LockFreeReadsTest do
       %{categories: categories, posts: posts, tags: tags, comments: comments}
     end
 
-    test "a drawn site costs a read and its count, locked or not, whoever reads" do
-      for seed <- 1..12, locks <- [0, 3, 8] do
+    defp id_at(_made, nil), do: nil
+    defp id_at(made, index), do: Enum.at(made, index).id
+
+    property "a drawn site costs a read and its count, locked or not, whoever reads" do
+      check all(
+              locks <- member_of([0, 3, 8]),
+              spec <- site_gen(locks),
+              max_runs: 36
+            ) do
         site = create_site!(active: true)
         member = create_user_with_permissions!(@members, site_id: site.id)
-        draw!(site, seed, locks)
+        draw!(site, spec)
 
         for resource <- [BlogPost, Collection, Tag], actor <- [nil, member] do
           assert asked(fn ->
                    Ash.read!(read_query(resource, :public_list, site, actor), page: @page)
                  end) == 2,
-                 "seed #{seed}, #{locks}/10 locked: #{inspect(resource)} cost a read more"
+                 "#{inspect(resource)} cost a read more, #{drawn(locks, spec)}"
         end
       end
     end
 
-    test "every read is what the rules say, for each kind of reader" do
-      for seed <- 1..40 do
-        locks = Enum.at([0, 0, 1, 2, 4, 8], rem(seed, 6))
+    property "every read is what the rules say, for each kind of reader" do
+      check all(
+              locks <- member_of([0, 0, 1, 2, 4, 8]),
+              spec <- site_gen(locks),
+              other_spec <- site_gen(5),
+              max_runs: 40
+            ) do
         site = create_site!(active: true)
         other = create_site!(active: true)
+        where = drawn(locks, spec)
 
         ctx = %{
           reader: create_user_with_permissions!([], site_id: site.id),
@@ -682,12 +687,12 @@ defmodule MishkaBlog.LockFreeReadsTest do
           staff: create_user_with_permissions!(["staff:read"], site_id: site.id)
         }
 
-        data = draw!(site, seed, locks)
-        draw!(other, seed + 1000, 5)
+        data = draw!(site, spec)
+        draw!(other, other_spec)
         rules = rules(data)
-        assert rules.published != [], "seed #{seed} drew a site with nothing to read"
+        assert rules.published != [], "a site with nothing to read, #{where}"
 
-        check_effective!(site, data, rules, "seed #{seed}, #{locks}/10 locked")
+        check_effective!(site, data, rules, where)
 
         for kind <- @actors do
           check_reader!(
@@ -695,50 +700,34 @@ defmodule MishkaBlog.LockFreeReadsTest do
             data,
             rules,
             actor(kind, ctx),
-            "seed #{seed}, #{kind}, #{locks}/10 locked",
+            "#{kind}, #{where}",
             &opens?(&1, kind)
           )
         end
       end
     end
 
-    @segments ~w(a b c admin api dashboard *)
-
-    defp name_drawn do
-      Enum.map_join(1..:rand.uniform(3), ":", fn _segment -> Enum.random(@segments) end)
-    end
-
     # What the checker, `AccessPermissions`, says, for readers holding names of every shape: what a lock
     # names exactly, what it names with a `*` in its place, the whole `*`, `admin:api:` names, and
     # nothing. A reader is a map of the permissions it holds, which is all the checker asks of one.
-    test "every read is what AccessPermissions says, for readers holding any names" do
-      for seed <- 1..40 do
-        locks = Enum.at([2, 4, 6, 8], rem(seed, 4))
+    property "every read is what AccessPermissions says, for readers holding any names" do
+      check all(
+              locks <- member_of([2, 4, 6, 8]),
+              spec <- site_gen(locks, lock_names_gen()),
+              other_spec <- site_gen(5),
+              held <- held_gen(spec),
+              max_runs: 40
+            ) do
         site = create_site!(active: true)
         other = create_site!(active: true)
+        where = drawn(locks, spec)
 
-        data =
-          draw!(site, seed, locks, fn ->
-            Enum.map(1..:rand.uniform(2), fn _name -> name_drawn() end)
-          end)
-
-        draw!(other, seed + 1000, 5)
+        data = draw!(site, spec)
+        draw!(other, other_spec)
         rules = rules(data)
-        assert rules.published != [], "seed #{seed} drew a site with nothing to read"
-        named = data |> locks_named() |> Enum.shuffle()
-        wild = fn -> named |> Enum.take(1) |> Enum.map(&wildcard_of/1) end
+        assert rules.published != [], "a site with nothing to read, #{where}"
 
-        held = [
-          [],
-          Enum.take(named, 1),
-          Enum.take(named, 3),
-          wild.(),
-          ["*"],
-          Enum.map(1..3, fn _name -> name_drawn() end),
-          Enum.take(named, 1) ++ wild.() ++ [name_drawn()]
-        ]
-
-        check_effective!(site, data, rules, "seed #{seed}, #{locks}/10 locked")
+        check_effective!(site, data, rules, where)
 
         for names <- Enum.uniq(held) do
           reader = %{permissions: Enum.map(names, &%{name: &1})}
@@ -748,7 +737,7 @@ defmodule MishkaBlog.LockFreeReadsTest do
             data,
             rules,
             reader,
-            "seed #{seed}, holding #{inspect(names)}, #{locks}/10 locked",
+            "holding #{inspect(names)}, #{where}",
             &OpenToActor.opens?(&1, reader)
           )
         end
@@ -758,7 +747,7 @@ defmodule MishkaBlog.LockFreeReadsTest do
           data,
           rules,
           nil,
-          "seed #{seed}, a visitor, #{locks}/10 locked",
+          "a visitor, #{where}",
           &OpenToActor.opens?(&1, nil)
         )
       end
@@ -766,9 +755,12 @@ defmodule MishkaBlog.LockFreeReadsTest do
 
     # The sitemap is read for a visitor who is not signed in, so it lists the posts and categories
     # whose lock the checker opens for nobody holding nothing: the ones that name none.
-    test "the sitemap lists what AccessPermissions opens for a visitor" do
-      for seed <- 1..20 do
-        locks = Enum.at([0, 2, 4, 8], rem(seed, 4))
+    property "the sitemap lists what AccessPermissions opens for a visitor" do
+      check all(
+              locks <- member_of([0, 2, 4, 8]),
+              spec <- site_gen(locks, lock_names_gen()),
+              max_runs: 20
+            ) do
         site = create_site!(active: true)
 
         for kind <- [:post, :category] do
@@ -781,11 +773,7 @@ defmodule MishkaBlog.LockFreeReadsTest do
           )
         end
 
-        data =
-          draw!(site, seed, locks, fn ->
-            Enum.map(1..:rand.uniform(2), fn _name -> name_drawn() end)
-          end)
-
+        data = draw!(site, spec)
         rules = rules(data)
 
         expected =
@@ -807,22 +795,8 @@ defmodule MishkaBlog.LockFreeReadsTest do
           SitemapUrls.call(%{site: site, pages: pages, urls: Stream.map([], & &1)})
 
         listed = urls |> Enum.map(&(&1.path |> String.split("/") |> List.last())) |> Enum.sort()
-        assert_same(listed, Enum.sort(expected), "the sitemap, seed #{seed}, #{locks}/10 locked")
+        assert_same(listed, Enum.sort(expected), "the sitemap, #{drawn(locks, spec)}")
       end
-    end
-
-    defp locks_named(data) do
-      [data.categories, Enum.map(data.posts, &elem(&1, 0)), data.tags]
-      |> Enum.concat()
-      |> Enum.flat_map(&(&1.permissions || []))
-      |> Enum.uniq()
-    end
-
-    # A name held with a `*` where its last segment, or a middle one, was.
-    defp wildcard_of(name) do
-      segments = String.split(name, ":")
-      at = :rand.uniform(length(segments)) - 1
-      segments |> List.replace_at(at, "*") |> Enum.join(":")
     end
 
     defp rules(data) do
@@ -1005,5 +979,131 @@ defmodule MishkaBlog.LockFreeReadsTest do
         assert_same(seen, expected, "comments, #{where}")
       end
     end
+  end
+
+  @segments ~w(a b c admin api dashboard *)
+
+  defp drawn(locks, spec), do: "#{locks}/10 locked, drawn #{inspect(spec)}"
+
+  # A site as data: up to five categories in a tree (a parent is an earlier category's index), up to
+  # six posts filed under none, one or two categories, the first always published and the others
+  # draft one time in six, up to three tags on one to three posts. `locks` is how many of every ten
+  # records name permissions, and `names` draws what a lock names.
+  defp site_gen(locks, names \\ lock_names_one_gen()) do
+    lock = lock_gen(locks, names)
+
+    gen all(
+          categories <- categories_gen(lock),
+          posts <- posts_gen(lock, length(categories)),
+          tags <- tags_gen(lock, length(posts))
+        ) do
+      %{categories: categories, posts: posts, tags: tags}
+    end
+  end
+
+  defp lock_gen(0, _names), do: constant([])
+  defp lock_gen(locks, names), do: frequency([{locks, names}, {10 - locks, constant([])}])
+
+  defp lock_names_one_gen, do: map(member_of(["members:read", "staff:read"]), &[&1])
+
+  defp lock_names_gen, do: list_between(name_gen(), 1..2)
+
+  defp name_gen do
+    map(list_between(member_of(@segments), 1..3), &Enum.join(&1, ":"))
+  end
+
+  # A list whose length is drawn in `range` whatever the generation size, so the smallest and the
+  # largest lists are reached from the first run.
+  defp list_between(data, min..max//_) do
+    bind(integer(min..max), &fixed_list(List.duplicate(data, &1)))
+  end
+
+  defp categories_gen(lock) do
+    bind(integer(1..5), fn count ->
+      fixed_list(for index <- 0..(count - 1), do: category_gen(index, lock))
+    end)
+  end
+
+  defp category_gen(index, lock) do
+    parent =
+      case index do
+        0 -> constant(nil)
+        _later -> frequency([{1, constant(nil)}, {2, integer(0..(index - 1))}])
+      end
+
+    fixed_map(%{parent: parent, lock: lock})
+  end
+
+  defp posts_gen(lock, category_count) do
+    bind(integer(1..6), fn count ->
+      fixed_list(for n <- 1..count, do: post_gen(n, lock, category_count))
+    end)
+  end
+
+  defp post_gen(n, lock, category_count) do
+    status =
+      case n do
+        1 -> constant(:published)
+        _later -> frequency([{5, constant(:published)}, {1, constant(:draft)}])
+      end
+
+    fixed_map(%{lock: lock, filed: subset_gen(category_count, 0..2), status: status})
+  end
+
+  defp tags_gen(lock, post_count) do
+    bind(integer(1..3), fn count ->
+      fixed_list(
+        for _n <- 1..count, do: fixed_map(%{lock: lock, posts: subset_gen(post_count, 1..3)})
+      )
+    end)
+  end
+
+  # Indexes below `count`, in no order, as many as `sizes` allows and `count` has.
+  defp subset_gen(0, _sizes), do: constant([])
+
+  defp subset_gen(count, sizes) do
+    bind(shuffle(Enum.to_list(0..(count - 1))), fn shuffled ->
+      map(integer(sizes), &Enum.take(shuffled, &1))
+    end)
+  end
+
+  # The permissions a reader holds: none, one or three names a lock uses, one of them with a `*` in
+  # its place, the whole `*`, three names at random, and a mix of a used one, a `*` one and a new one.
+  defp held_gen(spec) do
+    gen all(
+          named <- shuffle(locks_named(spec)),
+          wild_alone <- wildcard_gen(named),
+          wild_mixed <- wildcard_gen(named),
+          noise <- list_between(name_gen(), 3..3),
+          extra <- name_gen()
+        ) do
+      [
+        [],
+        Enum.take(named, 1),
+        Enum.take(named, 3),
+        wild_alone,
+        ["*"],
+        noise,
+        Enum.take(named, 1) ++ wild_mixed ++ [extra]
+      ]
+    end
+  end
+
+  defp locks_named(spec) do
+    [spec.categories, spec.posts, spec.tags]
+    |> Enum.concat()
+    |> Enum.flat_map(& &1.lock)
+    |> Enum.uniq()
+  end
+
+  # The first name held with a `*` where one of its segments was, or nothing when no lock names any.
+  defp wildcard_gen([]), do: constant([])
+
+  defp wildcard_gen([name | _rest]) do
+    segments = String.split(name, ":")
+
+    map(integer(0..(length(segments) - 1)), fn at ->
+      [segments |> List.replace_at(at, "*") |> Enum.join(":")]
+    end)
   end
 end
