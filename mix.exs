@@ -90,6 +90,7 @@ defmodule MishkaBlog.MixProject do
       mishka_dep(:mishka_installer, "~> 0.1.18"),
       {:guarded_struct, "~> 0.1.11"},
       mishka_dep(:mishka_cms_core, "~> 0.0.8"),
+      {:localize, "~> 1.11.0"},
       mishka_dep(:mishka_gervaz, "~> 0.0.14"),
       mishka_dep(:mishka_slug, "~> 0.0.4"),
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
