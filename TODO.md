@@ -1,3 +1,3 @@
 # TODO
 
-- [ ] Lift the `{:localize, "~> 1.11.0"}` hold in `mix.exs` once a mishka_cms_core release reads `matched_locale_id` (localize 1.12+) and requires the localize it needs: raise blog's `mishka_cms_core` requirement to that release, drop the `localize` line, and resolve the lock from Hex. Tracked in [mishka-group/mishka_cms_core#183](https://github.com/mishka-group/mishka_cms_core/pull/183).
+- [ ] The lock keeps `localize` at 1.11.x: the released mishka_cms_core writes dates in English with localize 1.12+. Do not run `mix deps.update localize` (or `--all` without checking the dates tests) until a mishka_cms_core release reads `matched_locale_id`; then raise blog's `mishka_cms_core` requirement to that release and update the lock from Hex. Tracked in [mishka-group/mishka_cms_core#183](https://github.com/mishka-group/mishka_cms_core/pull/183).
