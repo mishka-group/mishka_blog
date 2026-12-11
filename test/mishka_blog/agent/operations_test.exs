@@ -50,6 +50,15 @@ defmodule MishkaBlog.Agent.OperationsTest do
         do: assert(%Operation{} = Operation.lookup("blog:#{kind}:#{action}"))
   end
 
+  test "reading posts is declared for a tool caller, and keeps no receipt" do
+    assert %Operation{resource: BlogPost, action: :read, master_action: :master_read} =
+             read = Operation.lookup("blog:blog_post:read")
+
+    assert read.required == [:action_committed]
+    assert Ash.Resource.Info.action(BlogPost, :read).type == :read
+    assert Ash.Resource.Info.action(BlogPost, :master_read).type == :read
+  end
+
   describe "blog:blog_post:publish" do
     test "a publish is verified stage by stage, each layer by its own evidence", %{
       site: site,

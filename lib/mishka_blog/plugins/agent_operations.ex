@@ -40,7 +40,15 @@ defmodule MishkaBlog.Plugins.AgentOperations do
   `permanent_destroy`: the row read back (the name and slug the action returned, archived, not
   archived, gone) and the broadcast.
 
-  Reads, views, ratings, bookmarks, comments and followers are not operations here: they are many,
+  ## Reading posts
+
+  `blog:blog_post:read` (`:read`, and `:master_read` for a master) is declared so a tool caller,
+  such as a Mishka Automation workflow, may read the posts of a site as the person it acts as:
+  the posts' own policies decide what they see. It keeps no receipt: `MishkaCmsCore.Agent.Receipts.run/3`
+  takes a changeset, so a read never reaches the bounded store; its one stage says only that the
+  read answered.
+
+  Views, ratings, bookmarks, comments and followers are not operations here: they are many,
   cheap to repeat and would push the writes that matter out of the bounded store.
   """
   use MishkaCmsCore.Agent.Operation
@@ -144,7 +152,19 @@ defmodule MishkaBlog.Plugins.AgentOperations do
                       stages: @written ++ read_back ++ [:broadcast_published],
                       required: @required
                     })
-                )
+                ) ++
+                [
+                  Operation.new!(%{
+                    name: "blog:blog_post:read",
+                    resource: BlogPost,
+                    action: :read,
+                    master_action: :master_read,
+                    visibility: @visibility,
+                    stages: [:dispatched, :action_committed],
+                    required: [:action_committed],
+                    description: "Reads the posts of a site, as the person who asks may see them."
+                  })
+                ]
 
   @impl MishkaCmsCore.Agent.Operation
   def operations, do: @operations
