@@ -25,6 +25,7 @@ defmodule MishkaBlog.ListPagesTest do
   alias MishkaBlog.Provision
   alias MishkaCmsCore.Runtime.Compilers.LiveViewCompiler
   alias MishkaCmsCore.Runtime.LiveViewHelpers
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaCmsCore.Runtime.Page
   alias MishkaCmsCore.Runtime.PageSource, as: CorePageSource
   alias MishkaCmsCore.Runtime.States.{SettingsState, SiteState}
@@ -140,6 +141,14 @@ defmodule MishkaBlog.ListPagesTest do
   end
 
   defp html_classes(html, selector), do: attrs(html, selector, "class")
+
+  defp with_queries(fun) do
+    parent = self()
+    ref = make_ref()
+    queries = queries_while(fn -> send(parent, {ref, fun.()}) end)
+    assert_received {^ref, result}
+    {result, queries}
+  end
 
   defp count(html, selector), do: html |> parsed() |> LazyHTML.query(selector) |> Enum.count()
 
@@ -440,6 +449,41 @@ defmodule MishkaBlog.ListPagesTest do
       assert attrs(html, ~s([data-role="blog-list-cover"] img), "src") == ["/uploads/cover.png"]
       assert count(html, ~s([data-role="blog-list-nocover"])) == 1
       assert text(html, ~s([data-role="blog-list-nocover"])) == ["P"]
+    end
+
+    test "draws a media cover from its variants, lazily, with its size, in one read of the pictures",
+         %{site: site} do
+      covers =
+        for name <- ["harbour", "lighthouse", "dunes"] do
+          path = "/uploads/#{site.id}/media/news/#{name}.jpg"
+
+          create_media!(
+            site_id: site.id,
+            relative_path: path,
+            type: :images,
+            format: "jpg",
+            dimensions: %{width: 4000, height: 3000}
+          )
+
+          publish!(site, "Cover #{name}", featured_image_url: path)
+          path
+        end
+
+      {html, queries} = with_queries(fn -> render_page(site, "/:lang/blog") end)
+      cover = ~s(#blog-posts-cards [data-role="blog-list-cover"] img)
+
+      assert Enum.sort(attrs(html, cover, "src")) ==
+               covers |> Enum.map(&Derivatives.url(&1, :medium)) |> Enum.sort()
+
+      for srcset <- attrs(html, cover, "srcset") do
+        assert srcset =~ ~r{/variants/news/\w+\.jpg/small\.webp 480w}
+        assert srcset =~ ~r{/variants/news/\w+\.jpg/large\.webp 1920w}
+      end
+
+      assert attrs(html, cover, "width") == ["4000", "4000", "4000"]
+      assert attrs(html, cover, "height") == ["3000", "3000", "3000"]
+      assert attrs(html, cover, "loading") == ["lazy", "lazy", "lazy"]
+      assert Enum.count(queries, &(&1 =~ ~s(FROM "media"))) == 1
     end
 
     test "gives a post the same tint wherever it is drawn", %{site: site} do

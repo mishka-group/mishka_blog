@@ -3105,6 +3105,10 @@ defmodule MishkaBlog.BlogPost do
               :string,
               {MishkaCmsCore.Runtime.Resources.Calculations.RenderContent, source: :content}
 
+    # The featured image with its Media row's size and placeholder, one read for the batch: what
+    # the public cover and cards draw their variants from.
+    calculate :featured_image, :map, MishkaBlog.Resources.Calculations.FeaturedImage
+
     # Who may open the post: its own permissions, else its categories'.
     calculate :effective_permissions,
               {:array, :string},
