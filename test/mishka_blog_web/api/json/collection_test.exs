@@ -603,8 +603,8 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
 
         create_collection!(
           site_id: site.id,
-          slug: "#{original.slug}-fa",
-          language: "fa",
+          slug: "#{original.slug}-ar",
+          language: "ar",
           language_group_id: original.id
         )
 
@@ -623,7 +623,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
                  error = Enum.find(errors, &(&1["code"] == "invalid_attribute"))
 
         assert error["detail"] =~
-                 ~r/\AThis is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\.\z/
+                 ~r/\AThis is the original English version\. Its Arabic translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\.\z/
 
         assert Ash.get!(MishkaBlog.Collection, original.id,
                  action: :master_get,

@@ -184,8 +184,8 @@ defmodule MishkaBlogWeb.Test.BloggerMasterProfileLiveTest do
       assert display.(%{site_id: Ash.UUID.generate(), email: "writer@example.com"}) ==
                "writer@example.com"
 
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
-      assert unmarked(display.(master)) == "[fa] the.master@example.com (master)"
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
+      assert unmarked(display.(master)) == "[ar] the.master@example.com (master)"
     end
   end
 

@@ -26,23 +26,24 @@ defmodule MishkaBlog.Test.PublicSlugTest do
     |> Ash.create()
   end
 
-  test "a Persian title on a site with fa and en keeps Persian" do
-    site = site_in(["fa", "en"])
-    assert {:ok, tag} = tag_slug(site, "قیمت‌گذاری نرم‌افزار", "fa")
-    assert tag.slug == "قیمتگذاری-نرمافزار"
+  test "an Arabic title on a site with ar and en keeps Arabic" do
+    site = site_in(["ar", "en"])
+    assert {:ok, tag} = tag_slug(site, "تسعير البرمجيات", "ar")
+    assert tag.slug == "تسعير-البرمجيات"
   end
 
-  test "a Persian title on an English-only site is refused on slug" do
+  test "an Arabic title on an English-only site is refused on slug" do
     site = site_in(["en"])
-    assert {:error, error} = tag_slug(site, "قیمت")
+    assert {:error, error} = tag_slug(site, "تسعير")
     assert [%{field: :slug}] = error.errors
     assert Exception.message(error) =~ "slug"
   end
 
-  test "Arabic yeh and kaf fold to Persian for the language fa" do
-    site = site_in(["fa", "en"])
-    assert {:ok, tag} = tag_slug(site, "كتاب علي", "fa")
-    assert tag.slug == "کتاب-علی"
+  # Urdu writes kaf and yeh as U+06A9 and U+06CC, so Arabic U+0643 and U+064A are folded into them.
+  test "Arabic yeh and kaf fold to the Urdu letters for the language ur" do
+    site = site_in(["ur", "en"])
+    assert {:ok, tag} = tag_slug(site, "كتاب علي", "ur")
+    assert tag.slug == "\u06A9\u062A\u0627\u0628-\u0639\u0644\u06CC"
   end
 
   test "English with accents becomes ASCII and an underscore stays" do
@@ -52,10 +53,10 @@ defmodule MishkaBlog.Test.PublicSlugTest do
   end
 
   test "the options are the ones a form preview reads off the action" do
-    site = site_in(["fa", "en"])
+    site = site_in(["ur", "en"])
 
     changeset =
-      Ash.Changeset.for_create(MishkaBlog.Tag, :create, %{language: "fa"},
+      Ash.Changeset.for_create(MishkaBlog.Tag, :create, %{language: "ur"},
         tenant: site.id,
         authorize?: false
       )
@@ -67,6 +68,6 @@ defmodule MishkaBlog.Test.PublicSlugTest do
       )
 
     assert {:ok, "كتاب"} != MishkaSlug.slugify("كتاب", options)
-    assert {:ok, "کتاب"} = MishkaSlug.slugify("كتاب", options)
+    assert {:ok, "\u06A9\u062A\u0627\u0628"} = MishkaSlug.slugify("كتاب", options)
   end
 end

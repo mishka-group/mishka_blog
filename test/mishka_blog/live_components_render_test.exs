@@ -1140,7 +1140,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     end
 
     # THE SAME EDITION RULE THE REST OF THE KIT FOLLOWS. The report this split came out of was that
-    # clicking `fa` brought every language back "even the Featured"; the strip is its own read now,
+    # clicking `ar` brought every language back "even the Featured"; the strip is its own read now,
     # so it is its own answer to that question.
     test "shows one language when the page names one", %{site: site} do
       english =
@@ -1152,19 +1152,19 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
           published_at: ~U[2026-01-01 00:00:00Z]
         )
 
-      persian =
+      arabic =
         create_blog_post!(
           site_id: site.id,
-          title: "Persian",
-          language: "fa",
+          title: "Arabic",
+          language: "ar",
           language_group_id: english.id,
           status: :published,
           featured: true,
           published_at: ~U[2026-02-01 00:00:00Z]
         )
 
-      {:ok, persian_view, _html} = mount_page(site, "blog-featured-posts", %{language: "fa"})
-      assert titles(persian_view) == [persian.title]
+      {:ok, arabic_view, _html} = mount_page(site, "blog-featured-posts", %{language: "ar"})
+      assert titles(arabic_view) == [arabic.title]
 
       {:ok, english_view, _html} = mount_page(site, "blog-featured-posts", %{language: "en"})
       assert titles(english_view) == ["English"]
@@ -1173,7 +1173,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       assert titles(master_view) == ["English"]
 
       {:ok, every_view, _html} = mount_page(site, "blog-featured-posts", %{language: "all"})
-      assert Enum.sort(titles(every_view)) == Enum.sort(["English", persian.title])
+      assert Enum.sort(titles(every_view)) == Enum.sort(["English", arabic.title])
     end
 
     test "sends a title to the post's own page when the page says where posts live", %{site: site} do
@@ -2017,13 +2017,13 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       members = category!(site, name: "Members", slug: "members", permissions: ["members:read"])
       [open, locked] = publish!(site, ["Open", "Locked"])
       categorize!(locked, members)
-      persian!(site, "In Persian")
+      arabic!(site, "In Arabic")
 
       member = create_user_with_permissions!(["members:read"], site_id: site.id)
 
       assert bar_count(site, %{language: "en"}) == ["1 post"]
       assert bar_count(site, %{language: "en", current_user: member}) == ["2 posts"]
-      assert bar_count(site, %{language: "fa"}) == ["1 post"]
+      assert bar_count(site, %{language: "ar"}) == ["1 post"]
       assert bar_count(site, %{language: "all"}) == ["2 posts"]
       assert open.id != locked.id
     end
@@ -2200,7 +2200,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       assert titles(view) == ["B", "A"]
     end
 
-    # EVERY WORD ON IT IS THE AUTHOR'S. A site written in Persian cannot have "Next" and "Featured"
+    # EVERY WORD ON IT IS THE AUTHOR'S. A site written in Arabic cannot have "Next" and "Featured"
     # in the middle of it, and this component does not own the site's language.
     test "the label attributes replace every English word it ships with", %{site: site} do
       publish!(site, ["A", "B", "C"])
@@ -2214,7 +2214,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
           previous_text: "Ghabli",
           next_text: "Badi",
           last_text: "Akhar",
-          total_text: "neveshte",
+          total_text: "maqala",
           newest_text: "Tazetarin",
           showing_text: "Namayesh",
           of_text: "az",
@@ -2225,7 +2225,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       assert text_of(view, ~s([data-role="blog-list-prev"])) == ["Ghabli"]
       assert text_of(view, ~s([data-role="blog-list-next"])) == ["Badi"]
       assert text_of(view, ~s([data-role="blog-list-last"])) == ["Akhar"]
-      assert text_of(view, ~s([data-role="blog-list-total"])) == ["3 neveshte"]
+      assert text_of(view, ~s([data-role="blog-list-total"])) == ["3 maqala"]
       assert text_of(view, ~s([data-role="blog-list-sort"])) == ["Tazetarin"]
       assert text_of(view, ~s([data-role="blog-list-showing"])) == ["Namayesh 1–2 az 3"]
     end
@@ -2239,11 +2239,11 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       {:ok, worded, _html} =
         mount_page(site, "blog-post-list", %{
           show_total: true,
-          post_text: "neveshte-yek",
-          total_text: "neveshte"
+          post_text: "maqala-yek",
+          total_text: "maqala"
         })
 
-      assert text_of(worded, ~s([data-role="blog-list-total"])) == ["1 neveshte-yek"]
+      assert text_of(worded, ~s([data-role="blog-list-total"])) == ["1 maqala-yek"]
     end
   end
 
@@ -2253,7 +2253,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
   describe "blog-post-list in one language" do
     test "shows one edition of each post by default", %{site: site} do
       master = publish!(site, ["Master"]) |> List.first()
-      translate!(site, master, "fa", "Tarjome")
+      translate!(site, master, "ar", "Tarjama")
 
       {:ok, view, _html} = mount_page(site, "blog-post-list", %{per_page: 10})
 
@@ -2262,72 +2262,72 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     test "shows one language when the page names one", %{site: site} do
       master = publish!(site, ["Master"]) |> List.first()
-      translate!(site, master, "fa", "Tarjome")
+      translate!(site, master, "ar", "Tarjama")
 
       {:ok, view, _html} =
-        mount_page(site, "blog-post-list", %{per_page: 10, language: "fa"})
+        mount_page(site, "blog-post-list", %{per_page: 10, language: "ar"})
 
-      assert titles(view) == ["Tarjome"]
+      assert titles(view) == ["Tarjama"]
     end
 
     test "and every edition when the page asks for all of them", %{site: site} do
       master = publish!(site, ["Master"]) |> List.first()
-      translate!(site, master, "fa", "Tarjome")
+      translate!(site, master, "ar", "Tarjama")
 
       {:ok, view, _html} =
         mount_page(site, "blog-post-list", %{per_page: 10, language: "all"})
 
-      assert Enum.sort(titles(view)) == ["Master", "Tarjome"]
+      assert Enum.sort(titles(view)) == ["Master", "Tarjama"]
     end
 
-    # THE LINKS IT WRITES STAY IN THE PAGE'S MODE. A site addressed as /blog?lang=fa has to carry
-    # that key onto the next page, and a site addressed as /fa/blog already has it in the base and
+    # THE LINKS IT WRITES STAY IN THE PAGE'S MODE. A site addressed as /blog?lang=ar has to carry
+    # that key onto the next page, and a site addressed as /ar/blog already has it in the base and
     # must not be given it twice.
     test "carries the language on its links when the page addresses languages by query", %{
       site: site
     } do
-      persian!(site, "Neveshte")
+      arabic!(site, "Maqala")
 
       {:ok, view, _html} =
         mount_page(site, "blog-post-list", %{
           post_base: "/mish-blog/post",
-          language: "fa",
+          language: "ar",
           lang_param: "lang"
         })
 
       assert [href] = hrefs(view, ~s([data-role="blog-list-title"]))
       assert href =~ "/mish-blog/post/"
-      assert href =~ "lang=fa"
+      assert href =~ "lang=ar"
     end
 
     test "and leaves them alone when the language is already in the path", %{site: site} do
-      persian!(site, "Neveshte")
+      arabic!(site, "Maqala")
 
       {:ok, view, _html} =
-        mount_page(site, "blog-post-list", %{post_base: "/fa/blog/post", language: "fa"})
+        mount_page(site, "blog-post-list", %{post_base: "/ar/blog/post", language: "ar"})
 
       assert [href] = hrefs(view, ~s([data-role="blog-list-title"]))
       refute href =~ "lang=", "the language was appended to a path that already carries it"
     end
 
     # THE HEADING IS READ IN THE PAGE'S LANGUAGE TOO. A slug names one row per site whatever
-    # language it is written in, so `/fa/blog/category/<english slug>` — a link somebody kept, or a
-    # URL somebody typed — headed a Persian page with the English category's name and listed the
-    # nothing that category holds in Persian underneath it.
+    # language it is written in, so `/ar/blog/category/<english slug>` — a link somebody kept, or a
+    # URL somebody typed — headed an Arabic page with the English category's name and listed the
+    # nothing that category holds in Arabic underneath it.
     test "does not head itself with a category written in another one", %{site: site} do
       [post] = publish!(site, ["Ours"])
       categorize!(post, category!(site, name: "OTP Patterns", slug: "otp-patterns"))
 
-      {:ok, asked_in_persian, _html} =
+      {:ok, asked_in_arabic, _html} =
         mount_page(site, "blog-post-list", %{
           collection: "otp-patterns",
-          language: "fa",
+          language: "ar",
           heading: "Latest posts"
         })
 
-      assert text_of(asked_in_persian, ~s([data-role="blog-list-filter-title"])) == []
+      assert text_of(asked_in_arabic, ~s([data-role="blog-list-filter-title"])) == []
 
-      assert text_of(asked_in_persian, ~s([data-role="blog-list-heading"])) == ["Latest posts"]
+      assert text_of(asked_in_arabic, ~s([data-role="blog-list-heading"])) == ["Latest posts"]
 
       {:ok, asked_in_english, _html} =
         mount_page(site, "blog-post-list", %{collection: "otp-patterns", language: "en"})
@@ -2340,10 +2340,10 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       [post] = publish!(site, ["Ours"])
       tag_post!(post, tag!(site, name: "Elixir", slug: "elixir"))
 
-      {:ok, asked_in_persian, _html} =
-        mount_page(site, "blog-post-list", %{tag: "elixir", language: "fa"})
+      {:ok, asked_in_arabic, _html} =
+        mount_page(site, "blog-post-list", %{tag: "elixir", language: "ar"})
 
-      assert text_of(asked_in_persian, ~s([data-role="blog-list-filter-title"])) == []
+      assert text_of(asked_in_arabic, ~s([data-role="blog-list-filter-title"])) == []
 
       {:ok, asked_in_english, _html} =
         mount_page(site, "blog-post-list", %{tag: "elixir", language: "en"})
@@ -2354,47 +2354,47 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     # A page that does not address languages at all still heads itself with the row it was given,
     # whichever language that row is written in.
     test "and heads itself by the slug alone when the page names no language", %{site: site} do
-      persian = persian!(site, "نوشته")
-      categorize!(persian, category!(site, name: "الگوها", slug: "olgooha", language: "fa"))
+      arabic = arabic!(site, "مقالة")
+      categorize!(arabic, category!(site, name: "الأنماط", slug: "anmat", language: "ar"))
 
-      {:ok, view, _html} = mount_page(site, "blog-post-list", %{collection: "olgooha"})
+      {:ok, view, _html} = mount_page(site, "blog-post-list", %{collection: "anmat"})
 
-      assert text_of(view, ~s([data-role="blog-list-filter-title"])) == ["الگوها"]
+      assert text_of(view, ~s([data-role="blog-list-filter-title"])) == ["الأنماط"]
     end
 
     # AND THE LIST AGREES WITH THE HEADING ABOUT WHETHER THAT ROW IS HERE. Posts are filed under a
     # category whatever language either of them is written in, so a category read in one language
-    # and posts read by its slug alone put a Persian article under a heading the component had just
+    # and posts read by its slug alone put an Arabic article under a heading the component had just
     # refused to draw, and the page said "Category" over a list of real posts.
     test "and lists nothing under a category that is not written in that language", %{site: site} do
-      persian = persian!(site, "به فارسی")
-      categorize!(persian, category!(site, name: "OTP Patterns", slug: "otp-patterns"))
+      arabic = arabic!(site, "بالعربية")
+      categorize!(arabic, category!(site, name: "OTP Patterns", slug: "otp-patterns"))
 
-      {:ok, asked_in_persian, _html} =
-        mount_page(site, "blog-post-list", %{collection: "otp-patterns", language: "fa"})
+      {:ok, asked_in_arabic, _html} =
+        mount_page(site, "blog-post-list", %{collection: "otp-patterns", language: "ar"})
 
-      assert titles(asked_in_persian) == []
-      assert text_of(asked_in_persian, ~s([data-role="blog-list-empty"])) != []
+      assert titles(asked_in_arabic) == []
+      assert text_of(asked_in_arabic, ~s([data-role="blog-list-empty"])) != []
 
       {:ok, asked_in_every, _html} =
         mount_page(site, "blog-post-list", %{collection: "otp-patterns", language: "all"})
 
-      assert titles(asked_in_every) == ["به فارسی"]
+      assert titles(asked_in_every) == ["بالعربية"]
     end
 
     test "nor under a tag that is not", %{site: site} do
-      persian = persian!(site, "به فارسی")
-      tag_post!(persian, tag!(site, name: "Elixir", slug: "elixir"))
+      arabic = arabic!(site, "بالعربية")
+      tag_post!(arabic, tag!(site, name: "Elixir", slug: "elixir"))
 
-      {:ok, asked_in_persian, _html} =
-        mount_page(site, "blog-post-list", %{tag: "elixir", language: "fa"})
+      {:ok, asked_in_arabic, _html} =
+        mount_page(site, "blog-post-list", %{tag: "elixir", language: "ar"})
 
-      assert titles(asked_in_persian) == []
+      assert titles(asked_in_arabic) == []
 
       {:ok, asked_in_every, _html} =
         mount_page(site, "blog-post-list", %{tag: "elixir", language: "all"})
 
-      assert titles(asked_in_every) == ["به فارسی"]
+      assert titles(asked_in_every) == ["بالعربية"]
     end
   end
 
@@ -2471,37 +2471,37 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     test "shows one language's tags when the page names one", %{site: site} do
       english = tagged!(site, "Elixir", "elixir")
-      persian = tag!(site, name: "اکسیر", slug: "eksir", language: "fa")
-      tag_post!(persian!(site, "A"), persian)
+      arabic = tag!(site, name: "إكسير", slug: "iliksir", language: "ar")
+      tag_post!(arabic!(site, "A"), arabic)
 
-      {:ok, view, _html} = mount_page(site, "blog-tag-cloud", %{language: "fa"})
+      {:ok, view, _html} = mount_page(site, "blog-tag-cloud", %{language: "ar"})
 
-      assert text_of(view, ~s([data-role="blog-tag"])) == [persian.name]
+      assert text_of(view, ~s([data-role="blog-tag"])) == [arabic.name]
 
       {:ok, master, _html} = mount_page(site, "blog-tag-cloud")
 
       assert Enum.sort(text_of(master, ~s([data-role="blog-tag"]))) ==
-               Enum.sort([english.name, persian.name]),
+               Enum.sort([english.name, arabic.name]),
              "both are masters of their own group, so both belong in the default"
     end
 
     # EMPTY IN THIS LANGUAGE IS EMPTY. The count beside a tag is of every post filed under it, so
-    # hiding by that number offered a Persian reader a tag whose only public post is English — and
-    # the page it opens, listing Persian posts, has nothing on it.
+    # hiding by that number offered an Arabic reader a tag whose only public post is English — and
+    # the page it opens, listing Arabic posts, has nothing on it.
     test "and leaves out a tag with nothing published in that language", %{site: site} do
-      carrying = tag!(site, name: "اکسیر", slug: "eksir", language: "fa")
-      tag_post!(persian!(site, "به فارسی"), carrying)
+      carrying = tag!(site, name: "إكسير", slug: "iliksir", language: "ar")
+      tag_post!(arabic!(site, "بالعربية"), carrying)
 
-      english_only = tag!(site, name: "فونیکس", slug: "phoenix-fa", language: "fa")
+      english_only = tag!(site, name: "فينيكس", slug: "phoenix-ar", language: "ar")
       [english] = publish!(site, ["In English"])
       tag_post!(english, english_only)
 
-      {:ok, view, _html} = mount_page(site, "blog-tag-cloud", %{language: "fa"})
+      {:ok, view, _html} = mount_page(site, "blog-tag-cloud", %{language: "ar"})
 
       assert text_of(view, ~s([data-role="blog-tag"])) == [carrying.name]
 
       {:ok, showing_all, _html} =
-        mount_page(site, "blog-tag-cloud", %{language: "fa", hide_empty: false})
+        mount_page(site, "blog-tag-cloud", %{language: "ar", hide_empty: false})
 
       assert Enum.sort(text_of(showing_all, ~s([data-role="blog-tag"]))) ==
                Enum.sort([carrying.name, english_only.name])
@@ -2656,46 +2656,46 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     test "shows one language's categories when the page names one", %{site: site} do
       filed!(site, "OTP", "otp")
-      persian = category!(site, name: "الگوها", slug: "olgooha", language: "fa")
-      categorize!(persian!(site, "A"), persian)
+      arabic = category!(site, name: "الأنماط", slug: "anmat", language: "ar")
+      categorize!(arabic!(site, "A"), arabic)
 
-      {:ok, view, _html} = mount_page(site, "blog-category-list", %{language: "fa"})
+      {:ok, view, _html} = mount_page(site, "blog-category-list", %{language: "ar"})
 
-      assert text_of(view, ~s([data-role="blog-category-name"])) == [persian.name]
+      assert text_of(view, ~s([data-role="blog-category-name"])) == [arabic.name]
     end
 
-    # A PERSIAN SIDEBAR IS PERSIAN ALL THE WAY DOWN. The titles under a category were read without
-    # the language the categories themselves were chosen by, so a Persian menu listed English
-    # articles under Persian headings.
+    # A ARABIC SIDEBAR IS ARABIC ALL THE WAY DOWN. The titles under a category were read without
+    # the language the categories themselves were chosen by, so an Arabic menu listed English
+    # articles under Arabic headings.
     test "and only that language's posts underneath them", %{site: site} do
-      persian = category!(site, name: "الگوها", slug: "olgooha", language: "fa")
-      categorize!(persian!(site, "به فارسی"), persian)
+      arabic = category!(site, name: "الأنماط", slug: "anmat", language: "ar")
+      categorize!(arabic!(site, "بالعربية"), arabic)
       [english] = publish!(site, ["In English"])
-      categorize!(english, persian)
+      categorize!(english, arabic)
 
       {:ok, view, _html} =
-        mount_page(site, "blog-category-list", %{language: "fa", posts_per_category: 5})
+        mount_page(site, "blog-category-list", %{language: "ar", posts_per_category: 5})
 
-      assert text_of(view, ~s([data-role="blog-category-post"])) == ["به فارسی"]
+      assert text_of(view, ~s([data-role="blog-category-post"])) == ["بالعربية"]
     end
 
     # EMPTY IN THIS LANGUAGE IS EMPTY, and `hide_empty` is on unless an author turns it off: the
-    # count it used to hide by is of every post filed under the category, so a Persian reader was
+    # count it used to hide by is of every post filed under the category, so an Arabic reader was
     # offered a category whose only public post is English and whose page opens with nothing on it.
     test "and leaves out a category with nothing published in that language", %{site: site} do
-      holding = category!(site, name: "الگوها", slug: "olgooha", language: "fa")
-      categorize!(persian!(site, "به فارسی"), holding)
+      holding = category!(site, name: "الأنماط", slug: "anmat", language: "ar")
+      categorize!(arabic!(site, "بالعربية"), holding)
 
-      english_only = category!(site, name: "فونیکس", slug: "phoenix-fa", language: "fa")
+      english_only = category!(site, name: "فينيكس", slug: "phoenix-ar", language: "ar")
       [english] = publish!(site, ["In English"])
       categorize!(english, english_only)
 
-      {:ok, view, _html} = mount_page(site, "blog-category-list", %{language: "fa"})
+      {:ok, view, _html} = mount_page(site, "blog-category-list", %{language: "ar"})
 
       assert text_of(view, ~s([data-role="blog-category-name"])) == [holding.name]
 
       {:ok, showing_all, _html} =
-        mount_page(site, "blog-category-list", %{language: "fa", hide_empty: false})
+        mount_page(site, "blog-category-list", %{language: "ar", hide_empty: false})
 
       assert Enum.sort(text_of(showing_all, ~s([data-role="blog-category-name"]))) ==
                Enum.sort([holding.name, english_only.name])
@@ -2736,23 +2736,23 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     end
 
     # AND THE PARENT IS A SLUG LIKE ANY OTHER, read in the language the rest of this menu is read in.
-    # A slug is unique per SITE and not per language, so a Persian menu given the English parent's
+    # A slug is unique per SITE and not per language, so an Arabic menu given the English parent's
     # slug answered with whatever happens to hang under the English row.
     test "and takes the named parent in the page's own language", %{site: site} do
       english = category!(site, name: "Parent", slug: "parent")
 
       child =
         category!(site,
-          name: "فرزند",
+          name: "فرع",
           slug: "farzand",
-          language: "fa",
+          language: "ar",
           parent_collection_id: english.id
         )
 
-      categorize!(persian!(site, "به فارسی"), child)
+      categorize!(arabic!(site, "بالعربية"), child)
 
       {:ok, view, _html} =
-        mount_page(site, "blog-category-list", %{parent: "parent", language: "fa"})
+        mount_page(site, "blog-category-list", %{parent: "parent", language: "ar"})
 
       assert text_of(view, ~s([data-role="blog-category-name"])) == []
       assert text_of(view, ~s([data-role="blog-category-empty"])) != []
@@ -2815,7 +2815,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     # language pills under its text, whatever translations the post has.
     test "draws no language pills of its own, whatever translations the post has", %{site: site} do
       [master] = publish!(site, ["Master"])
-      translate!(site, master, "fa", "Tarjome")
+      translate!(site, master, "ar", "Tarjama")
 
       {:ok, view, html} =
         mount_page(site, "blog-post-detail", %{slug: master.slug, post_base: "/:lang/blog"})
@@ -2825,23 +2825,23 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       refute html =~ "hreflang"
     end
 
-    # A PERSIAN POST READ LEFT TO RIGHT is not a styling detail — punctuation lands on the wrong
+    # A ARABIC POST READ LEFT TO RIGHT is not a styling detail — punctuation lands on the wrong
     # side of every sentence in it.
     test "reads right to left when the post is written that way", %{site: site} do
-      persian =
+      arabic =
         create_blog_post!(
           site_id: site.id,
-          title: "نوشته",
+          title: "مقالة",
           status: :published,
-          language: "fa",
+          language: "ar",
           published_at: ~U[2026-01-01 00:00:00Z]
         )
 
-      {:ok, view, _html} = mount_page(site, "blog-post-detail", %{slug: persian.slug})
+      {:ok, view, _html} = mount_page(site, "blog-post-detail", %{slug: arabic.slug})
 
       assert has_element?(
                view,
-               ~s(article[data-role="blog-detail-article"][dir="rtl"][lang="fa"])
+               ~s(article[data-role="blog-detail-article"][dir="rtl"][lang="ar"])
              )
 
       [english] = publish!(site, ["English"])
@@ -2939,16 +2939,16 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
   # A SLUG BELONGS TO ONE EDITION, and a page in one language answers for that edition alone.
   describe "blog-post-detail in one language" do
-    # Without this the English article also answers at /fa/blog/<its slug> — the same piece writing
-    # itself out inside a Persian page, right to left, and nothing anywhere saying the URL was
+    # Without this the English article also answers at /ar/blog/<its slug> — the same piece writing
+    # itself out inside an Arabic page, right to left, and nothing anywhere saying the URL was
     # wrong.
     test "does not serve a post written in another one", %{site: site} do
       [english] = publish!(site, ["English post"])
 
-      {:ok, asked_in_persian, _html} =
-        mount_page(site, "blog-post-detail", %{slug: english.slug, language: "fa"})
+      {:ok, asked_in_arabic, _html} =
+        mount_page(site, "blog-post-detail", %{slug: english.slug, language: "ar"})
 
-      assert has_element?(asked_in_persian, ~s([data-role="blog-detail-missing"]))
+      assert has_element?(asked_in_arabic, ~s([data-role="blog-detail-missing"]))
 
       {:ok, asked_in_english, _html} =
         mount_page(site, "blog-post-detail", %{slug: english.slug, language: "en"})
@@ -2958,31 +2958,31 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     # A page that does not address languages at all still has to open every post it is given.
     test "and takes the post by slug alone when the page names no language", %{site: site} do
-      persian = persian!(site, "نوشته")
+      arabic = arabic!(site, "مقالة")
 
-      {:ok, view, _html} = mount_page(site, "blog-post-detail", %{slug: persian.slug})
+      {:ok, view, _html} = mount_page(site, "blog-post-detail", %{slug: arabic.slug})
 
-      assert text_of(view, ~s([data-role="blog-detail-title"])) == ["نوشته"]
+      assert text_of(view, ~s([data-role="blog-detail-title"])) == ["مقالة"]
     end
 
     test "and fills the same capture on a tag and a category from the row it links to", %{
       site: site
     } do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
-      persian = persian!(site, "نوشته")
-      tag_post!(persian, tag!(site, name: "اکسیر", slug: "eksir", language: "fa"))
-      categorize!(persian, category!(site, name: "الگوها", slug: "olgooha", language: "fa"))
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "ar"], site_id: site.id)
+      arabic = arabic!(site, "مقالة")
+      tag_post!(arabic, tag!(site, name: "إكسير", slug: "iliksir", language: "ar"))
+      categorize!(arabic, category!(site, name: "الأنماط", slug: "anmat", language: "ar"))
 
       {:ok, view, _html} =
         mount_page(site, "blog-post-detail", %{
-          slug: persian.slug,
-          language: "fa",
+          slug: arabic.slug,
+          language: "ar",
           tag_base: "/:lang/blog/tag",
           category_base: "/:lang/blog/category"
         })
 
-      assert hrefs(view, ~s([data-role="blog-detail-tag"])) == ["/fa/blog/tag/eksir"]
-      assert hrefs(view, ~s([data-role="blog-detail-category"])) == ["/fa/blog/category/olgooha"]
+      assert hrefs(view, ~s([data-role="blog-detail-tag"])) == ["/ar/blog/tag/iliksir"]
+      assert hrefs(view, ~s([data-role="blog-detail-category"])) == ["/ar/blog/category/anmat"]
     end
 
     # AND EACH ROW STILL ANSWERS TO ITS OWN NAME. The two rows of an article are one component
@@ -3069,9 +3069,9 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
   describe "a base written with the lang capture" do
     for mode <- ~w(prefix_others prefix_all) do
       test "sends each post to its own language, in #{mode}", %{site: site} do
-        publishes_persian!(site, unquote(mode))
+        publishes_arabic!(site, unquote(mode))
         [english] = publish!(site, ["English"])
-        persian = persian!(site, "نوشته")
+        arabic = arabic!(site, "مقالة")
 
         {:ok, view, _html} =
           mount_page(site, "blog-post-list", %{
@@ -3083,25 +3083,25 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
         assert Enum.sort(hrefs(view, ~s([data-role="blog-list-title"]))) ==
                  Enum.sort([
                    english(unquote(mode), "/blog/#{english.slug}"),
-                   "/fa/blog/#{persian.slug}"
+                   "/ar/blog/#{arabic.slug}"
                  ])
       end
 
       test "and each tag and category to theirs, in #{mode}", %{site: site} do
-        publishes_persian!(site, unquote(mode))
+        publishes_arabic!(site, unquote(mode))
         tagged!(site, "Elixir", "elixir")
-        persian_tag = tag!(site, name: "اکسیر", slug: "eksir", language: "fa")
-        tag_post!(persian!(site, "نوشته"), persian_tag)
+        arabic_tag = tag!(site, name: "إكسير", slug: "iliksir", language: "ar")
+        tag_post!(arabic!(site, "مقالة"), arabic_tag)
 
         {:ok, tags, _html} =
           mount_page(site, "blog-tag-cloud", %{language: "all", tag_base: "/:lang/blog/tag"})
 
         assert Enum.sort(hrefs(tags, ~s([data-role="blog-tag"]))) ==
-                 Enum.sort([english(unquote(mode), "/blog/tag/elixir"), "/fa/blog/tag/eksir"])
+                 Enum.sort([english(unquote(mode), "/blog/tag/elixir"), "/ar/blog/tag/iliksir"])
 
         filed!(site, "OTP", "otp")
-        persian_category = category!(site, name: "الگوها", slug: "olgooha", language: "fa")
-        categorize!(persian!(site, "دیگر"), persian_category)
+        arabic_category = category!(site, name: "الأنماط", slug: "anmat", language: "ar")
+        categorize!(arabic!(site, "آخر"), arabic_category)
 
         {:ok, categories, _html} =
           mount_page(site, "blog-category-list", %{
@@ -3112,7 +3112,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
         assert Enum.sort(hrefs(categories, ~s([data-role="blog-category-name"]))) ==
                  Enum.sort([
                    english(unquote(mode), "/blog/category/otp"),
-                   "/fa/blog/category/olgooha"
+                   "/ar/blog/category/anmat"
                  ])
       end
 
@@ -3121,7 +3121,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       # redirects away from would cost every reader a hop.
       test "and a base written under the first language is that language's address, in #{mode}",
            %{site: site} do
-        publishes_persian!(site, unquote(mode))
+        publishes_arabic!(site, unquote(mode))
         tagged!(site, "Elixir", "elixir")
 
         {:ok, view, _html} = mount_page(site, "blog-tag-cloud", %{tag_base: "/en/blog/tag"})
@@ -3138,9 +3138,9 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     # that only leads somewhere — a card's read link, the permalink — is not drawn at all.
     test "draws every row with no address as a word, and no link to nothing", %{site: site} do
       {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en"], site_id: site.id)
-      persian = persian!(site, "نوشته")
-      tag_post!(persian, tag!(site, name: "اکسیر", slug: "eksir", language: "fa"))
-      categorize!(persian, category!(site, name: "الگوها", slug: "olgooha", language: "fa"))
+      arabic = arabic!(site, "مقالة")
+      tag_post!(arabic, tag!(site, name: "إكسير", slug: "iliksir", language: "ar"))
+      categorize!(arabic, category!(site, name: "الأنماط", slug: "anmat", language: "ar"))
       listed = %{per_page: 10, language: "all", post_base: "/:lang/blog"}
 
       for {name, given, roles} <- [
@@ -3154,7 +3154,7 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
                post_base: "/:lang/blog",
                posts_per_category: 1
              }, ["blog-category-name", "blog-category-post"]},
-            {"blog-post-detail", %{slug: persian.slug, base: "/blog", post_base: "/:lang/blog"},
+            {"blog-post-detail", %{slug: arabic.slug, base: "/blog", post_base: "/:lang/blog"},
              ["blog-detail-title"]}
           ] do
         {:ok, view, _html} = mount_page(site, name, given)
@@ -3175,9 +3175,9 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       end
 
       {:ok, search, _html} = mount_page(site, "blog-post-search", %{post_base: "/:lang/blog"})
-      search |> form(~s(#one form), %{"q" => "نوشته"}) |> render_change()
+      search |> form(~s(#one form), %{"q" => "مقالة"}) |> render_change()
 
-      assert text_of(search, ~s([data-role="blog-search-result"])) == ["نوشته"]
+      assert text_of(search, ~s([data-role="blog-search-result"])) == ["مقالة"]
       assert text_of(search, ~s([data-role="blog-search-result"] a)) == []
     end
 
@@ -3185,17 +3185,17 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     # `site.languages` alone — so it is drawn as a word rather than linked to a 404.
     test "and draws a row in a language the site does not publish as a word", %{site: site} do
       {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en"], site_id: site.id)
-      persian = persian!(site, "نوشته")
-      tag_post!(persian, tag!(site, name: "اکسیر", slug: "eksir", language: "fa"))
+      arabic = arabic!(site, "مقالة")
+      tag_post!(arabic, tag!(site, name: "إكسير", slug: "iliksir", language: "ar"))
 
       {:ok, view, _html} =
         mount_page(site, "blog-post-detail", %{
-          slug: persian.slug,
-          language: "fa",
+          slug: arabic.slug,
+          language: "ar",
           tag_base: "/:lang/blog/tag"
         })
 
-      assert text_of(view, ~s([data-role="blog-detail-tag"])) == ["#اکسیر"]
+      assert text_of(view, ~s([data-role="blog-detail-tag"])) == ["#إكسير"]
       assert hrefs(view, ~s([data-role="blog-detail-tag"])) == []
     end
   end
@@ -3372,13 +3372,13 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     # gives it: English, the first, unprefixed while the site leaves it so.
     for mode <- ~w(prefix_others prefix_all) do
       test "and sends them to the sign-in page in the post's language, in #{mode}", %{site: site} do
-        publishes_persian!(site, unquote(mode))
+        publishes_arabic!(site, unquote(mode))
         [english] = publish!(site, ["Ours"])
-        persian = persian!(site, "نوشته")
+        arabic = arabic!(site, "مقالة")
 
         for {post, address} <- [
               {english, english(unquote(mode), "/auth")},
-              {persian, "/fa/auth"}
+              {arabic, "/ar/auth"}
             ] do
           {:ok, view, _html} = mount_page(site, "blog-post-comments", %{slug: post.slug})
 
@@ -3514,24 +3514,24 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     end
 
     # THE SAME RULE THE ARTICLE ABOVE IT FOLLOWS. These two sit on one page, `/:lang/blog/:slug`,
-    # and the detail block serves the edition the URL's language names — so at /fa/blog/<english
+    # and the detail block serves the edition the URL's language names — so at /ar/blog/<english
     # slug> it says the post is not there while this one, resolving the slug alone, went on to
-    # publish that article's conversation underneath it and to offer a signed-in Persian reader a
+    # publish that article's conversation underneath it and to offer a signed-in Arabic reader a
     # box that writes onto the English post.
     test "does not open the conversation of an edition in another language", %{site: site} do
       [english] = publish!(site, ["English post"])
       comment!(site, english, content: "Well put.")
       user = create_user!()
 
-      {:ok, asked_in_persian, _html} =
+      {:ok, asked_in_arabic, _html} =
         mount_page(site, "blog-post-comments", %{
           slug: english.slug,
-          language: "fa",
+          language: "ar",
           current_user: user
         })
 
-      assert text_of(asked_in_persian, ~s([data-role="blog-comment-body"])) == []
-      refute has_element?(asked_in_persian, ~s([data-role="blog-comments-form"]))
+      assert text_of(asked_in_arabic, ~s([data-role="blog-comment-body"])) == []
+      refute has_element?(asked_in_arabic, ~s([data-role="blog-comments-form"]))
 
       {:ok, asked_in_english, _html} =
         mount_page(site, "blog-post-comments", %{
@@ -3545,12 +3545,12 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     # A page that does not address languages at all still has to open every post it is given.
     test "and takes the post by slug alone when the page names no language", %{site: site} do
-      persian = persian!(site, "نوشته")
-      comment!(site, persian, content: "خوب بود")
+      arabic = arabic!(site, "مقالة")
+      comment!(site, arabic, content: "كان جيدا")
 
-      {:ok, view, _html} = mount_page(site, "blog-post-comments", %{slug: persian.slug})
+      {:ok, view, _html} = mount_page(site, "blog-post-comments", %{slug: arabic.slug})
 
-      assert text_of(view, ~s([data-role="blog-comment-body"])) == ["خوب بود"]
+      assert text_of(view, ~s([data-role="blog-comment-body"])) == ["كان جيدا"]
     end
 
     # AN EMPTY CARD RATHER THAN A LABELLED ONE. Every other block here is drawn only where there is
@@ -3560,14 +3560,14 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     test "does not head a conversation that is not there", %{site: site} do
       [english] = publish!(site, ["English post"])
 
-      {:ok, asked_in_persian, _html} =
+      {:ok, asked_in_arabic, _html} =
         mount_page(site, "blog-post-comments", %{
           slug: english.slug,
-          language: "fa",
+          language: "ar",
           heading: "Comments"
         })
 
-      assert text_of(asked_in_persian, ~s([data-role="blog-comments-heading"])) == []
+      assert text_of(asked_in_arabic, ~s([data-role="blog-comments-heading"])) == []
 
       {:ok, asked_in_english, _html} =
         mount_page(site, "blog-post-comments", %{
@@ -4197,21 +4197,21 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
     test "builds every address in the page's language, at the place the site's mode puts it", %{
       site: site
     } do
-      publishes_persian!(site, "prefix_others")
+      publishes_arabic!(site, "prefix_others")
 
       {:ok, view, _html} =
         mount_page(site, "blog-people", %{
-          language: "fa",
+          language: "ar",
           author_base: "/:lang/blog/author",
           team_base: "/:lang/blog/team"
         })
 
       assert hrefs(view, ~s([data-role="blog-people-team-name"])) == [
-               "/fa/blog/team/core",
-               "/fa/blog/team/empty"
+               "/ar/blog/team/core",
+               "/ar/blog/team/empty"
              ]
 
-      assert hrefs(view, ~s([data-role="blog-people-member"] a)) == ["/fa/blog/author/ada"]
+      assert hrefs(view, ~s([data-role="blog-people-member"] a)) == ["/ar/blog/author/ada"]
     end
 
     test "draws every name as a word where the page gave it no base", %{site: site} do
@@ -4321,24 +4321,24 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
   defp labels(view, selector),
     do: view |> text_of(selector) |> Enum.map(&(&1 |> String.split() |> Enum.join(" ")))
 
-  defp persian!(site, title) do
+  defp arabic!(site, title) do
     create_blog_post!(
       site_id: site.id,
       title: title,
       status: :published,
-      language: "fa",
+      language: "ar",
       published_at: ~U[2026-01-01 00:00:00Z]
     )
   end
 
-  # English and Persian on `site`, its addresses named in `mode`.
-  defp publishes_persian!(site, mode) do
+  # English and Arabic on `site`, its addresses named in `mode`.
+  defp publishes_arabic!(site, mode) do
     on_exit(fn ->
       SettingsState.delete(site.id, "site.languages")
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "ar"], site_id: site.id)
     {:ok, _} = MishkaCmsCore.Settings.put("site.language_urls", mode, site_id: site.id)
   end
 

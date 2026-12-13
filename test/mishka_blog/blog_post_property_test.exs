@@ -839,7 +839,7 @@ defmodule MishkaBlog.Test.BlogPostPropertyTest do
     end
 
     defp valid_language_generator do
-      member_of(["en", "fa", "ar", "ru", "es", "fr", "de", "ja", "zh"])
+      member_of(["en", "he", "ar", "ru", "es", "fr", "de", "ja", "zh"])
     end
 
     defp valid_seo_tag_generator do

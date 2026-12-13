@@ -37,14 +37,14 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
     {:ok, site: site}
   end
 
-  # English and Persian on `site`, its addresses named in `mode`.
+  # English and Arabic on `site`, its addresses named in `mode`.
   defp in_mode!(site, mode) do
     on_exit(fn ->
       SettingsState.delete(site.id, "site.languages")
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
     {:ok, _} = Settings.put("site.language_urls", mode, site_id: site.id)
   end
 
@@ -157,9 +157,9 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
       assert paths(site) ==
                Enum.sort([
                  english(mode, "/blog/author/shahryar"),
-                 "/fa/blog/author/shahryar",
+                 "/ar/blog/author/shahryar",
                  english(mode, "/blog/team/core"),
-                 "/fa/blog/team/core"
+                 "/ar/blog/team/core"
                ])
     end
 
@@ -211,7 +211,7 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
       mode: mode
     } do
       item_page!(site, :post)
-      persian = post!(site, :published, language: "fa")
+      arabic = post!(site, :published, language: "ar")
       english = post!(site, :published)
       core = %{path: "/about", lastmod: nil}
 
@@ -225,7 +225,7 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
                      lastmod: english.updated_at,
                      images: []
                    },
-                   %{path: "/fa/blog/#{persian.slug}", lastmod: persian.updated_at, images: []}
+                   %{path: "/ar/blog/#{arabic.slug}", lastmod: arabic.updated_at, images: []}
                  ],
                  & &1.path
                )
@@ -324,11 +324,11 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
     end
 
     test "a post page written in one language lists that language's posts alone", %{site: site} do
-      item_page!(site, :post, extra: %{}, language: "fa")
-      persian = post!(site, :published, language: "fa")
+      item_page!(site, :post, extra: %{}, language: "ar")
+      arabic = post!(site, :published, language: "ar")
       post!(site, :published)
 
-      assert paths(site) == ["/fa/blog/#{persian.slug}"]
+      assert paths(site) == ["/ar/blog/#{arabic.slug}"]
     end
 
     test "none is listed while no page answers the post path", %{site: site} do
@@ -375,18 +375,18 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
       item_page!(site, :tag)
 
       english = post!(site, :published)
-      persian = post!(site, :published, language: "fa")
+      arabic = post!(site, :published, language: "ar")
 
       filled = create_collection!(site_id: site.id, status: :active, language: "en")
       create_post_collection!(post_id: english.id, collection_id: filled.id)
-      empty = create_collection!(site_id: site.id, status: :active, language: "fa")
+      empty = create_collection!(site_id: site.id, status: :active, language: "ar")
 
-      tag = create_blog_tag!(site_id: site.id, language: "fa")
-      create_post_tag!(post_id: persian.id, tag_id: tag.id)
+      tag = create_blog_tag!(site_id: site.id, language: "ar")
+      create_post_tag!(post_id: arabic.id, tag_id: tag.id)
 
       assert site |> urls() |> Map.new(&{&1.path, &1.lastmod}) == %{
                english(mode, "/blog/category/#{filled.slug}") => filled.updated_at,
-               "/fa/blog/category/#{empty.slug}" => empty.updated_at
+               "/ar/blog/category/#{empty.slug}" => empty.updated_at
              }
     end
 
@@ -420,7 +420,7 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
 
       posts = [
         post!(site, :published, permissions: ["members:read"]),
-        post!(site, :published, language: "fa"),
+        post!(site, :published, language: "ar"),
         post!(site, :draft)
       ]
 
@@ -472,7 +472,7 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
       indexed =
         create_blog_tag!(site_id: site.id, language: "en", seo_tags: robots("index, follow"))
 
-      following = create_blog_tag!(site_id: site.id, language: "fa", seo_tags: robots("follow"))
+      following = create_blog_tag!(site_id: site.id, language: "ar", seo_tags: robots("follow"))
 
       for overrides <- [
             [seo_tags: robots("noindex, follow")],
@@ -485,7 +485,7 @@ defmodule MishkaBlog.Plugins.SitemapUrlsTest do
 
       assert site |> urls() |> Map.new(&{&1.path, &1.lastmod}) == %{
                english(mode, "/blog/tag/#{indexed.slug}") => indexed.updated_at,
-               "/fa/blog/tag/#{following.slug}" => following.updated_at
+               "/ar/blog/tag/#{following.slug}" => following.updated_at
              }
     end
   end

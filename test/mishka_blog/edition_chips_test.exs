@@ -25,21 +25,21 @@ defmodule MishkaBlog.Test.EditionChipsTest do
       record = %{id: "a", language: "en", language_group_id: "a"}
 
       siblings =
-        for {id, language} <- [{"c", "fa"}, {"b", "ar"}, {"a", "en"}],
+        for {id, language} <- [{"c", "he"}, {"b", "ar"}, {"a", "en"}],
             do: %{id: id, language: language}
 
-      assert [%{id: "b", language: "ar"}, %{id: "c", language: "fa"}] =
+      assert [%{id: "b", language: "ar"}, %{id: "c", language: "he"}] =
                EditionChips.editions(Map.put(record, :language_variants, siblings))
     end
 
     test "gives each sibling the colour of its language" do
       record = %{id: "a", language: "en", language_group_id: "a"}
-      siblings = [%{id: "a", language: "en"}, %{id: "b", language: "fa"}]
+      siblings = [%{id: "a", language: "en"}, %{id: "b", language: "he"}]
 
       assert [%{accent: accent}] =
                EditionChips.editions(Map.put(record, :language_variants, siblings))
 
-      assert accent == MishkaCmsCore.LanguageAccent.for_language("fa")
+      assert accent == MishkaCmsCore.LanguageAccent.for_language("he")
     end
 
     test "has none for a record with no group, or whose siblings did not arrive" do
@@ -64,7 +64,7 @@ defmodule MishkaBlog.Test.EditionChipsTest do
         language: "en",
         language_group_id: "a",
         language_variants: %Ash.NotLoaded{field: :language_variants, type: :relationship},
-        master_language_variants: [%{id: "b", language: "fa"}]
+        master_language_variants: [%{id: "b", language: "he"}]
       }
 
       assert [%{id: "b"}] = EditionChips.editions(record)
@@ -73,18 +73,18 @@ defmodule MishkaBlog.Test.EditionChipsTest do
 
   describe "row/1" do
     test "opens the first chips and holds the rest behind a toggle" do
-      html = row(["fa", "ar", "ru", "fr"], shown: 2)
+      html = row(["he", "ar", "ru", "fr"], shown: 2)
 
-      assert chips(html, "#card-1-editions > div:first-child") == ["EN", "AR", "FA"]
-      assert chips(html, "#card-1-editions-rest") == ["FR", "RU"]
+      assert chips(html, "#card-1-editions > div:first-child") == ["EN", "AR", "FR"]
+      assert chips(html, "#card-1-editions-rest") == ["HE", "RU"]
       assert text(html, "#card-1-editions-more") == "+2"
       assert [_] = query(html, "#card-1-editions-less")
     end
 
     test "has no toggle when every chip fits" do
-      html = row(["fa"], shown: 2)
+      html = row(["he"], shown: 2)
 
-      assert chips(html, "#card-1-editions") == ["EN", "FA"]
+      assert chips(html, "#card-1-editions") == ["EN", "HE"]
       assert [] = query(html, "#card-1-editions-more")
       assert [] = query(html, "#card-1-editions-rest")
     end
@@ -94,9 +94,9 @@ defmodule MishkaBlog.Test.EditionChipsTest do
     end
 
     test "has every chip click show_edition with its own edition's id" do
-      html = row(["fa"], shown: 2)
+      html = row(["he"], shown: 2)
 
-      assert ["a", "id-fa"] ==
+      assert ["a", "id-he"] ==
                html
                |> query("[phx-click=show_edition]")
                |> Enum.map(&LazyHTML.attribute(&1, "phx-value-id"))
@@ -106,9 +106,9 @@ defmodule MishkaBlog.Test.EditionChipsTest do
 
   describe "inline/1" do
     test "draws the record's own chip and a chip for every sibling" do
-      html = inline(["fa", "ar"])
+      html = inline(["he", "ar"])
 
-      assert chips(html, "#cell-1") == ["EN", "AR", "FA"]
+      assert chips(html, "#cell-1") == ["EN", "AR", "HE"]
     end
 
     test "draws nothing for a record with no siblings" do
@@ -122,7 +122,7 @@ defmodule MishkaBlog.Test.EditionChipsTest do
 
       test "#{inspect(resource)}: a master reads them through master_language_variants" do
         site = create_site!()
-        %{record: record, fa: fa} = group(@resource, site)
+        %{record: record, he: he} = group(@resource, site)
         master = create_user_with_permissions!(["*"])
 
         loaded =
@@ -132,13 +132,13 @@ defmodule MishkaBlog.Test.EditionChipsTest do
           |> Ash.Query.load(:master_language_variants)
           |> Ash.read_one!(actor: master)
 
-        assert [%{id: fa_id, language: "fa"}] = EditionChips.editions(loaded)
-        assert fa_id == fa.id
+        assert [%{id: he_id, language: "he"}] = EditionChips.editions(loaded)
+        assert he_id == he.id
       end
 
       test "#{inspect(resource)}: a site's admin reads them through language_variants" do
         site = create_site!()
-        %{record: record, fa: fa} = group(@resource, site)
+        %{record: record, he: he} = group(@resource, site)
         admin = create_user_with_permissions!(["*"], site_id: site.id)
 
         loaded =
@@ -148,8 +148,8 @@ defmodule MishkaBlog.Test.EditionChipsTest do
           |> Ash.Query.load(:language_variants)
           |> Ash.read_one!(actor: admin, tenant: site.id)
 
-        assert [%{id: fa_id, language: "fa"}] = EditionChips.editions(loaded)
-        assert fa_id == fa.id
+        assert [%{id: he_id, language: "he"}] = EditionChips.editions(loaded)
+        assert he_id == he.id
       end
 
       test "#{inspect(resource)}: a site's admin gets no sibling through master_language_variants" do
@@ -175,8 +175,8 @@ defmodule MishkaBlog.Test.EditionChipsTest do
 
   defp group(resource, site) do
     record = make(resource, site, language: "en")
-    fa = make(resource, site, language: "fa", language_group_id: record.id)
-    %{record: record, fa: fa}
+    he = make(resource, site, language: "he", language_group_id: record.id)
+    %{record: record, he: he}
   end
 
   defp make(BlogPost, site, overrides), do: create_blog_post!([site_id: site.id] ++ overrides)

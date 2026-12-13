@@ -30,7 +30,7 @@ defmodule MishkaBlog.AddressTest do
         master: site.master
       })
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
 
     on_exit(fn ->
       WebRunTimeMetaDataState.delete_by_site(site.name)
@@ -68,30 +68,30 @@ defmodule MishkaBlog.AddressTest do
 
   describe "a post's address" do
     test "is the site's post page filled from the post, in any WordPress shape", %{site: site} do
-      for {path, en, fa} <- [
-            {"/:lang/blog/:slug", "/blog/hello", "/fa/blog/hello"},
-            {"/:lang/:slug", "/hello", "/fa/hello"},
-            {"/:lang/:year/:monthnum/:slug", "/2026/05/hello", "/fa/2026/05/hello"},
-            {"/:lang/:year/:monthnum/:day/:slug", "/2026/05/07/hello", "/fa/2026/05/07/hello"},
-            {"/:lang/archives/:post_id", "/archives/7", "/fa/archives/7"},
+      for {path, en, ar} <- [
+            {"/:lang/blog/:slug", "/blog/hello", "/ar/blog/hello"},
+            {"/:lang/:slug", "/hello", "/ar/hello"},
+            {"/:lang/:year/:monthnum/:slug", "/2026/05/hello", "/ar/2026/05/hello"},
+            {"/:lang/:year/:monthnum/:day/:slug", "/2026/05/07/hello", "/ar/2026/05/07/hello"},
+            {"/:lang/archives/:post_id", "/archives/7", "/ar/archives/7"},
             {"/index.php/:lang/archives/:post_id", "/index.php/en/archives/7",
-             "/index.php/fa/archives/7"}
+             "/index.php/ar/archives/7"}
           ] do
         WebRunTimeMetaDataState.delete_by_site(site.name)
         page!(site, path, "blog:post")
 
         assert Address.of(post(%{}), site.id) == en, path
-        assert Address.of(post(%{language: "fa"}), site.id) == fa, path
+        assert Address.of(post(%{language: "ar"}), site.id) == ar, path
       end
     end
 
-    test "carries its first category's slug, and a Persian slug percent-encoded", %{site: site} do
+    test "carries its first category's slug, and an Arabic slug percent-encoded", %{site: site} do
       page!(site, "/:lang/:category/:slug", "blog:post")
 
-      post = post(%{slug: "سلام-دنیا", language: "fa", first_category_slug: "آموزش"})
+      post = post(%{slug: "مرحبا-بالعالم", language: "ar", first_category_slug: "دروس"})
 
       assert Address.of(post, site.id) ==
-               "/fa/" <> URI.encode("آموزش") <> "/" <> URI.encode("سلام-دنیا")
+               "/ar/" <> URI.encode("دروس") <> "/" <> URI.encode("مرحبا-بالعالم")
 
       assert Address.of(post(%{first_category_slug: nil}), site.id) == nil
     end
@@ -198,9 +198,9 @@ defmodule MishkaBlog.AddressTest do
       refute shown =~ "%{address}"
     end
 
-    test "is let through when the address is free, in a Persian slug too", %{site: site} do
+    test "is let through when the address is free, in an Arabic slug too", %{site: site} do
       assert %BlogPost{} = create_blog_post!(site_id: site.id, slug: "about-us", language: "en")
-      assert %BlogPost{} = create_blog_post!(site_id: site.id, slug: "درباره", language: "fa")
+      assert %BlogPost{} = create_blog_post!(site_id: site.id, slug: "حول", language: "ar")
     end
   end
 end

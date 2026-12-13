@@ -20,7 +20,7 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
   The bad paths are deliberate. An empty database must divide no counts by zero, an absent calendar
   must yield no posts, `growth/2` is checked on both sides of zero and `ago/2` at each unit it steps
   to. Numbers, dates and times are `MishkaCmsCore.Localized`'s, so they are asserted as English writes
-  them, and once in Persian to show the reader's language is the admin's Gettext locale.
+  them, and once in Arabic to show the reader's language is the admin's Gettext locale.
   """
   use MishkaBlog.DataCase, async: false
 

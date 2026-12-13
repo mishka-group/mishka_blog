@@ -29,10 +29,10 @@ defmodule MishkaBlog.ShareCardsTest do
 
   describe "target/1" do
     test "a published post, by its slug and language" do
-      post = %BlogPost{status: :published, slug: "hello", language: "fa"}
+      post = %BlogPost{status: :published, slug: "hello", language: "ar"}
 
       assert ShareCards.target(post) ==
-               {:record, "blog:post", %{"slug" => "hello", "lang" => "fa"}}
+               {:record, "blog:post", %{"slug" => "hello", "lang" => "ar"}}
 
       assert ShareCards.target(%{post | status: :draft}) == nil
       assert ShareCards.target(%{post | status: :archived}) == nil

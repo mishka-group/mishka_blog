@@ -36,7 +36,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       SettingsState.delete(site.id, "site.title")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
     {:ok, _} = Settings.put("site.title", "The Studio", site_id: site.id)
 
     # The breadcrumb's Blog is the site's page for the list of posts, as the blog provisions it.
@@ -173,10 +173,10 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
             featured_image_url: "/media/cover.png"
           )
 
-        persian =
+        hebrew =
           published!(site,
-            title: "Ash fa",
-            language: "fa",
+            title: "Ash he",
+            language: "he",
             language_group_id: post.language_group_id || post.id
           )
 
@@ -219,7 +219,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
 
         assert Enum.sort(alternates) == [
                  {"en", url},
-                 {"fa", base <> "/fa/blog/#{persian.slug}"},
+                 {"he", base <> "/he/blog/#{hebrew.slug}"},
                  {"x-default", url}
                ]
 
@@ -502,9 +502,9 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       site: site
     } do
       draft = create_blog_post!(site_id: site.id, status: :draft, language: "en")
-      persian = published!(site, language: "fa")
+      hebrew = published!(site, language: "he")
 
-      for slug <- ["no-such-post", draft.slug, persian.slug] do
+      for slug <- ["no-such-post", draft.slug, hebrew.slug] do
         given = given(site, :post, %{"lang" => "en", "slug" => slug})
         assert answer(given) == %{given | var_docs: answer(given).var_docs}
         assert [_ | _] = answer(given).var_docs
@@ -1106,23 +1106,23 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       path = "/:lang/blog/:category/:slug"
       post = published!(site, title: "Filed twice")
 
-      persian =
+      hebrew =
         published!(site,
-          title: "Filed twice fa",
-          language: "fa",
+          title: "Filed twice he",
+          language: "he",
           language_group_id: post.language_group_id || post.id
         )
 
       news = create_collection!(site_id: site.id, status: :active, display_order: 1)
       apps = create_collection!(site_id: site.id, status: :active, display_order: 2)
 
-      akhbar =
-        create_collection!(site_id: site.id, status: :active, language: "fa", display_order: 1)
+      hadashot =
+        create_collection!(site_id: site.id, status: :active, language: "he", display_order: 1)
 
       for category <- [news, apps],
           do: create_post_collection!(post_id: post.id, collection_id: category.id)
 
-      create_post_collection!(post_id: persian.id, collection_id: akhbar.id)
+      create_post_collection!(post_id: hebrew.id, collection_id: hadashot.id)
 
       url = base() <> "/blog/#{news.slug}/#{post.slug}"
 
@@ -1145,7 +1145,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
 
         assert Enum.sort(alternates) == [
                  {"en", url},
-                 {"fa", base() <> "/fa/blog/#{akhbar.slug}/#{persian.slug}"},
+                 {"he", base() <> "/he/blog/#{hadashot.slug}/#{hebrew.slug}"},
                  {"x-default", url}
                ]
 
@@ -1484,12 +1484,12 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
     end
 
     test "a post's day is written in the post's own language", %{site: site} do
-      post = published!(site, language: "fa")
+      post = published!(site, language: "he")
 
-      given = %{given(site, :post, %{"lang" => "fa", "slug" => post.slug}) | language: "fa"}
+      given = %{given(site, :post, %{"lang" => "he", "slug" => post.slug}) | language: "he"}
       card = answer(given).card
 
-      assert ["۱ سپتامبر ۲۰۲۶" | _reading] = card.meta
+      assert ["1 בספט׳ 2026" | _reading] = card.meta
     end
 
     test "a blogger's names them as the author, with their photo and teams, and no backdrop", %{

@@ -30,9 +30,9 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
 
   @repo Application.compile_env!(:mishka_cms_core, :repo)
 
-  @refused "This is the original English version. Its Persian translation is still live, so it " <>
+  @refused "This is the original English version. Its Arabic translation is still live, so it " <>
              "can't be deleted yet. Archive or delete that translation first, then this one."
-  @refused_archive ~r/This is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
+  @refused_archive ~r/This is the original English version\. Its Arabic translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
 
   setup %{conn: conn} do
     SiteState.clear()
@@ -74,7 +74,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
     test "#{inspect(resource)}: Delete keeps an original whose translation is live, says why, and archives the translation at once",
          %{conn: conn, site: site} do
       original = make(@resource, site, [])
-      fa = make(@resource, site, language: "fa", language_group_id: original.id)
+      ar = make(@resource, site, language: "ar", language_group_id: original.id)
       title = Map.fetch!(original, @title)
 
       {:ok, view, _html} = live(conn, @path)
@@ -90,11 +90,11 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       refute has_element?(view, "#flash-error")
 
       assert attribute_text(view, @act, "data-confirm") ==
-               "Archive the Persian translation of “#{title}”? You can restore it later."
+               "Archive the Arabic translation of “#{title}”? You can restore it later."
 
       view |> element(@act) |> render_click()
 
-      refute live?(fa), "the quick action left the translation live"
+      refute live?(ar), "the quick action left the translation live"
       assert live?(original), "the quick action archived the original too"
 
       view |> element(delete) |> render_click()
@@ -105,7 +105,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
     test "#{inspect(resource)}: the bulk Archive keeps it too, and archives the translation at once",
          %{conn: conn, site: site} do
       original = make(@resource, site, [])
-      fa = make(@resource, site, language: "fa", language_group_id: original.id)
+      ar = make(@resource, site, language: "ar", language_group_id: original.id)
       title = Map.fetch!(original, @title)
 
       view = open(conn, @path)
@@ -118,13 +118,13 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       refute has_element?(view, "#flash-error")
 
       assert attribute_text(view, @act, "data-confirm") ==
-               "Archive the Persian translation of “#{title}”? You can restore it later."
+               "Archive the Arabic translation of “#{title}”? You can restore it later."
 
       view |> element(@act) |> render_click()
 
-      refute live?(fa)
+      refute live?(ar)
 
-      assert stored?(fa),
+      assert stored?(ar),
              "the quick action deleted the translation for good instead of archiving it"
 
       assert live?(original)
@@ -137,7 +137,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
     test "#{inspect(resource)}: Delete forever keeps an archived original whose translation is live, and deletes the translation for good at once",
          %{conn: conn, site: site} do
       original = make(@resource, site, [])
-      fa = make(@resource, site, language: "fa", language_group_id: original.id)
+      ar = make(@resource, site, language: "ar", language_group_id: original.id)
       shelve!(@table, original)
       title = Map.fetch!(original, @title)
 
@@ -153,11 +153,11 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       assert has_text?(view, @act, "Delete the translations for good")
 
       assert attribute_text(view, @act, "data-confirm") ==
-               "Delete the Persian translation of “#{title}” for good? This can't be undone."
+               "Delete the Arabic translation of “#{title}” for good? This can't be undone."
 
       view |> element(@act) |> render_click()
 
-      refute stored?(fa), "the quick action left the translation stored"
+      refute stored?(ar), "the quick action left the translation stored"
       assert stored?(original), "the quick action deleted the original too"
 
       view |> element(forever) |> render_click()
@@ -168,7 +168,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
     test "#{inspect(resource)}: the bulk Delete permanently keeps it too, and offers the same",
          %{conn: conn, site: site} do
       original = make(@resource, site, [])
-      fa = make(@resource, site, language: "fa", language_group_id: original.id)
+      ar = make(@resource, site, language: "ar", language_group_id: original.id)
       shelve!(@table, original)
 
       view = open_archive(conn, @path)
@@ -183,7 +183,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
 
       view |> element(@act) |> render_click()
 
-      refute stored?(fa)
+      refute stored?(ar)
       assert stored?(original)
 
       bulk(view, "permanent_destroy")
@@ -194,19 +194,19 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
     test "#{inspect(resource)}: Restore keeps a translation while its original is archived, and says why",
          %{conn: conn, site: site} do
       original = make(@resource, site, [])
-      fa = make(@resource, site, language: "fa", language_group_id: original.id)
-      :ok = Ash.destroy(fa, action: :master_destroy, authorize?: false)
+      ar = make(@resource, site, language: "ar", language_group_id: original.id)
+      :ok = Ash.destroy(ar, action: :master_destroy, authorize?: false)
       :ok = Ash.destroy(original, action: :master_destroy, authorize?: false)
 
       view = open_archive(conn, @path)
-      view |> element(~s(#{card(@card, fa)} [phx-value-event="unarchive"])) |> render_click()
+      view |> element(~s(#{card(@card, ar)} [phx-value-event="unarchive"])) |> render_click()
 
-      assert archived?(fa), "the translation came back under its archived original"
+      assert archived?(ar), "the translation came back under its archived original"
 
       assert has_text?(
                view,
                "#flash-error",
-               "This is the Persian translation. Its original English version is archived, so " <>
+               "This is the Arabic translation. Its original English version is archived, so " <>
                  "it can't be restored yet. Restore the original first, then this one."
              )
     end

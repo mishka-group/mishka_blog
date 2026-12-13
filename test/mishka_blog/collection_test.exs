@@ -595,18 +595,18 @@ defmodule MishkaBlog.Test.CollectionTest do
         site = create_site!()
         master = create_collection!(site_id: site.id)
 
-        fa =
+        he =
           create_collection!(
             site_id: site.id,
-            slug: "#{master.slug}-fa",
-            language: "fa",
+            slug: "#{master.slug}-he",
+            language: "he",
             language_group_id: master.id
           )
 
         %{
           site: site,
           master: master,
-          fa: fa,
+          he: he,
           master_user: create_user_with_permissions!(["*"]),
           tenant_user: create_user_with_permissions!(["admin:dashboard:*"], site_id: site.id)
         }
@@ -616,12 +616,12 @@ defmodule MishkaBlog.Test.CollectionTest do
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :archive),
         do:
           unmarked(Exception.message(error)) =~
-            ~r/This is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
+            ~r/This is the original English version\. Its Hebrew translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
 
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :destroy),
         do:
           unmarked(Exception.message(error)) =~
-            "This is the original English version. Its Persian translation is still live, so " <>
+            "This is the original English version. Its Hebrew translation is still live, so " <>
               "it can't be deleted yet. Archive or delete that translation first, then this one."
 
       defp refused?(_result, _action), do: false
@@ -700,10 +700,10 @@ defmodule MishkaBlog.Test.CollectionTest do
       test "deleting it for good goes ahead while an archived translation remains", %{
         site: site,
         master: master,
-        fa: fa,
+        he: he,
         tenant_user: tenant_user
       } do
-        :ok = Ash.destroy(fa, action: :destroy, tenant: site.id, actor: tenant_user)
+        :ok = Ash.destroy(he, action: :destroy, tenant: site.id, actor: tenant_user)
         :ok = Ash.destroy(master, action: :destroy, tenant: site.id, actor: tenant_user)
 
         archived =
@@ -720,34 +720,34 @@ defmodule MishkaBlog.Test.CollectionTest do
       test "restoring the translation is refused while its master is archived", %{
         site: site,
         master: master,
-        fa: fa,
+        he: he,
         master_user: master_user,
         tenant_user: tenant_user
       } do
-        :ok = Ash.destroy(fa, action: :destroy, tenant: site.id, actor: tenant_user)
+        :ok = Ash.destroy(he, action: :destroy, tenant: site.id, actor: tenant_user)
         :ok = Ash.destroy(master, action: :destroy, tenant: site.id, actor: tenant_user)
-        archived_fa = Ash.get!(Collection, fa.id, action: :master_get_archived, authorize?: false)
+        archived_fa = Ash.get!(Collection, he.id, action: :master_get_archived, authorize?: false)
 
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
         assert unmarked(Exception.message(error)) =~
-                 "This is the Persian translation. Its original English version is archived, " <>
+                 "This is the Hebrew translation. Its original English version is archived, " <>
                    "so it can't be restored yet. Restore the original first, then this one."
 
         assert {:error, %Ash.Error.Invalid{}} =
                  Ash.update(archived_fa, action: :master_unarchive, actor: master_user)
 
-        assert Ash.get!(Collection, fa.id, action: :master_get_archived, authorize?: false).archived_at
+        assert Ash.get!(Collection, he.id, action: :master_get_archived, authorize?: false).archived_at
       end
 
       test "and for good once its master has been deleted", %{
         site: site,
         master: master,
-        fa: fa,
+        he: he,
         tenant_user: tenant_user
       } do
-        :ok = Ash.destroy(fa, action: :destroy, tenant: site.id, actor: tenant_user)
+        :ok = Ash.destroy(he, action: :destroy, tenant: site.id, actor: tenant_user)
         :ok = Ash.destroy(master, action: :destroy, tenant: site.id, actor: tenant_user)
 
         archived =
@@ -756,29 +756,29 @@ defmodule MishkaBlog.Test.CollectionTest do
         :ok =
           Ash.destroy(archived, action: :permanent_destroy, tenant: site.id, actor: tenant_user)
 
-        archived_fa = Ash.get!(Collection, fa.id, action: :master_get_archived, authorize?: false)
+        archived_fa = Ash.get!(Collection, he.id, action: :master_get_archived, authorize?: false)
 
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
         assert unmarked(Exception.message(error)) =~
-                 "This is the Persian translation. Its original version has been deleted for " <>
+                 "This is the Hebrew translation. Its original version has been deleted for " <>
                    "good, so it can't be restored. It can only be deleted for good."
       end
 
       test "restoring the master first brings the group back", %{
         site: site,
         master: master,
-        fa: fa,
+        he: he,
         tenant_user: tenant_user
       } do
-        :ok = Ash.destroy(fa, action: :destroy, tenant: site.id, actor: tenant_user)
+        :ok = Ash.destroy(he, action: :destroy, tenant: site.id, actor: tenant_user)
         :ok = Ash.destroy(master, action: :destroy, tenant: site.id, actor: tenant_user)
 
         archived =
           Ash.get!(Collection, master.id, action: :master_get_archived, authorize?: false)
 
-        archived_fa = Ash.get!(Collection, fa.id, action: :master_get_archived, authorize?: false)
+        archived_fa = Ash.get!(Collection, he.id, action: :master_get_archived, authorize?: false)
 
         assert {:ok, _master} =
                  Ash.update(archived, action: :unarchive, tenant: site.id, actor: tenant_user)
@@ -792,13 +792,13 @@ defmodule MishkaBlog.Test.CollectionTest do
       test "it goes, archived and then for good, once its translation has", %{
         site: site,
         master: master,
-        fa: fa,
+        he: he,
         tenant_user: tenant_user
       } do
-        :ok = Ash.destroy(fa, action: :destroy, tenant: site.id, actor: tenant_user)
+        :ok = Ash.destroy(he, action: :destroy, tenant: site.id, actor: tenant_user)
         :ok = Ash.destroy(master, action: :destroy, tenant: site.id, actor: tenant_user)
 
-        archived_fa = Ash.get!(Collection, fa.id, action: :master_get_archived, authorize?: false)
+        archived_fa = Ash.get!(Collection, he.id, action: :master_get_archived, authorize?: false)
 
         archived =
           Ash.get!(Collection, master.id, action: :master_get_archived, authorize?: false)
@@ -918,11 +918,11 @@ defmodule MishkaBlog.Test.CollectionTest do
         language_group_id = english.language_group_id
 
         # Create variant with same language_group_id
-        persian =
+        hebrew =
           create_collection!(
-            name: "Persian Collection",
-            slug: "persian-collection",
-            language: "fa",
+            name: "Hebrew Collection",
+            slug: "hebrew-collection",
+            language: "he",
             language_group_id: language_group_id,
             site_id: site.id
           )
@@ -939,7 +939,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.read!()
 
         variant_languages = Enum.map(variants, & &1.language) |> Enum.sort()
-        assert variant_languages == ["en", "fa"]
+        assert variant_languages == ["en", "he"]
 
         # Load relationship
         variants_query =
@@ -951,7 +951,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           Ash.load!(english, [language_variants: variants_query], authorize?: false)
 
         assert length(english_with_variants.language_variants.results) == 2
-        assert persian.id in Enum.map(english_with_variants.language_variants.results, & &1.id)
+        assert hebrew.id in Enum.map(english_with_variants.language_variants.results, & &1.id)
       end
 
       test "multiple levels of hierarchy" do
@@ -1098,9 +1098,9 @@ defmodule MishkaBlog.Test.CollectionTest do
         english = create_collection!(language: "en", site_id: site.id)
         language_group_id = english.language_group_id
 
-        _persian =
+        _hebrew =
           create_collection!(
-            language: "fa",
+            language: "he",
             language_group_id: language_group_id,
             site_id: site.id
           )
@@ -1123,7 +1123,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         languages =
           Enum.map(english_with_variants.language_variants.results, & &1.language) |> Enum.sort()
 
-        assert languages == ["ar", "en", "fa"]
+        assert languages == ["ar", "en", "he"]
       end
     end
 

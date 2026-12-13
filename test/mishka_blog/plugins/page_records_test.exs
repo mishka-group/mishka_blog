@@ -32,7 +32,7 @@ defmodule MishkaBlog.Plugins.PageRecordsTest do
   end
 
   test "posts, categories and tags are sampled in the site's languages alone", %{site: site} do
-    for language <- ["en", "fr", "fa", "ru"] do
+    for language <- ["en", "fr", "ar", "ru"] do
       create_blog_post!(site_id: site.id, status: :published, language: language)
       create_collection!(site_id: site.id, status: :active, language: language)
       create_blog_tag!(site_id: site.id, language: language)

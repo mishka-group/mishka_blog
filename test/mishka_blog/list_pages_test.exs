@@ -311,7 +311,7 @@ defmodule MishkaBlog.ListPagesTest do
       %{member: member} = the_design!(site)
 
       publish!(site, "A draft", status: :draft, published_at: nil)
-      publish!(site, "In Persian", language: "fa")
+      publish!(site, "In Arabic", language: "ar")
       for index <- 1..12, do: publish!(site, "Plain #{index}")
 
       # three featured, "Issue 103 blocks e2e" and twelve more; the locked post is not a guest's
@@ -658,8 +658,8 @@ defmodule MishkaBlog.ListPagesTest do
       assert text(cards, ~s([data-role="blog-category-count"])) == ["3 posts", "1 post"]
 
       # an edition in another language is not a post of this page's list, nor of its box
-      persian = publish!(site, "In Persian", language: "fa")
-      file!(persian, elixir)
+      arabic = publish!(site, "In Arabic", language: "ar")
+      file!(arabic, elixir)
       assert box.(elixir, []) == {["3 posts"], 3}
 
       # a locked category is nothing to count for a guest, and one post to a reader holding the lock
@@ -726,8 +726,8 @@ defmodule MishkaBlog.ListPagesTest do
              ]
 
       # an edition in another language is not a post of this page's list, nor of its box
-      persian = publish!(site, "In Persian", language: "fa")
-      tag_post!(persian, phoenix)
+      arabic = publish!(site, "In Arabic", language: "ar")
+      tag_post!(arabic, phoenix)
       assert box.(phoenix) == {["2 posts"], 2}
     end
 
@@ -755,7 +755,7 @@ defmodule MishkaBlog.ListPagesTest do
     test "is missing for a category that is not there, in every language", %{site: site} do
       the_design!(site)
 
-      for language <- ["en", "fa"] do
+      for language <- ["en", "ar"] do
         assert missing?(site, "/:lang/blog/category/:slug", "nope", language),
                "not missing in #{language}"
       end
@@ -916,18 +916,18 @@ defmodule MishkaBlog.ListPagesTest do
       end
     end
 
-    test "links a Persian slug percent-encoded, under its category", %{site: site} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    test "links an Arabic slug percent-encoded, under its category", %{site: site} do
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
       on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
 
-      news = category!(site, "اخبار", slug: "اخبار", language: "fa")
-      post = publish!(site, "سلام دنیا", slug: "سلام-دنیا", language: "fa")
+      news = category!(site, "أخبار", slug: "أخبار", language: "ar")
+      post = publish!(site, "مرحبا بالعالم", slug: "مرحبا-بالعالم", language: "ar")
       file!(post, news)
 
       move_post_page!(site, "/:lang/:category/:slug")
-      html = render_page(site, "/:lang/blog", %{}, language: "fa")
+      html = render_page(site, "/:lang/blog", %{}, language: "ar")
 
-      assert ("/fa/" <> URI.encode("اخبار") <> "/" <> URI.encode(post.slug)) in attrs(
+      assert ("/ar/" <> URI.encode("أخبار") <> "/" <> URI.encode(post.slug)) in attrs(
                html,
                ~s([data-role="blog-list-title"]),
                "href"
@@ -1025,30 +1025,30 @@ defmodule MishkaBlog.ListPagesTest do
       end
     end
 
-    test "lists a Persian category's posts at its chain, percent-encoded", %{site: site} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    test "lists an Arabic category's posts at its chain, percent-encoded", %{site: site} do
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
       on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
 
-      design = category!(site, "طراحی", slug: "طراحی", language: "fa")
+      design = category!(site, "تصميم", slug: "تصميم", language: "ar")
 
       accessibility =
-        category!(site, "دسترس‌پذیری",
-          slug: "دسترس‌پذیری",
-          language: "fa",
+        category!(site, "سهولة-الوصول",
+          slug: "سهولة-الوصول",
+          language: "ar",
           parent_collection_id: design.id
         )
 
-      filed_posts!(site, accessibility, 2, language: "fa")
+      filed_posts!(site, accessibility, 2, language: "ar")
       asked = %{"slug" => "#{design.slug}/#{accessibility.slug}"}
 
       for sourced <- [true, false] do
-        html = render_page(site, @at, asked, language: "fa", sourced: sourced)
+        html = render_page(site, @at, asked, language: "ar", sourced: sourced)
 
         assert titles(html) == ["Post 02", "Post 01"], "sourced: #{sourced}"
         assert text(html, ~s([data-role="blog-list-empty"])) == []
 
         assert attrs(html, ~s(form[role="search"]), "action") == [
-                 "/fa/category/" <>
+                 "/ar/category/" <>
                    URI.encode(design.slug) <> "/" <> URI.encode(accessibility.slug)
                ]
       end
@@ -1115,7 +1115,7 @@ defmodule MishkaBlog.ListPagesTest do
   # the page already read (`page_source`); the blog's front page keeps its own title.
   describe "the page's one h1" do
     setup %{site: site} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
       on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
       :ok
     end
@@ -1146,48 +1146,48 @@ defmodule MishkaBlog.ListPagesTest do
       assert text(html, ~s([data-role="blog-list-tag-chip"])) == ["Tagged #phoenix ×"]
     end
 
-    test "names a Persian category and tag in Persian", %{site: site} do
+    test "names an Arabic category and tag in Arabic", %{site: site} do
       news =
-        category!(site, "اخبار", slug: "اخبار", language: "fa", description: "تازه‌ها")
+        category!(site, "أخبار", slug: "أخبار", language: "ar", description: "المستجدات")
 
-      topic = create_blog_tag!(site_id: site.id, name: "فونیکس", slug: "فونیکس", language: "fa")
-      post = publish!(site, "سلام دنیا", slug: "سلام-دنیا", language: "fa")
+      topic = create_blog_tag!(site_id: site.id, name: "فينيكس", slug: "فينيكس", language: "ar")
+      post = publish!(site, "مرحبا بالعالم", slug: "مرحبا-بالعالم", language: "ar")
       file!(post, news)
       tag_post!(post, topic)
 
       category =
         render_page(site, "/:lang/blog/category/:slug", %{"slug" => news.slug},
           sourced: true,
-          language: "fa"
+          language: "ar"
         )
 
-      assert text(category, "h1") == ["اخبار"]
+      assert text(category, "h1") == ["أخبار"]
       assert attrs(category, "h1", "dir") == ["auto"]
-      assert text(category, ~s([data-role="blog-page-description"])) == ["تازه‌ها"]
+      assert text(category, ~s([data-role="blog-page-description"])) == ["المستجدات"]
 
       tag =
         render_page(site, "/:lang/blog/tag/:slug", %{"slug" => topic.slug},
           sourced: true,
-          language: "fa"
+          language: "ar"
         )
 
-      assert text(tag, "h1") == ["فونیکس"]
+      assert text(tag, "h1") == ["فينيكس"]
     end
 
-    test "names the blogger, in Persian too", %{site: site} do
+    test "names the blogger, in Arabic too", %{site: site} do
       dave = blogger!(site, "Dave Brown")
       html = render_page(site, "/:lang/blog/author/:slug", %{"slug" => dave.slug}, sourced: true)
       assert text(html, "h1") == ["Dave Brown"]
 
-      sara = create_blogger!(site_id: site.id, display_name: "سارا", slug: "sara")
+      sara = create_blogger!(site_id: site.id, display_name: "سارة", slug: "sara")
 
       html =
         render_page(site, "/:lang/blog/author/:slug", %{"slug" => sara.slug},
           sourced: true,
-          language: "fa"
+          language: "ar"
         )
 
-      assert text(html, "h1") == ["سارا"]
+      assert text(html, "h1") == ["سارة"]
     end
 
     # THE NAME COSTS NO READ: it is the row the page read for its address. Drawing a category's or a

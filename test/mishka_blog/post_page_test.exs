@@ -261,16 +261,16 @@ defmodule MishkaBlog.PostPageTest do
       assert hrefs(page_of(site, post.slug), ~s([data-role="blog-detail-back"])) == ["/blog"]
     end
 
-    test "reads right to left, and turns the arrow round, in a Persian post", %{site: site} do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    test "reads right to left, and turns the arrow round, in an Arabic post", %{site: site} do
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "ar"], site_id: site.id)
       on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
 
-      persian = published!(site, "نوشته", slug: "neveshte", language: "fa")
-      doc = page_of(site, persian.slug, language: "fa")
+      arabic = published!(site, "مقالة", slug: "maqala", language: "ar")
+      doc = page_of(site, arabic.slug, language: "ar")
 
       assert [article] = doc |> role("blog-detail-article") |> Enum.to_list()
       assert LazyHTML.attribute(article, "dir") == ["rtl"]
-      assert LazyHTML.attribute(article, "lang") == ["fa"]
+      assert LazyHTML.attribute(article, "lang") == ["ar"]
       assert classes(doc, "blog-detail-back") != []
 
       assert doc
@@ -441,7 +441,7 @@ defmodule MishkaBlog.PostPageTest do
     test "offers only posts in the language of the one being read, and only ones the reader may open",
          %{site: site, post: post} do
       published!(site, "English", slug: "english")
-      published!(site, "فارسی", slug: "farsi", language: "fa")
+      published!(site, "العربية", slug: "arabic", language: "ar")
       published!(site, "Locked", slug: "locked", permissions: ["members:read"])
 
       assert next_reads(page_of(site, post.slug), "blog-list-title") == ["English"]
