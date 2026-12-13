@@ -389,4 +389,20 @@ defmodule MishkaBlog.Dashboard.AnalyticsTest do
       assert Panels.published_label(%{published_at: nil}) == "Not published"
     end
   end
+
+  describe "the order of posts with as many views" do
+    test "is the reader's alphabet, not the bytes of their titles" do
+      posts =
+        [%{title: "Most read", views: 9}] ++
+          for title <- ["Zoe", "eve", "Émile"], do: %{title: title, views: 3}
+
+      titles =
+        Localize.with_locale(:en, fn ->
+          posts |> Analytics.sort_posts(:views) |> Enum.map(& &1.title)
+        end)
+
+      assert titles == ["Most read", "Émile", "eve", "Zoe"]
+      refute tl(titles) == Enum.sort(tl(titles))
+    end
+  end
 end

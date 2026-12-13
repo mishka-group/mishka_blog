@@ -55,6 +55,7 @@ defmodule MishkaBlog.Dashboard.Analytics do
   alias MishkaBlog.Dashboard.Figures
   alias MishkaBlog.Dashboard.Scope
   alias MishkaBlog.PostViewDaily
+  alias MishkaCmsCore.Localized
 
   @ranges [7, 30, 90]
   @default_days 30
@@ -470,10 +471,11 @@ defmodule MishkaBlog.Dashboard.Analytics do
         )
       )
 
+    read = rows |> Enum.filter(&(&1.views > 0)) |> Localized.sort_by(& &1.title)
+
     top =
-      rows
-      |> Enum.filter(&(&1.views > 0))
-      |> Enum.sort_by(&{-&1.views, &1.title})
+      read
+      |> Enum.sort_by(&(-&1.views))
       |> Enum.take(@top_posts)
 
     comments = comments?(comments?, fn -> comments_by_post(user, period, top) end)
@@ -481,9 +483,9 @@ defmodule MishkaBlog.Dashboard.Analytics do
     %{
       top: Enum.map(top, &with_comments(&1, comments)),
       rising:
-        rows
+        read
         |> Enum.filter(&(&1.views > &1.previous))
-        |> Enum.sort_by(&{&1.previous - &1.views, &1.title})
+        |> Enum.sort_by(&(&1.previous - &1.views))
         |> Enum.take(@top)
         |> Enum.map(&Map.put(&1, :change, change(&1.views, &1.previous))),
       quiet: quiet(user, period)
@@ -560,13 +562,18 @@ defmodule MishkaBlog.Dashboard.Analytics do
 
   @doc """
   `posts` ordered by `key` — `:views`, `:readers`, `:comments`, `:engagement` or `:change` — the
-  largest first; any other key orders by views.
+  largest first; any other key orders by views, and posts with as many views by title in the
+  reader's alphabetical order (CLDR collation, `MishkaCmsCore.Localized.sort_by/3`).
   """
   @spec sort_posts([map()], atom()) :: [map()]
   def sort_posts(posts, key) when key in [:readers, :comments, :engagement, :change],
     do: Enum.sort_by(posts, &{-(Map.get(&1, key) || 0), -&1.views})
 
-  def sort_posts(posts, _key), do: Enum.sort_by(posts, &{-&1.views, &1.title})
+  def sort_posts(posts, _key) do
+    posts
+    |> Localized.sort_by(& &1.title)
+    |> Enum.sort_by(&(-&1.views))
+  end
 
   defp with_comments(post, comments) do
     count = comments && Map.get(comments, post.id, 0)
@@ -590,7 +597,8 @@ defmodule MishkaBlog.Dashboard.Analytics do
 
     counted
     |> Enum.reject(fn {term, _views} -> is_nil(term.id) end)
-    |> Enum.sort_by(fn {term, views} -> {-views, term.name} end)
+    |> Localized.sort_by(fn {term, _views} -> term.name end)
+    |> Enum.sort_by(fn {_term, views} -> -views end)
     |> Enum.take(@top)
     |> Enum.map(fn {term, views} ->
       Map.merge(term, %{views: views, share: Figures.rate(views, total)})
