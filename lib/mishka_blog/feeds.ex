@@ -11,7 +11,7 @@ defmodule MishkaBlog.Feeds do
 
   ## Addresses
 
-  `path/4` writes them, in the language prefix the site's URL mode gives (`/fa/feed`):
+  `path/4` writes them, in the language prefix the site's URL mode gives (`/ar/feed`):
 
       /feed                        RSS 2.0, the site
       /feed/atom                   Atom 1.0
@@ -93,7 +93,7 @@ defmodule MishkaBlog.Feeds do
   The path of a feed on the site, in the language prefix its URL mode gives, or `nil` for a language
   the site does not have.
 
-      Feeds.path(:site, :atom, "fa", site_id)                  #=> "/fa/feed/atom"
+      Feeds.path(:site, :atom, "ar", site_id)                  #=> "/ar/feed/atom"
       Feeds.path({"category", "elixir"}, :rss, "en", site_id)  #=> "/feed/category/elixir"
   """
   @spec path(scope(), Renderer.format(), String.t() | nil, String.t()) :: String.t() | nil

@@ -6,7 +6,7 @@ defmodule MishkaBlogWeb.FeedController do
   @moduledoc """
   The blog's feeds, in RSS 2.0, Atom 1.0 and JSON Feed 1.1, at the addresses
   `MishkaBlog.Feeds.path/4` writes: `/feed`, `/feed/atom`, `/feed.json`, and the feed of a term at
-  `/feed/:kind/:key`, each also under a language, `/fa/feed`. What goes in them, and how they are
+  `/feed/:kind/:key`, each also under a language, `/ar/feed`. What goes in them, and how they are
   built and kept, is described there.
 
   Routed through `MishkaBlogWeb.Routes.routes(:api)`, so the site is the one the request's host

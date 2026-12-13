@@ -101,15 +101,15 @@ defmodule MishkaBlog.Provision do
   for; and the address is the site's own to publish at, which is why it was freed.
 
   ONE ROW PER PAGE, not one per language. `:lang` is a capture, and `MishkaCmsCore.Runtime.Languages`
-  admits only the site's own languages in it — so `/fa/blog` answers on a site that publishes Persian
+  admits only the site's own languages in it — so `/ar/blog` answers on a site that publishes Arabic
   and falls through to the 404 on one that does not, and the template reads the language it was asked
   for from `@page.language`.
 
   ## One article, one URL, and the links that follow from it
 
   Every component on these pages is given `language={@page.language}`, blog-post-detail and
-  blog-post-comments included: a slug belongs to one edition, so `/fa/blog/<english-slug>` finds
-  nothing and says so rather than serving the English article inside a Persian, right-to-left page —
+  blog-post-comments included: a slug belongs to one edition, so `/ar/blog/<english-slug>` finds
+  nothing and says so rather than serving the English article inside an Arabic, right-to-left page —
   or publishing that article's conversation underneath the message saying it is not here.
 
   ## The page of a kind of record is where its rows are linked
@@ -122,7 +122,7 @@ defmodule MishkaBlog.Provision do
   `/:year/:monthnum/:slug`, `/archives/:post_id` or `/:slug`, and every link follows. The language
   of a link is the ROW's, which is the language the reader will be reading in when they arrive, at
   the address the site's URL mode gives it: `/blog/<slug>` in a first language the site leaves
-  unprefixed, `/fa/blog/<slug>` in Persian.
+  unprefixed, `/ar/blog/<slug>` in Arabic.
 
   `base`, where a page has one, is the pager's and stays a real URL — nothing appends a slug to it,
   and its `?page=2` has to be somewhere a reader could have typed. It, and the search box's
@@ -477,7 +477,7 @@ defmodule MishkaBlog.Provision do
   #
   # `language` ON THE COMMENTS AND THE NEXT READS AS WELL AS ON THE ARTICLE. All three resolve the
   # same `:slug` capture, and a block that resolved it by slug alone published the English article's
-  # conversation at /fa/blog/<its slug> under a detail block correctly saying that post is not here —
+  # conversation at /ar/blog/<its slug> under a detail block correctly saying that post is not here —
   # and offered a signed-in reader a box that writes onto the English post.
   #
   # `page_source` IS WHAT THE PAGE READ FOR THIS ADDRESS, once, as the visitor
