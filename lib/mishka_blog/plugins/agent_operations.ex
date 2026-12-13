@@ -40,11 +40,14 @@ defmodule MishkaBlog.Plugins.AgentOperations do
   `permanent_destroy`: the row read back (the name and slug the action returned, archived, not
   archived, gone) and the broadcast.
 
-  ## Reading posts
+  ## Reading posts, categories and tags
 
-  `blog:blog_post:read` (`:read`, and `:master_read` for a master) is declared so a tool caller,
-  such as a Mishka Automation workflow, may read the posts of a site as the person it acts as:
-  the posts' own policies decide what they see. It keeps no receipt: `MishkaCmsCore.Agent.Receipts.run/3`
+  `blog:blog_post:read`, `blog:collection:read` and `blog:tag:read` (`:read`, and `:master_read`
+  for a master) are declared so a tool caller, such as a Mishka Automation workflow or an agent
+  on the hub, may read the posts, categories and tags of a site as the person it acts as: the
+  resources' own policies decide what they see, and the area is the posts area, like the writes.
+  All three are translated, so each description says the read takes the language as an optional
+  `language` filter. It keeps no receipt: `MishkaCmsCore.Agent.Receipts.run/3`
   takes a changeset, so a read never reaches the bounded store; its one stage says only that the
   read answered.
 
@@ -153,18 +156,27 @@ defmodule MishkaBlog.Plugins.AgentOperations do
                       required: @required
                     })
                 ) ++
-                [
-                  Operation.new!(%{
-                    name: "blog:blog_post:read",
-                    resource: BlogPost,
-                    action: :read,
-                    master_action: :master_read,
-                    visibility: @visibility,
-                    stages: [:dispatched, :action_committed],
-                    required: [:action_committed],
-                    description: "Reads the posts of a site, as the person who asks may see them."
-                  })
-                ]
+                for(
+                  {resource, segment, what} <- [
+                    {BlogPost, "blog_post", "posts"},
+                    {Collection, "collection", "categories"},
+                    {Tag, "tag", "tags"}
+                  ],
+                  do:
+                    Operation.new!(%{
+                      name: "blog:#{segment}:read",
+                      resource: resource,
+                      action: :read,
+                      master_action: :master_read,
+                      visibility: @visibility,
+                      stages: [:dispatched, :action_committed],
+                      required: [:action_committed],
+                      description:
+                        "Reads the #{what} of a site, as the person who asks may see them. " <>
+                          "Takes the language as an optional `language` filter (for example " <>
+                          "\"en\"); left out, every language is read."
+                    })
+                )
 
   @impl MishkaCmsCore.Agent.Operation
   def operations, do: @operations

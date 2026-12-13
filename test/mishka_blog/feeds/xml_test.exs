@@ -18,7 +18,7 @@ defmodule MishkaBlog.Test.XmlTest do
     <channel>
       <atom:link href="https://example.test/feed" rel="self"/>
       <item><title>A &amp; &lt;b&gt;B&lt;/b&gt;</title><dc:creator>Mona</dc:creator><content:encoded><![CDATA[<p>a ]]]]><![CDATA[> b</p>]]></content:encoded></item>
-      <item><title>سلام 😀</title></item>
+      <item><title>مرحبا 😀</title></item>
     </channel>
   </rss>
   """
@@ -30,7 +30,7 @@ defmodule MishkaBlog.Test.XmlTest do
   end
 
   test "decodes entities and characters past the Basic Multilingual Plane, one string per node" do
-    assert Xml.texts(@rss, "//item/title/text()") == ["A & <b>B</b>", "سلام 😀"]
+    assert Xml.texts(@rss, "//item/title/text()") == ["A & <b>B</b>", "مرحبا 😀"]
     assert Xml.text(@rss, "//item[1]/title/text()") == "A & <b>B</b>"
   end
 

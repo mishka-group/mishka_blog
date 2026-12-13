@@ -179,13 +179,13 @@ defmodule MishkaBlogWeb.Test.BloggerMasterProfileLiveTest do
       display = MishkaGervaz.Resource.Info.Form.field(MishkaBlog.Blogger, :user_id).display_field
       master = %{site_id: nil, email: "the.master@example.com"}
 
-      assert display.(master) == "the.master@example.com (master)"
+      assert unmarked(display.(master)) == "the.master@example.com (master)"
 
       assert display.(%{site_id: Ash.UUID.generate(), email: "writer@example.com"}) ==
                "writer@example.com"
 
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
-      assert display.(master) == "[fa] the.master@example.com (master)"
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
+      assert unmarked(display.(master)) == "[ar] the.master@example.com (master)"
     end
   end
 
@@ -198,13 +198,13 @@ defmodule MishkaBlogWeb.Test.BloggerMasterProfileLiveTest do
       assert has_element?(view, option(@user_field, ctx.writer_a.id), "writer.a@example.com")
       assert has_element?(view, option(@user_field, ctx.admin_a.id), "admin.a@example.com")
 
-      assert has_element?(
+      assert has_text?(
                view,
                option(@user_field, ctx.master.id),
                "the.master@example.com (master)"
              )
 
-      assert has_element?(
+      assert has_text?(
                view,
                option(@user_field, ctx.other_master.id),
                "other.master@example.com (master)"
@@ -263,7 +263,7 @@ defmodule MishkaBlogWeb.Test.BloggerMasterProfileLiveTest do
 
       save_profile(view, "Not Theirs To Make")
 
-      assert has_element?(view, "#blogger_form-form", @refused)
+      assert has_text?(view, "#blogger_form-form", @refused)
       assert profiles_of(ctx.other_master) == []
     end
   end

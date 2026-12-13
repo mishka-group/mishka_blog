@@ -217,29 +217,29 @@ defmodule MishkaBlogWeb.Test.VersionsModalTest do
 
       master = create_collection!(site_id: site.id, name: "Guides #{n}")
 
-      persian =
+      arabic =
         create_collection!(
           site_id: site.id,
-          name: "Guides #{n} fa",
-          language: "fa",
+          name: "Guides #{n} ar",
+          language: "ar",
           language_group_id: master.id
         )
 
-      persian_version = first_version(MishkaBlog.Collection, persian.id)
+      arabic_version = first_version(MishkaBlog.Collection, arabic.id)
       view = open_versions(conn, "collections", master)
 
-      refute has_element?(view, "#collection-versions-#{persian_version.id}")
+      refute has_element?(view, "#collection-versions-#{arabic_version.id}")
 
       view
       |> element(
-        ~s(#collection-versions-modal button[phx-click="show_versions_for"][phx-value-id="#{persian.id}"])
+        ~s(#collection-versions-modal button[phx-click="show_versions_for"][phx-value-id="#{arabic.id}"])
       )
       |> render_click()
 
       render_async(view, @await)
 
-      assert has_element?(view, "#collection-versions-#{persian_version.id}")
-      assert has_element?(view, "#collection-versions-modal", persian.name)
+      assert has_element?(view, "#collection-versions-#{arabic_version.id}")
+      assert has_element?(view, "#collection-versions-modal", arabic.name)
     end
   end
 

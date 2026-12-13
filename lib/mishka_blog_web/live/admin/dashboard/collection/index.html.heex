@@ -141,7 +141,10 @@ SPDX-License-Identifier: Apache-2.0
             class="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[#dcdbf5] bg-[#f2f1fc] px-3 text-[12px] font-semibold text-[#4f4bcc] transition-colors hover:bg-[#e9e7fb]"
           >
             <.icon name="hero-document-text" class="size-3.5" />
-            {ngettext("1 post", "%{count} posts", @edition.post_count || 0)}
+            {gettext(
+              ".input {$count :number}\n.match $count\none {{1 post}}\n* {{{$count} posts}}",
+              count: @edition.post_count || 0
+            )}
           </.link>
         </:actions>
       </CardChrome.modal_head>

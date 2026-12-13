@@ -170,7 +170,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#blog-kit-upgrade-headline", "up to date")
+      assert has_text?(view, "#blog-kit-upgrade-headline", "up to date")
       assert has_element?(view, "#blog-kit-upgrade-current")
       refute has_element?(view, "#blog-kit-upgrade-safe")
       refute has_element?(view, "#blog-kit-upgrade-all")
@@ -185,14 +185,14 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#blog-kit-upgrade-headline",
                "#{@components} components behind the bundle"
              )
 
-      assert has_element?(view, "#blog-kit-upgrade-ready-0", "installed from 0.0.1, untouched")
-      assert has_element?(view, "#blog-kit-upgrade-safe", "Update #{@components} components")
+      assert has_text?(view, "#blog-kit-upgrade-ready-0", "installed from 0.0.1, untouched")
+      assert has_text?(view, "#blog-kit-upgrade-safe", "Update #{@components} components")
       refute has_element?(view, "#blog-kit-upgrade-choice")
 
       assert component!(site, "blog-post-list").extra["ui_kit_version"] == "0.0.1",
@@ -212,7 +212,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       html = view |> element("#blog-kit-upgrade-safe") |> render_click()
 
-      assert html =~ "Updated #{@components} components"
+      assert unmarked(html) =~ "Updated #{@components} components"
 
       for component <- components(site) do
         assert UiKitUpgrade.digest(component) == component.extra["ui_kit_digest"],
@@ -223,7 +223,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       html = view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert html =~ "up to date"
+      assert unmarked(html) =~ "up to date"
 
       close(view)
     end
@@ -239,19 +239,19 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#blog-kit-upgrade-choice-0", "blog-post-list")
-      assert has_element?(view, "#blog-kit-upgrade-choice-0", "edited here since")
-      assert has_element?(view, "#blog-kit-upgrade-choice", "kept in the component's history")
-      assert has_element?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
+      assert has_text?(view, "#blog-kit-upgrade-choice-0", "blog-post-list")
+      assert has_text?(view, "#blog-kit-upgrade-choice-0", "edited here since")
+      assert has_text?(view, "#blog-kit-upgrade-choice", "kept in the component's history")
+      assert has_text?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
 
       html = view |> element("#blog-kit-upgrade-safe") |> render_click()
 
-      assert html =~ "1 component left for you to decide on"
+      assert unmarked(html) =~ "1 component left for you to decide on"
       assert component!(site, "blog-post-list").template == @mine
 
       html = view |> element("#blog-kit-upgrade-all") |> render_click()
 
-      assert html =~ "kept in its history"
+      assert unmarked(html) =~ "kept in its history"
       refute component!(site, "blog-post-list").template == @mine
 
       assert VersionHelpers.version_with_changes(
@@ -274,8 +274,8 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#blog-kit-upgrade-archived-0", "blog-tag-cloud")
-      assert has_element?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
+      assert has_text?(view, "#blog-kit-upgrade-archived-0", "blog-tag-cloud")
+      assert has_text?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
 
       view |> element("#blog-kit-upgrade-safe") |> render_click()
 
@@ -291,7 +291,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       html = render_submit(view, "kit_check", %{"site_id" => Ash.UUID.generate()})
 
-      assert html =~ "That is not a site this page can update."
+      assert unmarked(html) =~ "That is not a site this page can update."
       refute has_element?(view, "#blog-kit-upgrade-report")
 
       close(view)
@@ -323,7 +323,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       render_async(view, 5_000)
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#blog-kit-upgrade-share-cards-redraw-status",
                "Queued #{length(looks)} share card"
@@ -339,7 +339,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       html = render_click(view, "kit_upgrade", %{"mode" => "all"})
 
-      assert html =~ "Check for updates first."
+      assert unmarked(html) =~ "Check for updates first."
       assert component!(site, "blog-post-list").extra["ui_kit_version"] == "0.0.1"
 
       close(view)
@@ -365,13 +365,13 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#blog-kit-upgrade-pages-headline",
                "is the one this version ships"
              )
 
-      assert has_element?(view, "#blog-kit-upgrade-pages-current-0", "/:lang/blog")
+      assert has_text?(view, "#blog-kit-upgrade-pages-current-0", "/:lang/blog")
       refute has_element?(view, "#blog-kit-upgrade-pages-offer")
 
       close(view)
@@ -431,13 +431,13 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#blog-kit-upgrade-pages-headline", "create a draft?")
-      assert has_element?(view, "#blog-kit-upgrade-pages-behind-0", "/:lang/blog")
+      assert has_text?(view, "#blog-kit-upgrade-pages-headline", "create a draft?")
+      assert has_text?(view, "#blog-kit-upgrade-pages-behind-0", "/:lang/blog")
       assert drafts(site, aged) == [], "reading what is behind wrote to the site"
 
       html = view |> element("#blog-kit-upgrade-pages-offer") |> render_click()
 
-      assert html =~ "Created 1 draft"
+      assert unmarked(html) =~ "Created 1 draft"
 
       assert [draft] = drafts(site, aged)
       assert draft.label == "Blog sample page"
@@ -474,7 +474,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       refute has_element?(view, "#blog-kit-upgrade-pages-offer"),
              "a draft of a page this site cannot draw was offered"
 
-      assert has_element?(view, "#blog-kit-upgrade-pages-blocked-0", "blog-featured-posts")
+      assert has_text?(view, "#blog-kit-upgrade-pages-blocked-0", "blog-featured-posts")
       assert drafts(site, aged) == []
 
       close(view)
@@ -491,11 +491,11 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
       refute has_element?(view, "#blog-kit-upgrade-pages-offer"),
              "there is still a draft to create"
 
-      assert has_element?(view, "#blog-kit-upgrade-pages-waiting-0", "waiting as a draft")
+      assert has_text?(view, "#blog-kit-upgrade-pages-waiting-0", "waiting as a draft")
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#blog-kit-upgrade-pages-headline", "waiting in the builder")
+      assert has_text?(view, "#blog-kit-upgrade-pages-headline", "waiting in the builder")
       assert [_one] = drafts(site, aged)
 
       close(view)
@@ -527,7 +527,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
         render_submit(view, "kit_check", %{"site_id" => site.id})
 
-        assert view |> element("#blog-kit-upgrade-safe") |> render_click() =~
+        assert unmarked(view |> element("#blog-kit-upgrade-safe") |> render_click()) =~
                  "Updated #{@components} components"
 
         for component <- components(site) do
@@ -537,7 +537,7 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
         render_submit(view, "kit_check", %{"site_id" => site.id})
 
-        assert view |> element("#blog-kit-upgrade-pages-offer") |> render_click() =~
+        assert unmarked(view |> element("#blog-kit-upgrade-pages-offer") |> render_click()) =~
                  "Created 1 draft"
 
         assert [_draft] = drafts(site, page!(site, "/:lang/blog"))

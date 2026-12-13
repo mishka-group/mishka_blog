@@ -109,7 +109,7 @@ defmodule MishkaBlog.Dashboard.Widgets.RecentPosts do
             <span :if={@author} class="text-[11px] font-semibold text-[#5c5a54]">{@author}</span>
             <span :if={@author} class="size-[3px] rounded-full bg-[#d5d2c9]" />
             <span class="text-[11px] font-medium text-[#a8a5a0]">
-              {gettext("%{minutes} min", minutes: @featured.reading_time_minutes)}
+              {gettext("{$minutes} min", minutes: @featured.reading_time_minutes)}
             </span>
             <span class="flex-1"></span>
             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8a877f]">

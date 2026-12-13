@@ -38,6 +38,7 @@ defmodule MishkaBlog.DataCase do
       import Ecto.Query
       import MishkaCmsCore.DataCase
       import MishkaCmsCore.Test.Factory
+      import MishkaCmsCore.Test.Text
       import MishkaCmsCore.Test.VersionHelpers
       import MishkaBlog.DataCase
       import MishkaBlog.Test.Factory

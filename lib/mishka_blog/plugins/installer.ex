@@ -76,7 +76,7 @@ defmodule MishkaBlog.Plugins.Installer do
         names ->
           %{
             error:
-              gettext("Setting the blog up needs these permissions: %{names}",
+              gettext("Setting the blog up needs these permissions: {$names}",
                 names: Enum.join(names, ", ")
               )
           }

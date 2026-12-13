@@ -6,7 +6,7 @@ defmodule MishkaBlogWeb.FeedController do
   @moduledoc """
   The blog's feeds, in RSS 2.0, Atom 1.0 and JSON Feed 1.1, at the addresses
   `MishkaBlog.Feeds.path/4` writes: `/feed`, `/feed/atom`, `/feed.json`, and the feed of a term at
-  `/feed/:kind/:key`, each also under a language, `/fa/feed`. What goes in them, and how they are
+  `/feed/:kind/:key`, each also under a language, `/ar/feed`. What goes in them, and how they are
   built and kept, is described there.
 
   Routed through `MishkaBlogWeb.Routes.routes(:api)`, so the site is the one the request's host
@@ -14,7 +14,8 @@ defmodule MishkaBlogWeb.FeedController do
   (`MishkaCmsCore.Runtime.Plugs.ExtensionGatePlug`), and the feed is only ever of its rows. The
   format is the route's own (`private: %{feed_format: format}`), and the route answers whatever
   `Accept` a reader sends. A feed without a language prefix is in the site's primary language, and
-  one under a prefix must be a language the site has.
+  one under a prefix must be a language the site has, named as an address writes it (`/pt-br/feed`
+  is `pt-BR`).
 
   ## Caching
 
@@ -55,9 +56,8 @@ defmodule MishkaBlogWeb.FeedController do
 
   def show(conn, _params), do: not_found(conn)
 
-  defp language(site, %{"lang" => language}) do
-    if language in Languages.site(site.id), do: {:ok, language}, else: :error
-  end
+  defp language(site, %{"lang" => segment}),
+    do: Languages.admitted(Languages.capture(), segment, Languages.site(site.id))
 
   defp language(site, _params), do: {:ok, Languages.primary(site.id)}
 

@@ -398,15 +398,7 @@ defmodule MishkaBlog.Tag do
         end
 
         filter :language, :select do
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             prompt dgettext_noop("mishka_gervaz", "All Languages")
@@ -699,19 +691,11 @@ defmodule MishkaBlog.Tag do
         field :language, :combobox do
           required true
 
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder fn -> dgettext("mishka_gervaz", "en, fa, ar, ...") end
+            placeholder fn -> dgettext("mishka_gervaz", "en, de, es, ...") end
 
             description fn ->
               dgettext(
@@ -799,7 +783,7 @@ defmodule MishkaBlog.Tag do
             description fn ->
               dgettext(
                 "mishka_gervaz",
-                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as {{page.title}}."
+                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as \\{\\{page.title\\}\\}."
               )
             end
           end
@@ -816,7 +800,7 @@ defmodule MishkaBlog.Tag do
           nested_field :attrs, :json do
             ui do
               label fn -> dgettext("mishka_gervaz", "Attributes") end
-              placeholder ~s({"name": "description", "property": "og:title"})
+              placeholder ~S(\{"name": "description", "property": "og:title"\})
             end
           end
 
@@ -927,8 +911,7 @@ defmodule MishkaBlog.Tag do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(string, not_empty, max_len=10, language_code)"
+    field :language, :string, derives: "sanitize(trim) validate(string, not_empty, max_len=10)"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -977,6 +960,7 @@ defmodule MishkaBlog.Tag do
                     "Language group not found or does not belong to your site."
                   )}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
@@ -991,6 +975,8 @@ defmodule MishkaBlog.Tag do
       validate present([:site_id])
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1036,6 +1022,7 @@ defmodule MishkaBlog.Tag do
                 field: :parent_tag_id,
                 message: dgettext_noop("errors", "Tag cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaBlog.Resources.Changes.KeepOldAddress
@@ -1060,6 +1047,7 @@ defmodule MishkaBlog.Tag do
                 field: :parent_tag_id,
                 message: dgettext_noop("errors", "Tag cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaBlog.Resources.Changes.KeepOldAddress
@@ -1696,7 +1684,7 @@ defmodule MishkaBlog.Tag do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the tag (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the tag (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do

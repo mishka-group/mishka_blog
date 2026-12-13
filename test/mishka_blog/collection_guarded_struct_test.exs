@@ -32,7 +32,7 @@ defmodule MishkaBlog.Test.CollectionGuardedStructTest do
     end
 
     describe "direct __guarded_change__/1" do
-      test "name trim, language trim+downcase, status enum accept" do
+      test "name trim, language trim, status enum accept" do
         assert {:ok,
                 %{
                   name: "Featured Articles",
@@ -41,7 +41,7 @@ defmodule MishkaBlog.Test.CollectionGuardedStructTest do
                 }} =
                  Collection.__guarded_change__(%{
                    name: "  Featured Articles  ",
-                   language: "  EN  ",
+                   language: "  en  ",
                    status: :active
                  })
       end

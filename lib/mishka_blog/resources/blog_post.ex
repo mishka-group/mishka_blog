@@ -45,6 +45,7 @@ defmodule MishkaBlog.BlogPost do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   alias Ash.Error.Query.NotFound
   alias MishkaCmsCore.Runtime.Languages
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
   require Ash.Query
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
@@ -324,7 +325,10 @@ defmodule MishkaBlog.BlogPost do
           end
 
           render fn record ->
-            assigns = %{image_url: record.featured_image_url, title: record.title}
+            assigns = %{
+              image_url: Derivatives.url(record.featured_image_url, :tiny),
+              title: record.title
+            }
 
             ~H"""
             <img
@@ -597,15 +601,7 @@ defmodule MishkaBlog.BlogPost do
         end
 
         filter :language, :select do
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_posts WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             prompt dgettext_noop("mishka_gervaz", "All Languages")
@@ -1070,19 +1066,11 @@ defmodule MishkaBlog.BlogPost do
         end
 
         field :language, :combobox do
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_posts WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder fn -> dgettext("mishka_gervaz", "en, fa, ar, ...") end
+            placeholder fn -> dgettext("mishka_gervaz", "en, de, es, ...") end
 
             description fn ->
               dgettext(
@@ -1314,7 +1302,7 @@ defmodule MishkaBlog.BlogPost do
             description fn ->
               dgettext(
                 "mishka_gervaz",
-                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as {{page.title}}."
+                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as \\{\\{page.title\\}\\}."
               )
             end
           end
@@ -1331,7 +1319,7 @@ defmodule MishkaBlog.BlogPost do
           nested_field :attrs, :json do
             ui do
               label fn -> dgettext("mishka_gervaz", "Attributes") end
-              placeholder ~s({"name": "description", "property": "og:title"})
+              placeholder ~S(\{"name": "description", "property": "og:title"\})
             end
           end
 
@@ -1349,7 +1337,7 @@ defmodule MishkaBlog.BlogPost do
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Schema (JSON)") end
-            placeholder ~s([{"@type": "BlogPosting", "name": "My Post"}])
+            placeholder ~S([\{"@type": "BlogPosting", "name": "My Post"\}])
           end
         end
 
@@ -1480,8 +1468,7 @@ defmodule MishkaBlog.BlogPost do
 
     field :featured, :boolean, derives: "validate(boolean)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :number, :integer, derives: "validate(optional=[integer, min_len=1])"
@@ -1510,6 +1497,8 @@ defmodule MishkaBlog.BlogPost do
     create :create do
       primary? true
       accept List.delete(@admin_fields, :site_id)
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       # before/reject seam: a plugin can transform the changeset or add_error to block creation.
       change MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook
@@ -1608,6 +1597,8 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
+
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
         Ash.Changeset.set_tenant(changeset, site_id)
@@ -1691,6 +1682,7 @@ defmodule MishkaBlog.BlogPost do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Manage relationships if provided
@@ -1754,6 +1746,8 @@ defmodule MishkaBlog.BlogPost do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
       # Records are related within the post's own site, whoever the caller is.
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
+
       change fn changeset, _context ->
         Ash.Changeset.set_tenant(changeset, changeset.data.site_id)
       end
@@ -2869,7 +2863,7 @@ defmodule MishkaBlog.BlogPost do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the blog post (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the blog post (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do

@@ -32,7 +32,7 @@ defmodule MishkaBlog.Plugins.FeedLinksTest do
         master: site.master
       })
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
     {:ok, _} = Settings.put("site.language_urls", "prefix_others", site_id: site.id)
     {:ok, _} = Settings.put("site.title", "Feed Site", site_id: site.id)
 
@@ -58,13 +58,13 @@ defmodule MishkaBlog.Plugins.FeedLinksTest do
     do: %PageSource{site_id: "site", visitor: nil, language: "en", kind: kind, record: record}
 
   test "a page of the site names its feeds in the page's language", %{site: site} do
-    html = head(site, %{site_language: "fa"})
+    html = head(site, %{site_language: "ar"})
 
     assert html =~ ~s(type="application/rss+xml")
     assert html =~ ~s(type="application/atom+xml")
     assert html =~ ~s(type="application/feed+json")
     assert html =~ ~s(title="Feed Site")
-    assert html =~ "/fa/feed.json"
+    assert html =~ "/ar/feed.json"
   end
 
   test "a term's page names its feeds beside the site's, titled with the term", %{site: site} do

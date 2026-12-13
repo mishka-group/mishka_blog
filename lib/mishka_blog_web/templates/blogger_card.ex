@@ -267,7 +267,7 @@ defmodule MishkaBlogWeb.Templates.BloggerCard do
               name="hero-document-text"
               class="size-[13px]"
             />
-            {dgettext("mishka_gervaz", "%{count} posts", count: @posts)}
+            {dgettext("mishka_gervaz", "{$count} posts", count: @posts)}
           </span>
 
           <span class="inline-flex items-center gap-[5px] text-[11px] font-semibold text-[#a8a5a0]">
@@ -277,7 +277,7 @@ defmodule MishkaBlogWeb.Templates.BloggerCard do
               name="hero-users"
               class="size-[13px]"
             />
-            {dgettext("mishka_gervaz", "%{count} followers", count: @followers)}
+            {dgettext("mishka_gervaz", "{$count} followers", count: @followers)}
           </span>
         </div>
 

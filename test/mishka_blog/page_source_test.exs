@@ -35,7 +35,7 @@ defmodule MishkaBlog.PageSourceTest do
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
 
     member = create_user_with_permissions!(@lock, site_id: site.id)
 
@@ -203,8 +203,8 @@ defmodule MishkaBlog.PageSourceTest do
       open = post!(site, "open-post", "Open")
       group = open.language_group_id || open.id
 
-      post!(site, "ghofl", "قفل",
-        language: "fa",
+      post!(site, "manul", "מנעול",
+        language: "he",
         language_group_id: group,
         permissions: @lock
       )
@@ -223,11 +223,11 @@ defmodule MishkaBlog.PageSourceTest do
       reader = source(site, :post, "open-post", member)
 
       assert Enum.map(reader.record.editions, &{&1.language, &1.slug, &1.title}) == [
-               {"fa", "ghofl", "قفل"}
+               {"he", "manul", "מנעול"}
              ]
 
       assert Enum.map(frame(site, :post, "open-post", member).translations, & &1.language) ==
-               ["en", "fa"]
+               ["en", "he"]
     end
 
     # AN EDITION IS THE MINIMUM THE FRAME AND THE HEAD NAME: its language, its slug and its title.
@@ -242,9 +242,9 @@ defmodule MishkaBlog.PageSourceTest do
     end
 
     test "never offer a draft, to anyone", %{site: site, member: member, group: group} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa", "ar"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "he", "ar"], site_id: site.id)
 
-      post!(site, "pish-nevis", "پیش‌نویس",
+      post!(site, "tiyuta", "טיוטה",
         language: "ar",
         language_group_id: group,
         status: :draft
@@ -252,8 +252,8 @@ defmodule MishkaBlog.PageSourceTest do
 
       for visitor <- [nil, member] do
         editions = source(site, :post, "open-post", visitor).record.editions
-        refute Enum.any?(editions, &(&1.slug == "pish-nevis"))
-        refute inspect(frame(site, :post, "open-post", visitor)) =~ "پیش‌نویس"
+        refute Enum.any?(editions, &(&1.slug == "tiyuta"))
+        refute inspect(frame(site, :post, "open-post", visitor)) =~ "טיוטה"
       end
     end
   end
@@ -280,10 +280,10 @@ defmodule MishkaBlog.PageSourceTest do
       post = post!(site, "hello-world", "Hello", number: 42)
       create_post_collection!(post_id: post.id, collection_id: category!(site, "news", []).id)
 
-      persian =
-        post!(site, "سلام-دنیا", "سلام", language: "fa", published_at: ~U[2026-03-21 08:00:00Z])
+      hebrew =
+        post!(site, "שלום-עולם", "שלום", language: "he", published_at: ~U[2026-03-21 08:00:00Z])
 
-      {:ok, post: post, persian: persian}
+      {:ok, post: post, hebrew: hebrew}
     end
 
     test "is found by its date and slug, and missing on another date", %{site: site, post: post} do
@@ -326,22 +326,22 @@ defmodule MishkaBlog.PageSourceTest do
       assert :missing == post_at(site, %{"category" => "sports", "slug" => "hello-world"})
     end
 
-    test "is found by a Persian slug in its own language, and missing in another", %{
+    test "is found by a Hebrew slug in its own language, and missing in another", %{
       site: site,
-      persian: persian
+      hebrew: hebrew
     } do
-      assert %PageSource{record: %{id: id}} = post_at(site, %{"slug" => "سلام-دنیا"}, nil, "fa")
-      assert id == persian.id
+      assert %PageSource{record: %{id: id}} = post_at(site, %{"slug" => "שלום-עולם"}, nil, "he")
+      assert id == hebrew.id
 
       assert %PageSource{record: %{id: ^id}} =
                post_at(
                  site,
-                 %{"year" => "2026", "monthnum" => "03", "slug" => "سلام-دنیا"},
+                 %{"year" => "2026", "monthnum" => "03", "slug" => "שלום-עולם"},
                  nil,
-                 "fa"
+                 "he"
                )
 
-      assert :missing == post_at(site, %{"slug" => "سلام-دنیا"}, nil, "en")
+      assert :missing == post_at(site, %{"slug" => "שלום-עולם"}, nil, "en")
     end
 
     test "locked, keeps its page for its lock rather than going missing", %{
@@ -421,8 +421,8 @@ defmodule MishkaBlog.PageSourceTest do
         create_post_collection!(post_id: post.id, collection_id: news.id)
       end
 
-      persian = post!(site, "farsi", "farsi", language: "fa")
-      create_post_collection!(post_id: persian.id, collection_id: news.id)
+      hebrew = post!(site, "hebrew", "hebrew", language: "he")
+      create_post_collection!(post_id: hebrew.id, collection_id: news.id)
 
       assert source(site, :category, "news", nil).record.listed_post_count == 2
       assert source(site, :category, "news", member).record.listed_post_count == 3

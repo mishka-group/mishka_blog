@@ -18,7 +18,8 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
 
   alias MishkaBlog.{BlogPost, Collection, Tag}
   alias MishkaCmsCore.Accounts.{Permission, User, UserPermission}
-  alias MishkaCmsCore.Runtime.States.SiteState
+  alias MishkaCmsCore.Runtime.States.{SettingsState, SiteState}
+  alias MishkaCmsCore.Settings
 
   require Ash.Query
 
@@ -69,19 +70,19 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
 
     describe "#{inspect(resource)}" do
       test "a language group is one row with a badge for each of its languages", ctx do
-        %{master: master, fa: fa, ar: ar} = group(ctx, @resource)
+        %{master: master, he: he, ar: ar} = group(ctx, @resource)
         view = open(ctx.conn, @path)
 
         assert has_element?(view, card(@role, master))
-        refute has_element?(view, card(@role, fa)), "#{@label}: the Persian edition took a row"
+        refute has_element?(view, card(@role, he)), "#{@label}: the Hebrew edition took a row"
         refute has_element?(view, card(@role, ar)), "#{@label}: the Arabic edition took a row"
 
-        for edition <- [master, fa, ar] do
+        for edition <- [master, he, ar] do
           assert has_element?(view, chip(@role, master, edition)),
                  "#{@label}: no badge for #{edition.language}"
         end
 
-        assert has_element?(view, chip(@role, master, fa), "FA")
+        assert has_element?(view, chip(@role, master, he), "HE")
       end
 
       test "a record in a group of its own has no badges and still shows", ctx do
@@ -98,48 +99,50 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
       end
 
       test "a badge opens its own edition for editing", ctx do
-        %{master: master, fa: fa} = group(ctx, @resource)
+        %{master: master, he: he} = group(ctx, @resource)
         view = open(ctx.conn, @path)
 
-        open_edition(view, chip(@role, master, fa))
+        open_edition(view, chip(@role, master, he))
 
         form = view |> element("form[method=put]") |> render()
 
-        assert form =~ Map.fetch!(fa, @field), "#{@label}: the form did not open the edition"
+        assert form =~ Map.fetch!(he, @field), "#{@label}: the form did not open the edition"
       end
 
       test "the search finds the group by the title of any of its languages", ctx do
-        %{master: master, fa: fa} = group(ctx, @resource)
+        %{master: master, he: he} = group(ctx, @resource)
         view = open(ctx.conn, @path)
 
-        search(view, @resource, Map.fetch!(fa, @field))
+        search(view, @resource, Map.fetch!(he, @field))
 
-        assert has_element?(view, card(@role, fa)), "#{@label}: the search missed the edition"
+        assert has_element?(view, card(@role, he)), "#{@label}: the search missed the edition"
         refute has_element?(view, card(@role, master))
-        assert has_element?(view, chip(@role, fa, master)), "the found edition lost its badges"
+        assert has_element?(view, chip(@role, he, master)), "the found edition lost its badges"
 
         search(view, @resource, "")
 
         assert has_element?(view, card(@role, master))
-        refute has_element?(view, card(@role, fa)), "#{@label}: the list stayed expanded"
+        refute has_element?(view, card(@role, he)), "#{@label}: the list stayed expanded"
       end
 
       test "the language filter lists the editions of that language on their own", ctx do
-        %{master: master, fa: fa} = group(ctx, @resource)
+        %{master: master, ar: ar} = group(ctx, @resource)
+        {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: ctx.site.id)
+        on_exit(fn -> SettingsState.delete(ctx.site.id, "site.languages") end)
         view = open(ctx.conn, @path)
 
         view
-        |> form(filter_form(@resource), %{"language" => "fa"})
+        |> form(filter_form(@resource), %{"language" => "ar"})
         |> render_change()
 
         render_async(view, @await)
 
-        assert has_element?(view, card(@role, fa))
+        assert has_element?(view, card(@role, ar))
         refute has_element?(view, card(@role, master))
       end
 
       test "the table view lists the group in one row with the same badges", ctx do
-        %{master: master, fa: fa, ar: ar} = group(ctx, @resource)
+        %{master: master, he: he, ar: ar} = group(ctx, @resource)
         view = open(ctx.conn, @path)
 
         view
@@ -151,27 +154,27 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
         cell = fn record -> "##{@cell}-editions-#{record.id}" end
 
         assert has_element?(view, cell.(master))
-        refute has_element?(view, cell.(fa)), "#{@label}: the Persian edition took a row"
+        refute has_element?(view, cell.(he)), "#{@label}: the Hebrew edition took a row"
 
-        for edition <- [master, fa, ar] do
+        for edition <- [master, he, ar] do
           assert has_element?(view, ~s(#{cell.(master)} button[phx-value-id="#{edition.id}"]))
         end
 
-        open_edition(view, ~s(#{cell.(master)} button[phx-value-id="#{fa.id}"]))
+        open_edition(view, ~s(#{cell.(master)} button[phx-value-id="#{he.id}"]))
 
         form = view |> element("form[method=put]") |> render()
-        assert form =~ Map.fetch!(fa, @field), "#{@label}: the badge did not open the edition"
+        assert form =~ Map.fetch!(he, @field), "#{@label}: the badge did not open the edition"
       end
 
       test "a translation added while the page is open joins its master's row", ctx do
         master = make(@resource, ctx.site, ctx.n, "master")
         view = open(ctx.conn, @path)
 
-        fa = make(@resource, ctx.site, ctx.n, "fa", language: "fa", language_group_id: master.id)
+        he = make(@resource, ctx.site, ctx.n, "he", language: "he", language_group_id: master.id)
         settle(view)
 
-        refute has_element?(view, card(@role, fa)), "#{@label}: the new edition took a row"
-        assert has_element?(view, chip(@role, master, fa)), "the master kept the badges it had"
+        refute has_element?(view, card(@role, he)), "#{@label}: the new edition took a row"
+        assert has_element?(view, chip(@role, master, he)), "the master kept the badges it had"
       end
 
       test "a site admin sees the same row and badges", ctx do
@@ -179,7 +182,7 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
           create_site!(name: "Tenant #{ctx.n}", host: "tenant-#{ctx.n}.localhost", active: true)
 
         remember(site)
-        %{master: master, fa: fa} = group(Map.put(ctx, :site, site), @resource)
+        %{master: master, he: he} = group(Map.put(ctx, :site, site), @resource)
 
         admin =
           create_user_with_permissions!(["*"],
@@ -197,27 +200,27 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
         view = open(conn, @path)
 
         assert has_element?(view, card(@role, master))
-        refute has_element?(view, card(@role, fa))
-        assert has_element?(view, chip(@role, master, fa))
+        refute has_element?(view, card(@role, he))
+        assert has_element?(view, chip(@role, master, he))
       end
     end
   end
 
   describe "the shown edition's own actions" do
     test "Delete on a found translation archives that translation and leaves the master", ctx do
-      %{master: master, fa: fa} = group(ctx, BlogPost)
+      %{master: master, he: he} = group(ctx, BlogPost)
       view = open(ctx.conn, "/admin/dashboard/blog/posts")
 
-      search(view, BlogPost, fa.title)
-      view |> element(~s(#{card("bp-row", fa)} button[phx-click="delete"])) |> render_click()
+      search(view, BlogPost, he.title)
+      view |> element(~s(#{card("bp-row", he)} button[phx-click="delete"])) |> render_click()
       render_async(view, @await)
 
-      assert archived?(fa)
+      assert archived?(he)
       refute archived?(master)
     end
   end
 
-  # The master, its Persian edition and its Arabic one: one language group.
+  # The master, its Hebrew edition and its Arabic one: one language group.
   defp group(%{site: site, n: n}, resource) do
     master = make(resource, site, n, "master", language: "en")
 
@@ -228,7 +231,7 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
       )
     end
 
-    %{master: master, fa: edition.("fa"), ar: edition.("ar")}
+    %{master: master, he: edition.("he"), ar: edition.("ar")}
   end
 
   defp make(resource, site, n, name, overrides \\ [])

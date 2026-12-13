@@ -410,10 +410,10 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
   def delta(today, today), do: gettext("Same as yesterday")
 
   def delta(today, yesterday) when today > yesterday,
-    do: gettext("+%{difference} from yesterday", difference: Localized.number(today - yesterday))
+    do: gettext("+{$difference} from yesterday", difference: Localized.number(today - yesterday))
 
   def delta(today, yesterday),
-    do: gettext("−%{difference} from yesterday", difference: Localized.number(yesterday - today))
+    do: gettext("−{$difference} from yesterday", difference: Localized.number(yesterday - today))
 
   @doc "The move between two windows as a percentage, or a word when there is nothing to compare to."
   @spec growth(integer(), integer()) :: String.t()
@@ -449,7 +449,11 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
   @doc "The calendar sidebar's count line, e.g. `\"1 post on this day\"`."
   @spec day_count_label(non_neg_integer()) :: String.t()
   def day_count_label(count),
-    do: ngettext("1 post on this day", "%{count} posts on this day", count)
+    do:
+      gettext(
+        ".input {$count :number}\n.match $count\none {{1 post on this day}}\n* {{{$count} posts on this day}}",
+        count: count
+      )
 
   @doc "The posts sitting on `date` in an already-loaded calendar."
   @spec posts_on(map() | nil, Date.t()) :: list()
@@ -462,7 +466,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
   @doc "Time of day a post went out, or is due to — the calendar sidebar's second line."
   @spec post_time(map()) :: String.t()
   def post_time(%{status: :scheduled, scheduled_publish_at: %DateTime{} = at}),
-    do: gettext("Scheduled · %{time}", time: Localized.time(at, :Hm))
+    do: gettext("Scheduled · {$time}", time: Localized.time(at, :Hm))
 
   def post_time(%{published_at: %DateTime{} = at}), do: Localized.time(at, :Hm)
   def post_time(_post), do: "—"
@@ -579,9 +583,9 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
       Site
       |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
       |> Ash.Query.filter(active == true)
-      |> Ash.Query.sort(name: :asc)
       |> Ash.Query.select([:id, :name])
       |> Ash.read!(authorize?: false)
+      |> Localized.sort_by(& &1.name)
       |> Enum.map(&{&1.name, &1.id})
 
     ids = Enum.map(sites, &elem(&1, 1))
@@ -649,24 +653,24 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
   defp views_note(_today, 0), do: gettext("First views today")
 
   defp views_note(today, yesterday),
-    do: gettext("%{growth} vs yesterday", growth: growth(today, yesterday))
+    do: gettext("{$growth} vs yesterday", growth: growth(today, yesterday))
 
   defp pending_note(0), do: gettext("All reviewed")
-  defp pending_note(count), do: gettext("%{count} pending review", count: count)
+  defp pending_note(count), do: gettext("{$count} pending review", count: count)
 
   defp pending_tone(0), do: @body
   defp pending_tone(_count), do: @warn
 
   defp joined_note(0), do: gettext("None joined this month")
-  defp joined_note(count), do: gettext("%{count} joined this month", count: count)
+  defp joined_note(count), do: gettext("{$count} joined this month", count: count)
 
   defp points(0, 0), do: gettext("No data")
   defp points(_rate, 0), do: gettext("New")
   defp points(rate, rate), do: gettext("Steady vs prev. 30d")
 
   defp points(rate, previous) when rate > previous,
-    do: gettext("+%{points} pts vs prev. 30d", points: Localized.number(rate - previous))
+    do: gettext("+{$points} pts vs prev. 30d", points: Localized.number(rate - previous))
 
   defp points(rate, previous),
-    do: gettext("−%{points} pts vs prev. 30d", points: Localized.number(previous - rate))
+    do: gettext("−{$points} pts vs prev. 30d", points: Localized.number(previous - rate))
 end

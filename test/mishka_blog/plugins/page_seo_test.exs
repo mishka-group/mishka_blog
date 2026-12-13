@@ -36,7 +36,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       SettingsState.delete(site.id, "site.title")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
     {:ok, _} = Settings.put("site.title", "The Studio", site_id: site.id)
 
     # The breadcrumb's Blog is the site's page for the list of posts, as the blog provisions it.
@@ -173,10 +173,10 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
             featured_image_url: "/media/cover.png"
           )
 
-        persian =
+        hebrew =
           published!(site,
-            title: "Ash fa",
-            language: "fa",
+            title: "Ash he",
+            language: "he",
             language_group_id: post.language_group_id || post.id
           )
 
@@ -219,7 +219,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
 
         assert Enum.sort(alternates) == [
                  {"en", url},
-                 {"fa", base <> "/fa/blog/#{persian.slug}"},
+                 {"he", base <> "/he/blog/#{hebrew.slug}"},
                  {"x-default", url}
                ]
 
@@ -502,9 +502,9 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       site: site
     } do
       draft = create_blog_post!(site_id: site.id, status: :draft, language: "en")
-      persian = published!(site, language: "fa")
+      hebrew = published!(site, language: "he")
 
-      for slug <- ["no-such-post", draft.slug, persian.slug] do
+      for slug <- ["no-such-post", draft.slug, hebrew.slug] do
         given = given(site, :post, %{"lang" => "en", "slug" => slug})
         assert answer(given) == %{given | var_docs: answer(given).var_docs}
         assert [_ | _] = answer(given).var_docs
@@ -534,6 +534,163 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
 
       assert answered == %{given | var_docs: answered.var_docs}
       assert "post.title" in keys(answered.var_docs)
+    end
+  end
+
+  describe "a post in the site's languages" do
+    test "offers its editions in the order the site lists its languages, x-default last", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["fr", "ar", "en"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+      group = post.language_group_id || post.id
+
+      for language <- ["ar", "fr"],
+          do:
+            published!(site,
+              title: "Ash #{language}",
+              language: language,
+              language_group_id: group
+            )
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+
+      hreflangs =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: attrs["hreflang"]
+
+      assert hreflangs == ["fr", "ar", "en", "x-default"]
+    end
+
+    test "a language with a region agrees in its address, its hreflang and its JSON-LD", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+
+      brazilian =
+        published!(site,
+          title: "Ash em produção",
+          language: "PT-br",
+          language_group_id: post.language_group_id || post.id
+        )
+
+      given = %{
+        given(site, :post, %{"lang" => "pt-BR", "slug" => brazilian.slug})
+        | language: "pt-BR"
+      }
+
+      answered = answer(given)
+      address = base() <> "/pt-br/blog/#{brazilian.slug}"
+
+      alternates =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: {attrs["hreflang"], attrs["href"]}
+
+      assert brazilian.language == "pt-BR"
+      assert answered.url == address
+      assert {"pt-BR", address} in alternates
+      assert schema_of(answered, "BlogPosting")["inLanguage"] == "pt-BR"
+    end
+
+    test "its links are the ones core's Seo.alternate_links/3 writes for the same editions", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR", "ar"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+      group = post.language_group_id || post.id
+
+      [brazilian, arabic] =
+        for language <- ["PT-br", "ar"],
+            do: published!(site, title: "Ash", language: language, language_group_id: group)
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+      links = for %{tag: "link", attrs: %{"rel" => "alternate"}} = link <- answered.tags, do: link
+
+      editions = [
+        %{language: "en", path: "/blog/#{post.slug}"},
+        %{language: "pt-BR", path: "/pt-br/blog/#{brazilian.slug}"},
+        %{language: "ar", path: "/ar/blog/#{arabic.slug}"}
+      ]
+
+      assert links == Seo.alternate_links(editions, base(), site.id)
+
+      assert Enum.map(links, & &1.attrs["hreflang"]) == ["en", "pt-BR", "ar", "x-default"]
+      assert List.last(links).attrs["href"] == base() <> "/blog/#{post.slug}"
+    end
+
+    test "a post on another site can't join its language group, so it is never offered", %{
+      site: site
+    } do
+      other = create_site!()
+
+      for owner <- [site, other],
+          do: {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: owner.id)
+
+      post = published!(site, title: "Ash in production")
+
+      refused =
+        assert_raise Ash.Error.Invalid, fn ->
+          published!(other,
+            title: "Ash em produção",
+            language: "pt-BR",
+            language_group_id: post.language_group_id || post.id
+          )
+        end
+
+      assert unmarked(Exception.message(refused)) =~
+               "That language group is not one this site can use."
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+
+      hreflangs =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: attrs["hreflang"]
+
+      assert hreflangs == []
+    end
+  end
+
+  describe "words that leave the page" do
+    @isolates ~r/[\x{2066}-\x{2069}]/u
+
+    test "a post's reading time in its link preview and its card carry no bidi isolates", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
+
+      post =
+        published!(site,
+          language: "ar",
+          content: "<p>" <> String.duplicate("word ", 450) <> "</p>"
+        )
+
+      given = %{given(site, :post, %{"lang" => "ar", "slug" => post.slug}) | language: "ar"}
+      answered = MishkaCmsCore.Runtime.Languages.speaking("ar", fn -> answer(given) end)
+
+      assert [reading] = contents(answered.tags, "name", "twitter:data1")
+      assert reading =~ "min read"
+      refute reading =~ @isolates
+      assert reading in answered.card.meta
+    end
+
+    test "a team's card counts its members with no bidi isolates", %{site: site} do
+      team = create_team!(site_id: site.id, name: "Core", slug: "core", status: :active)
+
+      for name <- ["Mona", "Ava", "Lea"] do
+        blogger = create_blogger!(site_id: site.id, display_name: name)
+        create_team_member!(team_id: team.id, blogger_id: blogger.id)
+      end
+
+      given = given_at(site, "/blog/team/:slug", "blog:team", %{"slug" => "core"})
+      card = MishkaCmsCore.Runtime.Languages.speaking("ar", fn -> answer(given).card end)
+
+      assert [members] = card.meta
+      assert members =~ "members"
+      refute members =~ @isolates
     end
   end
 
@@ -976,23 +1133,23 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       path = "/:lang/blog/:category/:slug"
       post = published!(site, title: "Filed twice")
 
-      persian =
+      hebrew =
         published!(site,
-          title: "Filed twice fa",
-          language: "fa",
+          title: "Filed twice he",
+          language: "he",
           language_group_id: post.language_group_id || post.id
         )
 
       news = create_collection!(site_id: site.id, status: :active, display_order: 1)
       apps = create_collection!(site_id: site.id, status: :active, display_order: 2)
 
-      akhbar =
-        create_collection!(site_id: site.id, status: :active, language: "fa", display_order: 1)
+      hadashot =
+        create_collection!(site_id: site.id, status: :active, language: "he", display_order: 1)
 
       for category <- [news, apps],
           do: create_post_collection!(post_id: post.id, collection_id: category.id)
 
-      create_post_collection!(post_id: persian.id, collection_id: akhbar.id)
+      create_post_collection!(post_id: hebrew.id, collection_id: hadashot.id)
 
       url = base() <> "/blog/#{news.slug}/#{post.slug}"
 
@@ -1015,7 +1172,7 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
 
         assert Enum.sort(alternates) == [
                  {"en", url},
-                 {"fa", base() <> "/fa/blog/#{akhbar.slug}/#{persian.slug}"},
+                 {"he", base() <> "/he/blog/#{hadashot.slug}/#{hebrew.slug}"},
                  {"x-default", url}
                ]
 
@@ -1354,12 +1511,12 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
     end
 
     test "a post's day is written in the post's own language", %{site: site} do
-      post = published!(site, language: "fa")
+      post = published!(site, language: "he")
 
-      given = %{given(site, :post, %{"lang" => "fa", "slug" => post.slug}) | language: "fa"}
+      given = %{given(site, :post, %{"lang" => "he", "slug" => post.slug}) | language: "he"}
       card = answer(given).card
 
-      assert ["۱ سپتامبر ۲۰۲۶" | _reading] = card.meta
+      assert ["1 בספט׳ 2026" | _reading] = card.meta
     end
 
     test "a blogger's names them as the author, with their photo and teams, and no backdrop", %{

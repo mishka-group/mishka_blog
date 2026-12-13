@@ -20,7 +20,7 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
   The bad paths are deliberate. An empty database must divide no counts by zero, an absent calendar
   must yield no posts, `growth/2` is checked on both sides of zero and `ago/2` at each unit it steps
   to. Numbers, dates and times are `MishkaCmsCore.Localized`'s, so they are asserted as English writes
-  them, and once in Persian to show the reader's language is the admin's Gettext locale.
+  them, and once in Arabic to show the reader's language is the admin's Gettext locale.
   """
   use MishkaBlog.DataCase, async: false
 
@@ -35,6 +35,9 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
     do: %{site_id: site_id, permissions: Enum.map(names, &%{name: &1})}
 
   @both %{post: true, comment: true}
+
+  # A card as its words read, the bidi isolates of its formatted note taken out.
+  defp words(card), do: card |> Tuple.to_list() |> Enum.map(&unmarked/1) |> List.to_tuple()
 
   alias MishkaBlog.Dashboard.Overview
   alias MishkaBlogWeb.Live.Admin.Dashboard.Home.Index
@@ -388,7 +391,7 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
       }
 
       assert {_, _, _, "999", "+999 from yesterday", @up} =
-               Enum.find(Index.kpi_cards(stats, @both), &(elem(&1, 0) == "Today's Posts"))
+               words(Enum.find(Index.kpi_cards(stats, @both), &(elem(&1, 0) == "Today's Posts")))
 
       sections = Index.section_cards(stats, @both)
 
@@ -402,15 +405,15 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
 
   describe "delta/2" do
     test "words every sign including zero" do
-      assert Index.delta(5, 3) == "+2 from yesterday"
-      assert Index.delta(3, 3) == "Same as yesterday"
-      assert Index.delta(0, 0) == "Same as yesterday"
-      assert Index.delta(1, 4) == "−3 from yesterday"
+      assert unmarked(Index.delta(5, 3)) == "+2 from yesterday"
+      assert unmarked(Index.delta(3, 3)) == "Same as yesterday"
+      assert unmarked(Index.delta(0, 0)) == "Same as yesterday"
+      assert unmarked(Index.delta(1, 4)) == "−3 from yesterday"
     end
 
     test "groups the digits of a large move" do
-      assert Index.delta(1_500, 200) == "+1,300 from yesterday"
-      assert Index.delta(200, 1_500) == "−1,300 from yesterday"
+      assert unmarked(Index.delta(1_500, 200)) == "+1,300 from yesterday"
+      assert unmarked(Index.delta(200, 1_500)) == "−1,300 from yesterday"
     end
   end
 
@@ -462,13 +465,13 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
   end
 
   describe "in the admin's language" do
-    test "dates, times and percentages are written as Persian writes them" do
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
+    test "dates, times and percentages are written as Egyptian Arabic writes them" do
+      :ok = MishkaCmsCore.Runtime.Languages.speak("ar-EG")
 
-      assert Index.day_label(~D[2026-07-20]) == "دوشنبه ۲۰ ژوئیه"
-      assert hd(Index.weekday_labels()) == "یکشنبه"
-      assert Index.post_time(%{published_at: ~U[2026-07-20 14:05:00Z]}) == "۱۴:۰۵"
-      assert Index.percent(12) == "۱۲٪"
+      assert Index.day_label(~D[2026-07-20]) == "الاثنين، ٢٠ يوليو"
+      assert hd(Index.weekday_labels()) == "الأحد"
+      assert Index.post_time(%{published_at: ~U[2026-07-20 14:05:00Z]}) == "١٤:٠٥"
+      assert Index.percent(12) == "١٢٪\u061C"
     end
   end
 
@@ -495,7 +498,7 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
     test "labels a scheduled post and falls back to an em dash" do
       at = ~U[2026-07-20 14:05:00Z]
 
-      assert Index.post_time(%{status: :scheduled, scheduled_publish_at: at}) ==
+      assert unmarked(Index.post_time(%{status: :scheduled, scheduled_publish_at: at})) ==
                "Scheduled · 14:05"
 
       assert Index.post_time(%{status: :published, published_at: at}) == "14:05"
@@ -632,11 +635,14 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
 
       cards = Index.kpi_cards(Overview.load(site_admin(site.id)), @both)
 
-      assert {"Today's Posts", _, _, "1", "+1 from yesterday", @up} = Enum.at(cards, 0)
-      assert {"Today's Views", _, _, "0", "No views yet today", @muted} = Enum.at(cards, 1)
-      assert {"New Comments", _, _, "1", "1 pending review", _} = Enum.at(cards, 2)
-      assert {"Active Bloggers", _, _, "1", "1 joined this month", @muted} = Enum.at(cards, 3)
-      assert {"Engagement", _, _, "0%", "No data", @muted} = Enum.at(cards, 4)
+      assert {"Today's Posts", _, _, "1", "+1 from yesterday", @up} = words(Enum.at(cards, 0))
+      assert {"Today's Views", _, _, "0", "No views yet today", @muted} = words(Enum.at(cards, 1))
+      assert {"New Comments", _, _, "1", "1 pending review", _} = words(Enum.at(cards, 2))
+
+      assert {"Active Bloggers", _, _, "1", "1 joined this month", @muted} =
+               words(Enum.at(cards, 3))
+
+      assert {"Engagement", _, _, "0%", "No data", @muted} = words(Enum.at(cards, 4))
     end
   end
 

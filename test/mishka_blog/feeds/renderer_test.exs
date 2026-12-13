@@ -62,7 +62,7 @@ defmodule MishkaBlog.Feeds.RendererTest do
   end
 
   test "keeps every character XML allows, beyond the Basic Multilingual Plane included" do
-    text = "tab\there\nسلام 😀 \u00A0\u{FFFD}"
+    text = "tab\there\nمرحبا 😀 \u00A0\u{FFFD}"
 
     for format <- [:rss, :atom] do
       doc = Renderer.render(format, feed(%{title: text}))

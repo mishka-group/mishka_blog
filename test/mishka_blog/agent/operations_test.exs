@@ -59,6 +59,128 @@ defmodule MishkaBlog.Agent.OperationsTest do
     assert Ash.Resource.Info.action(BlogPost, :master_read).type == :read
   end
 
+  describe "reading categories, tags and posts, as the person who asks" do
+    setup %{site: site} do
+      other = create_site!()
+      outsider = create_user_with_permissions!([], site_id: site.id)
+
+      {:ok,
+       other: other,
+       outsider: outsider,
+       rows: [
+         {"blog:collection:read", MishkaBlog.Collection, &create_collection!/1},
+         {"blog:tag:read", MishkaBlog.Tag, &create_blog_tag!/1},
+         {"blog:blog_post:read", BlogPost, &create_blog_post!/1}
+       ]}
+    end
+
+    test "each read is declared with its master twin, the posts area and one stage", %{rows: rows} do
+      for {name, resource, _factory} <- rows do
+        assert %Operation{resource: ^resource, action: :read, master_action: :master_read} =
+                 read = Operation.lookup(name)
+
+        assert read.visibility == ["admin:dashboard:blog:post", "admin:api:blog:post"]
+        assert read.required == [:action_committed]
+        assert {:ok, specs} = Operation.specs(read)
+        assert Enum.map(specs, & &1.name) == [:dispatched, :action_committed]
+        assert Ash.Resource.Info.action(resource, :read).type == :read
+        assert Ash.Resource.Info.action(resource, :master_read).type == :read
+      end
+    end
+
+    test "a read of a translated record says it takes the language",
+         %{rows: rows} do
+      for {name, _resource, _factory} <- rows do
+        description = Operation.lookup(name).description
+        assert is_binary(description) and description =~ "language"
+      end
+    end
+
+    test "a site admin reads the rows of their own site and never another site's", %{
+      site: site,
+      other: other,
+      admin: admin,
+      rows: rows
+    } do
+      for {name, resource, factory} <- rows do
+        %{action: action} = Operation.lookup(name)
+        mine = factory.(site_id: site.id)
+        theirs = factory.(site_id: other.id)
+
+        ids =
+          resource
+          |> Ash.read!(action: action, actor: admin, tenant: site.id)
+          |> then(&if is_map(&1), do: &1.results, else: &1)
+          |> Enum.map(& &1.id)
+
+        assert mine.id in ids
+        refute theirs.id in ids
+
+        # Naming the other site's tenant does not open it: the policy keeps the actor's own site.
+        foreign =
+          case Ash.read(resource, action: action, actor: admin, tenant: other.id) do
+            {:ok, page} ->
+              page |> then(&if is_map(&1), do: &1.results, else: &1) |> Enum.map(& &1.id)
+
+            {:error, _forbidden} ->
+              []
+          end
+
+        refute theirs.id in foreign
+      end
+    end
+
+    test "a master reads every site's rows through the twin", %{
+      site: site,
+      other: other,
+      master: master,
+      rows: rows
+    } do
+      for {name, resource, factory} <- rows do
+        %{master_action: action} = Operation.lookup(name)
+        mine = factory.(site_id: site.id)
+        theirs = factory.(site_id: other.id)
+
+        ids =
+          resource
+          |> Ash.Query.for_read(action, %{}, actor: master)
+          |> Ash.Query.page(limit: 100)
+          |> Ash.read!()
+          |> then(& &1.results)
+          |> Enum.map(& &1.id)
+
+        assert mine.id in ids
+        assert theirs.id in ids
+      end
+    end
+
+    test "a site admin cannot use the master twin, and a user without the area reads nothing", %{
+      site: site,
+      admin: admin,
+      outsider: outsider,
+      rows: rows
+    } do
+      for {name, resource, factory} <- rows do
+        %{action: action, master_action: master_action} = Operation.lookup(name)
+        row = factory.(site_id: site.id)
+
+        assert {:error, _forbidden} =
+                 resource
+                 |> Ash.Query.for_read(master_action, %{}, actor: admin)
+                 |> Ash.read()
+
+        case Ash.read(resource, action: action, actor: outsider, tenant: site.id) do
+          {:ok, page} ->
+            rows = if is_map(page), do: page.results, else: page
+            refute row.id in Enum.map(rows, & &1.id)
+
+          {:error, _forbidden} ->
+            :ok
+        end
+      end
+    end
+  end
+
   describe "blog:blog_post:publish" do
     test "a publish is verified stage by stage, each layer by its own evidence", %{
       site: site,

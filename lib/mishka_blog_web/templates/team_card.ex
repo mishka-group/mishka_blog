@@ -212,7 +212,7 @@ defmodule MishkaBlogWeb.Templates.TeamCard do
       </div>
 
       <div class="mt-1 text-[12px] font-medium text-[#8a877f]">
-        {dgettext("mishka_gervaz", "%{count} members", count: @members_count)}
+        {dgettext("mishka_gervaz", "{$count} members", count: @members_count)}
       </div>
 
       <%!-- The members' faces, overlapping. `mb-4` is the floor to the footer rule: the footer is
@@ -263,7 +263,7 @@ defmodule MishkaBlogWeb.Templates.TeamCard do
               name="hero-user-group"
               class="size-[13px]"
             />
-            {dgettext("mishka_gervaz", "%{count} members", count: @members_count)}
+            {dgettext("mishka_gervaz", "{$count} members", count: @members_count)}
           </span>
 
           <span class="inline-flex items-center gap-[5px] text-[11px] font-semibold text-[#a8a5a0]">
@@ -273,7 +273,7 @@ defmodule MishkaBlogWeb.Templates.TeamCard do
               name="hero-users"
               class="size-[13px]"
             />
-            {dgettext("mishka_gervaz", "%{count} followers", count: @followers)}
+            {dgettext("mishka_gervaz", "{$count} followers", count: @followers)}
           </span>
         </div>
 

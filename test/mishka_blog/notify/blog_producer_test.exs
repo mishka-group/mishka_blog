@@ -55,8 +55,8 @@ defmodule MishkaBlog.Test.Notify.BlogProducerTest do
   test "publishing a post notifies tenant blog admins and master admins, not others" do
     site = create_site!()
 
-    blog_edit = create_permission!(name: "admin:dashboard:blog:post")
-    star = create_permission!(name: "*")
+    blog_edit = named_permission!("admin:dashboard:blog:post")
+    star = named_permission!("*")
 
     tenant_blog_admin = with_permission(create_user!(site_id: site.id), blog_edit)
     tenant_plain = create_user!(site_id: site.id)
@@ -86,13 +86,13 @@ defmodule MishkaBlog.Test.Notify.BlogProducerTest do
 
     others =
       for name <- ["admin:dashboard:blog:comment", "admin:dashboard:runtime:page", "admin:api:*"] do
-        with_permission(create_user!(site_id: site.id), create_permission!(name: name))
+        with_permission(create_user!(site_id: site.id), named_permission!(name))
       end
 
     editor =
       with_permission(
         create_user!(site_id: site.id),
-        create_permission!(name: "admin:dashboard:blog:post")
+        named_permission!("admin:dashboard:blog:post")
       )
 
     assert {:reply, _} = PostPublished.call(create_blog_post!(site_id: site.id), %{})
@@ -103,7 +103,7 @@ defmodule MishkaBlog.Test.Notify.BlogProducerTest do
 
   test "the publisher (meta.actor) is not notified about their own post" do
     site = create_site!()
-    star = create_permission!(name: "*")
+    star = named_permission!("*")
 
     publisher = with_permission(create_user!(site_id: site.id), star)
     other_admin = with_permission(create_user!(site_id: site.id), star)
@@ -122,7 +122,7 @@ defmodule MishkaBlog.Test.Notify.BlogProducerTest do
   describe "publishing through the real actions" do
     setup do
       site = create_site!()
-      star = create_permission!(name: "*")
+      star = named_permission!("*")
 
       %{
         site: site,
@@ -131,7 +131,7 @@ defmodule MishkaBlog.Test.Notify.BlogProducerTest do
         tenant_blog_admin:
           with_permission(
             create_user!(site_id: site.id),
-            create_permission!(name: "admin:dashboard:blog:post")
+            named_permission!("admin:dashboard:blog:post")
           ),
         tenant_plain: create_user!(site_id: site.id),
         master_admin: with_permission(create_user!(), star)

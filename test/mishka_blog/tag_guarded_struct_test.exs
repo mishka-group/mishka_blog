@@ -28,7 +28,7 @@ defmodule MishkaBlog.Test.TagGuardedStructTest do
     end
 
     describe "direct __guarded_change__/1" do
-      test "name + slug trim; language trim+downcase" do
+      test "name + slug trim; language trim" do
         assert {:ok,
                 %{
                   name: "Phoenix",
@@ -38,35 +38,25 @@ defmodule MishkaBlog.Test.TagGuardedStructTest do
                  Tag.__guarded_change__(%{
                    name: "  Phoenix  ",
                    slug: "  phoenix  ",
-                   language: "  EN  "
+                   language: "  en  "
                  })
       end
 
-      test "language over max_len=10 → both max_len + language_code fire" do
+      test "language over max_len=10 → max_len fires" do
         assert {:error, errs} = Tag.__guarded_change__(%{language: "english-language"})
 
         assert Enum.any?(errs, &match?(%{field: :language, action: :max_len}, &1))
-        assert Enum.any?(errs, &match?(%{field: :language, action: :language_code}, &1))
       end
 
-      test "language: BCP-47 shapes accepted (with downcasing)" do
+      test "language: BCP-47 shapes accepted as written, the action writes the canonical tag" do
         for {input, expected} <- [
               {"en", "en"},
-              {"FA", "fa"},
-              {"  EN-US  ", "en-us"},
-              {"Zh-Hant", "zh-hant"},
-              {"pt-BR", "pt-br"}
+              {"AR", "AR"},
+              {"  en-US  ", "en-US"},
+              {"zh-Hant", "zh-Hant"},
+              {"pt-br", "pt-br"}
             ] do
           assert {:ok, %{language: ^expected}} = Tag.__guarded_change__(%{language: input})
-        end
-      end
-
-      test "language: non-BCP-47 shapes rejected" do
-        for bad <- ["english", "e", "123", "fr_FR"] do
-          assert {:error, errs} = Tag.__guarded_change__(%{language: bad})
-
-          assert Enum.any?(errs, &match?(%{field: :language, action: :language_code}, &1)),
-                 "expected :language_code rejection for #{inspect(bad)}, got #{inspect(errs)}"
         end
       end
 

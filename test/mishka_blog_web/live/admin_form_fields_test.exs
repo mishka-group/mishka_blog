@@ -173,25 +173,25 @@ defmodule MishkaBlogWeb.Test.AdminFormFieldsTest do
 
   describe "a post's slug" do
     test "follows the title while the post is added, and is saved as shown", ctx do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["fa", "en"], site_id: ctx.site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["ar", "en"], site_id: ctx.site.id)
       view = open(ctx, @posts)
 
       type(view, @form, :title, "Hello. World!")
       assert shown(view, @form, :slug) == "hello-world"
 
-      type(view, @form, :title, "Persian قیمت‌گذاری")
-      assert shown(view, @form, :slug) == "persian-قیمتگذاری"
+      type(view, @form, :title, "Arabic تسعير البرمجيات")
+      assert shown(view, @form, :slug) == "arabic-تسعير-البرمجيات"
 
       view
       |> form(@form, %{"form" => %{"status" => "draft"}})
       |> render_submit(%{"form" => %{"content" => "<p>Body</p>"}})
 
-      assert saved_post(ctx.site, "Persian قیمت‌گذاری").slug == "persian-قیمتگذاری"
+      assert saved_post(ctx.site, "Arabic تسعير البرمجيات").slug == "arabic-تسعير-البرمجيات"
     end
 
     test "is left empty with the reason under the title when the title spells no slug", ctx do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: ctx.site.id)
-      {:error, reason} = MishkaSlug.slugify("Привет мир", locales: ["en", "fa"])
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "ar"], site_id: ctx.site.id)
+      {:error, reason} = MishkaSlug.slugify("Привет мир", locales: ["en", "ar"])
       view = open(ctx, @posts)
 
       type(view, @form, :title, "Привет мир")
@@ -204,11 +204,11 @@ defmodule MishkaBlogWeb.Test.AdminFormFieldsTest do
     end
 
     test "is remade with the languages of the site a master picks, and saved as shown", ctx do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["fa", "en"], site_id: ctx.site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["ar", "en"], site_id: ctx.site.id)
       view = open_as_master(ctx, @posts)
 
-      type(view, @form, :title, "Persian قیمت")
-      assert shown(view, @form, :slug) == "persian"
+      type(view, @form, :title, "Arabic تسعير")
+      assert shown(view, @form, :slug) == "arabic"
 
       view
       |> with_target("#post_form-form-wrapper")
@@ -218,13 +218,13 @@ defmodule MishkaBlogWeb.Test.AdminFormFieldsTest do
         "label" => ctx.site.name
       })
 
-      assert shown(view, @form, :slug) == "persian-قیمت"
+      assert shown(view, @form, :slug) == "arabic-تسعير"
 
       view
       |> form(@form, %{"form" => %{"status" => "draft"}})
       |> render_submit(%{"form" => %{"content" => "<p>Body</p>"}})
 
-      assert saved_post(ctx.site, "Persian قیمت").slug == "persian-قیمت"
+      assert saved_post(ctx.site, "Arabic تسعير").slug == "arabic-تسعير"
     end
 
     test "stays as the author typed it once they type one", ctx do

@@ -243,7 +243,7 @@ defmodule MishkaBlogWeb.Templates.CollectionCard do
           {@views}
         </span>
         <span class="min-w-0 shrink truncate text-[11px] font-semibold text-[#a8a5a0]">
-          {dgettext("mishka_gervaz", "%{posts} posts · %{versions} versions",
+          {dgettext("mishka_gervaz", "{$posts} posts · {$versions} versions",
             posts: @posts,
             versions: @versions
           )}

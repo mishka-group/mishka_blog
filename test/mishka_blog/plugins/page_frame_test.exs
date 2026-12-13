@@ -39,7 +39,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa", "ar"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he", "ar"], site_id: site.id)
 
     {:ok, site: site}
   end
@@ -108,54 +108,54 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
   describe "the languages of a post" do
     test "are its editions, each at its own slug, address and title", %{site: site} do
       english = published!(site, "en", "news-post", "News")
-      published!(site, "fa", "akhbar-post", "اخبار", group(english))
+      published!(site, "he", "hadashot-post", "חדשות", group(english))
       published!(site, "ar", "alakhbar-post", "الأخبار", group(english))
 
-      for {language, slug} <- [en: "news-post", fa: "akhbar-post", ar: "alakhbar-post"] do
+      for {language, slug} <- [en: "news-post", he: "hadashot-post", ar: "alakhbar-post"] do
         reading = frame(site, @post_path, %{"slug" => slug}, language: to_string(language))
 
         # the same three whichever of them is read, the one being read among them
-        assert languages(reading) == ["en", "fa", "ar"]
+        assert languages(reading) == ["en", "he", "ar"]
 
         assert addresses(reading) == %{
                  "en" => "/blog/news-post",
-                 "fa" => "/fa/blog/akhbar-post",
+                 "he" => "/he/blog/hadashot-post",
                  "ar" => "/ar/blog/alakhbar-post"
                }
 
-        assert titles(reading) == %{"en" => "News", "fa" => "اخبار", "ar" => "الأخبار"}
+        assert titles(reading) == %{"en" => "News", "he" => "חדשות", "ar" => "الأخبار"}
       end
     end
 
     test "leave out a language the post has no edition in", %{site: site} do
       english = published!(site, "en", "only-two", "Only two")
-      published!(site, "fa", "faqat-do", "فقط دو", group(english))
+      published!(site, "he", "rak-shnayim", "רק שניים", group(english))
 
       reading = frame(site, @post_path, %{"slug" => "only-two"})
 
-      assert languages(reading) == ["en", "fa"]
+      assert languages(reading) == ["en", "he"]
       refute "ar" in languages(reading)
-      assert addresses(reading) == %{"en" => "/blog/only-two", "fa" => "/fa/blog/faqat-do"}
+      assert addresses(reading) == %{"en" => "/blog/only-two", "he" => "/he/blog/rak-shnayim"}
     end
 
     test "leave out an edition nobody can read yet", %{site: site} do
       english = published!(site, "en", "unfinished", "Unfinished")
-      published!(site, "fa", "nimeh-kare", "نیمه کاره", group(english))
+      published!(site, "he", "lo-gamur", "לא גמור", group(english))
 
       published!(site, "ar", "ghayr-mukhtamil", "غير مكتمل", group(english),
         status: :draft,
         published_at: nil
       )
 
-      assert languages(frame(site, @post_path, %{"slug" => "unfinished"})) == ["en", "fa"]
+      assert languages(frame(site, @post_path, %{"slug" => "unfinished"})) == ["en", "he"]
     end
 
     test "leave out an edition in a language the site does not publish", %{site: site} do
       english = published!(site, "en", "to-russian", "To Russian")
       published!(site, "ru", "po-russki", "По-русски", group(english))
-      published!(site, "fa", "be-farsi", "به فارسی", group(english))
+      published!(site, "he", "be-hebrew", "בעברית", group(english))
 
-      assert languages(frame(site, @post_path, %{"slug" => "to-russian"})) == ["en", "fa"]
+      assert languages(frame(site, @post_path, %{"slug" => "to-russian"})) == ["en", "he"]
     end
 
     test "are none for a post written in one language only", %{site: site} do
@@ -166,10 +166,10 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
 
     test "are none when the slug names no post in this language", %{site: site} do
       english = published!(site, "en", "english-only-slug", "English")
-      published!(site, "fa", "farsi-slug", "فارسی", group(english))
+      published!(site, "he", "hebrew-slug", "עברית", group(english))
 
-      # the English slug asked for under /fa: there is no such Persian post, so nothing to switch to
-      assert frame(site, @post_path, %{"slug" => "english-only-slug"}, language: "fa").translations ==
+      # the English slug asked for under /he: there is no such Hebrew post, so nothing to switch to
+      assert frame(site, @post_path, %{"slug" => "english-only-slug"}, language: "he").translations ==
                []
 
       assert frame(site, @post_path, %{"slug" => "nothing-here"}).translations == []
@@ -179,17 +179,17 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
     test "follow the URL mode of the site", %{site: site} do
       {:ok, _} = Settings.put("site.language_urls", "prefix_all", site_id: site.id)
       english = published!(site, "en", "all-prefixed", "All prefixed")
-      published!(site, "fa", "hame-pishvand", "همه پیشوند", group(english))
+      published!(site, "he", "kol-tchiliyot", "כל התחיליות", group(english))
 
       assert addresses(frame(site, @post_path, %{"slug" => "all-prefixed"})) == %{
                "en" => "/en/blog/all-prefixed",
-               "fa" => "/fa/blog/hame-pishvand"
+               "he" => "/he/blog/kol-tchiliyot"
              }
     end
 
     test "follow a page that was given another path", %{site: site} do
       english = published!(site, "en", "moved-post", "Moved")
-      published!(site, "fa", "jabeja-post", "جابجا", group(english))
+      published!(site, "he", "huavar-post", "הועבר", group(english))
       moved = "/:lang/journal/:slug"
 
       given =
@@ -202,7 +202,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
 
       assert addresses(frame(given)) == %{
                "en" => "/journal/moved-post",
-               "fa" => "/fa/journal/jabeja-post"
+               "he" => "/he/journal/huavar-post"
              }
     end
 
@@ -212,48 +212,48 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
     test "leave out a locked edition of an open post for a guest and for a reader without the lock",
          %{site: site} do
       open = published!(site, "en", "open-post", "Open")
-      published!(site, "fa", "ghofl-post", "قفل", group(open), permissions: ["members:read"])
+      published!(site, "he", "manul-post", "מנעול", group(open), permissions: ["members:read"])
       published!(site, "ar", "maftuh-post", "مفتوح", group(open))
 
       for visitor <- [nil, create_user!(site_id: site.id)] do
         reading = frame(site, @post_path, %{"slug" => "open-post"}, as: visitor)
 
         assert languages(reading) == ["en", "ar"]
-        refute "قفل" in Enum.map(reading.translations, & &1.title)
-        refute "/fa/blog/ghofl-post" in Map.values(addresses(reading))
+        refute "מנעול" in Enum.map(reading.translations, & &1.title)
+        refute "/he/blog/manul-post" in Map.values(addresses(reading))
       end
     end
 
     test "offer a locked edition to the reader who holds its permission", %{site: site} do
       open = published!(site, "en", "open-post", "Open")
-      published!(site, "fa", "ghofl-post", "قفل", group(open), permissions: ["members:read"])
+      published!(site, "he", "manul-post", "מנעול", group(open), permissions: ["members:read"])
       published!(site, "ar", "maftuh-post", "مفتوح", group(open))
 
       member = create_user_with_permissions!(["members:read"], site_id: site.id)
       reading = frame(site, @post_path, %{"slug" => "open-post"}, as: member)
 
-      assert languages(reading) == ["en", "fa", "ar"]
-      assert addresses(reading)["fa"] == "/fa/blog/ghofl-post"
-      assert titles(reading)["fa"] == "قفل"
+      assert languages(reading) == ["en", "he", "ar"]
+      assert addresses(reading)["he"] == "/he/blog/manul-post"
+      assert titles(reading)["he"] == "מנעול"
     end
 
     test "offer a wildcard holder the editions the wildcard covers", %{site: site} do
       open = published!(site, "en", "open-post", "Open")
-      published!(site, "fa", "ghofl-post", "قفل", group(open), permissions: ["members:read"])
+      published!(site, "he", "manul-post", "מנעול", group(open), permissions: ["members:read"])
 
       holder = create_user_with_permissions!(["members:*"], site_id: site.id)
 
       assert languages(frame(site, @post_path, %{"slug" => "open-post"}, as: holder)) ==
-               ["en", "fa"]
+               ["en", "he"]
     end
 
     test "offer the edition being read only to a reader it opens for", %{site: site} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa", "ar", "tr", "de"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "he", "ar", "tr", "de"], site_id: site.id)
       locked = published!(site, "en", "locked-post", "Locked", nil, permissions: ["members:read"])
 
       # no lock, the same lock, a lock of another permission, a lock of the same one and more
       published!(site, "ar", "maftuh-post", "مفتوح", group(locked))
-      published!(site, "fa", "ghofl-post", "قفل", group(locked), permissions: ["members:read"])
+      published!(site, "he", "manul-post", "מנעול", group(locked), permissions: ["members:read"])
       published!(site, "tr", "personel", "Personel", group(locked), permissions: ["staff:read"])
 
       published!(site, "de", "beides", "Beides", group(locked),
@@ -275,21 +275,21 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
       assert frame(site, @post_path, %{"slug" => "locked-post"}, as: outsider).translations == []
 
       reading = frame(site, @post_path, %{"slug" => "locked-post"}, as: member)
-      assert languages(reading) == ["en", "fa", "ar", "de"]
+      assert languages(reading) == ["en", "he", "ar", "de"]
       refute "Personel" in Enum.map(reading.translations, & &1.title)
 
       assert languages(frame(site, @post_path, %{"slug" => "locked-post"}, as: staff)) ==
-               ["en", "fa", "ar", "tr", "de"]
+               ["en", "he", "ar", "tr", "de"]
     end
 
     # A POST IS KEPT BY THE LOCK OF THE CATEGORY IT IS FILED UNDER when it names none, which the
     # edition's own permissions do not say.
     test "leave out an edition that is locked by its category", %{site: site} do
       open = published!(site, "en", "filed-post", "Filed")
-      inherits = published!(site, "fa", "dar-pushe", "در پوشه", group(open))
+      inherits = published!(site, "he", "batikiya", "בתיקייה", group(open))
       published!(site, "ar", "maftuh-post", "مفتوح", group(open))
 
-      locked = category!(site, "fa", "ghofl", "قفل", nil, permissions: ["members:read"])
+      locked = category!(site, "he", "manul", "מנעול", nil, permissions: ["members:read"])
       create_post_collection!(post_id: inherits.id, collection_id: locked.id)
 
       member = create_user_with_permissions!(["members:read"], site_id: site.id)
@@ -297,7 +297,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
       assert languages(frame(site, @post_path, %{"slug" => "filed-post"})) == ["en", "ar"]
 
       assert languages(frame(site, @post_path, %{"slug" => "filed-post"}, as: member)) ==
-               ["en", "fa", "ar"]
+               ["en", "he", "ar"]
     end
   end
 
@@ -305,34 +305,34 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
     test "are its editions, each at its own slug and under its own name", %{site: site} do
       news = category!(site, "en", "news", "News")
       category!(site, "ar", "al-akhbar", "الأخبار", group(news))
-      category!(site, "fa", "akhbar", "اخبار", group(news))
+      category!(site, "he", "hadashot", "חדשות", group(news))
 
-      reading = frame(site, @category_path, %{"slug" => "akhbar"}, language: "fa")
+      reading = frame(site, @category_path, %{"slug" => "hadashot"}, language: "he")
 
-      assert languages(reading) == ["en", "fa", "ar"]
+      assert languages(reading) == ["en", "he", "ar"]
 
       assert addresses(reading) == %{
                "en" => "/blog/category/news",
-               "fa" => "/fa/blog/category/akhbar",
+               "he" => "/he/blog/category/hadashot",
                "ar" => "/ar/blog/category/al-akhbar"
              }
 
-      assert titles(reading) == %{"en" => "News", "fa" => "اخبار", "ar" => "الأخبار"}
+      assert titles(reading) == %{"en" => "News", "he" => "חדשות", "ar" => "الأخبار"}
     end
 
     test "leave out a language the category is not written in, and an inactive edition",
          %{site: site} do
       news = category!(site, "en", "news", "News")
-      category!(site, "fa", "akhbar", "اخبار", group(news))
+      category!(site, "he", "hadashot", "חדשות", group(news))
       category!(site, "ar", "al-akhbar", "الأخبار", group(news), status: :draft)
 
-      assert languages(frame(site, @category_path, %{"slug" => "news"})) == ["en", "fa"]
+      assert languages(frame(site, @category_path, %{"slug" => "news"})) == ["en", "he"]
     end
 
     test "leave out a locked edition for a guest, and offer it to a reader who holds the lock",
          %{site: site} do
       news = category!(site, "en", "news", "News")
-      category!(site, "fa", "akhbar", "اخبار", group(news), permissions: ["members:read"])
+      category!(site, "he", "hadashot", "חדשות", group(news), permissions: ["members:read"])
       category!(site, "ar", "al-akhbar", "الأخبار", group(news))
 
       member = create_user_with_permissions!(["members:read"], site_id: site.id)
@@ -340,7 +340,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
       assert languages(frame(site, @category_path, %{"slug" => "news"})) == ["en", "ar"]
 
       assert languages(frame(site, @category_path, %{"slug" => "news"}, as: member)) ==
-               ["en", "fa", "ar"]
+               ["en", "he", "ar"]
     end
 
     test "are none for a category written in one language only", %{site: site} do
@@ -353,29 +353,29 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
   describe "the languages of a tag" do
     test "are its editions, each at its own slug and under its own name", %{site: site} do
       elixir = tag!(site, "en", "elixir", "Elixir")
-      tag!(site, "fa", "alixir", "الکسیر", group(elixir))
+      tag!(site, "he", "elixir-he", "אליקסיר", group(elixir))
 
       reading = frame(site, @tag_path, %{"slug" => "elixir"})
 
       assert addresses(reading) == %{
                "en" => "/blog/tag/elixir",
-               "fa" => "/fa/blog/tag/alixir"
+               "he" => "/he/blog/tag/elixir-he"
              }
 
-      assert titles(reading) == %{"en" => "Elixir", "fa" => "الکسیر"}
+      assert titles(reading) == %{"en" => "Elixir", "he" => "אליקסיר"}
     end
 
     test "leave out a locked edition for a guest, and offer it to a reader who holds the lock",
          %{site: site} do
       elixir = tag!(site, "en", "elixir", "Elixir")
-      tag!(site, "fa", "alixir", "الکسیر", group(elixir), permissions: ["members:read"])
+      tag!(site, "he", "elixir-he", "אליקסיר", group(elixir), permissions: ["members:read"])
 
       member = create_user_with_permissions!(["members:read"], site_id: site.id)
 
       assert languages(frame(site, @tag_path, %{"slug" => "elixir"})) == []
 
       assert languages(frame(site, @tag_path, %{"slug" => "elixir"}, as: member)) ==
-               ["en", "fa"]
+               ["en", "he"]
     end
 
     test "are none for a tag written in one language only", %{site: site} do
@@ -392,11 +392,11 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
       create_blogger!(site_id: site.id, display_name: "Ada Lovelace", slug: "ada")
       create_team!(site_id: site.id, name: "Core", slug: "core", status: :active)
 
-      blogger = frame(site, @author_path, %{"slug" => "ada"}, language: "fa")
+      blogger = frame(site, @author_path, %{"slug" => "ada"}, language: "he")
 
       assert addresses(blogger) == %{
                "en" => "/blog/author/ada",
-               "fa" => "/fa/blog/author/ada",
+               "he" => "/he/blog/author/ada",
                "ar" => "/ar/blog/author/ada"
              }
 
@@ -404,16 +404,16 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
 
       team = frame(site, @team_path, %{"slug" => "core"})
 
-      assert languages(team) == ["en", "fa", "ar"]
+      assert languages(team) == ["en", "he", "ar"]
       assert addresses(team)["ar"] == "/ar/blog/team/core"
       assert titles(team)["en"] == "Core"
     end
 
     test "follow the languages the site publishes in", %{site: site} do
-      {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
       create_blogger!(site_id: site.id, display_name: "Ada Lovelace", slug: "ada")
 
-      assert languages(frame(site, @author_path, %{"slug" => "ada"})) == ["en", "fa"]
+      assert languages(frame(site, @author_path, %{"slug" => "ada"})) == ["en", "he"]
     end
 
     test "are none when the slug names nobody", %{site: site} do
@@ -427,7 +427,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
     test "keeps the languages the layout would offer without a plugin", %{site: site} do
       same_path = [
         %{language: "en", path: "/blog"},
-        %{language: "fa", path: "/fa/blog"},
+        %{language: "he", path: "/he/blog"},
         %{language: "ar", path: "/ar/blog"}
       ]
 
@@ -438,7 +438,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
         assert frame(given).translations == given.translations,
                "#{path} was given languages other than the ones the layout offers"
 
-        assert languages(frame(given)) == ["en", "fa", "ar"]
+        assert languages(frame(given)) == ["en", "he", "ar"]
       end
     end
   end
@@ -466,7 +466,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
     test "a page of another section that shows a blog record gets its languages and no bar",
          %{site: site} do
       english = published!(site, "en", "elsewhere", "Elsewhere")
-      published!(site, "fa", "jaye-digar", "جای دیگر", group(english))
+      published!(site, "he", "makom-acher", "מקום אחר", group(english))
 
       given =
         SiteLayout.given(
@@ -480,7 +480,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
 
       assert addresses(reading) == %{
                "en" => "/read/elsewhere",
-               "fa" => "/fa/read/jaye-digar"
+               "he" => "/he/read/makom-acher"
              }
 
       assert reading.section_bar == nil
@@ -523,28 +523,28 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
          %{site: site} do
       {:ok, _} = Settings.put("site.language_urls", "prefix_all", site_id: site.id)
 
-      bar = frame(site, @blog_path, %{}, language: "fa").section_bar
+      bar = frame(site, @blog_path, %{}, language: "he").section_bar
 
-      assert bar.title_path == "/fa/blog"
+      assert bar.title_path == "/he/blog"
 
       assert Enum.map(bar.links, & &1.path) == [
-               "/fa/blog",
-               "/fa/blog/categories",
-               "/fa/blog/tags",
-               "/fa/blog/people"
+               "/he/blog",
+               "/he/blog/categories",
+               "/he/blog/tags",
+               "/he/blog/people"
              ]
     end
 
     test "says its words in the site's translations, and in English where nobody wrote them",
          %{site: site} do
-      :ok = TranslationsState.put(site.id, "fa", "Blog", "وبلاگ")
-      :ok = TranslationsState.put(site.id, "fa", "Posts", "نوشته‌ها")
-      :ok = TranslationsState.put(site.id, "fa", "People", "افراد")
+      :ok = TranslationsState.put(site.id, "he", "Blog", "בלוג")
+      :ok = TranslationsState.put(site.id, "he", "Posts", "פוסטים")
+      :ok = TranslationsState.put(site.id, "he", "People", "אנשים")
 
-      persian = frame(site, @blog_path, %{}, language: "fa").section_bar
+      hebrew = frame(site, @blog_path, %{}, language: "he").section_bar
 
-      assert persian.title == "وبلاگ"
-      assert Enum.map(persian.links, & &1.label) == ["نوشته‌ها", "Categories", "Tags", "افراد"]
+      assert hebrew.title == "בלוג"
+      assert Enum.map(hebrew.links, & &1.label) == ["פוסטים", "Categories", "Tags", "אנשים"]
 
       english = frame(site, @blog_path, %{}, language: "en").section_bar
 
@@ -670,7 +670,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
 
     test "so the layout's own call reaches it and its answer is the page's", %{site: site} do
       english = published!(site, "en", "through-the-chain", "Through the chain")
-      published!(site, "fa", "az-zanjir", "از زنجیر", group(english))
+      published!(site, "he", "mehashalshelet", "מהשרשרת", group(english))
 
       frame =
         SiteLayout.frame(
@@ -681,7 +681,7 @@ defmodule MishkaBlog.Plugins.PageFrameTest do
           translations: []
         )
 
-      assert languages(frame) == ["en", "fa"]
+      assert languages(frame) == ["en", "he"]
       assert frame.section_bar.title == "Blog"
       assert Enum.find(frame.section_bar.links, & &1.current).label == "Posts"
     end

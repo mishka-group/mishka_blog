@@ -680,11 +680,24 @@ defmodule MishkaBlog.Plugins.PageSeo do
   defp day(_never, _language), do: nil
 
   defp minutes(%{reading_time_minutes: minutes}) when is_integer(minutes) and minutes > 0,
-    do: ngettext("%{count} min read", "%{count} min read", minutes)
+    do:
+      Localized.plain(
+        "default",
+        gettext_noop(".input {$count :number}\n.match $count\n* {{{$count} min read}}"),
+        count: minutes
+      )
 
   defp minutes(_unknown), do: nil
 
-  defp members(count), do: ngettext("%{count} member", "%{count} members", count)
+  defp members(count),
+    do:
+      Localized.plain(
+        "default",
+        gettext_noop(
+          ".input {$count :number}\n.match $count\none {{{$count} member}}\n* {{{$count} members}}"
+        ),
+        count: count
+      )
 
   # The label and value pairs Slack and Discord show under a link's description, as
   # `twitter:label<n>` and `twitter:data<n>`: who wrote the post and how long it takes to read. A
@@ -775,9 +788,10 @@ defmodule MishkaBlog.Plugins.PageSeo do
   defp rated(%{rating_count: count}) when is_integer(count) and count > 0, do: count
   defp rated(_unrated), do: nil
 
-  # Each language the post is published in among the site's own, at its address, and `x-default` at
-  # the site's primary language — `MishkaCmsCore.Runtime.Seo.alternate_links/3`, the head's own
-  # rule; nothing for a post in one language.
+  # Each language the post is published in among the site's own, in the site's order of them
+  # (`Languages.in_site_order/3`), at its address, and `x-default` at the site's primary language —
+  # `MishkaCmsCore.Runtime.Seo.alternate_links/3`, the head's own rule; nothing for a post in one
+  # language.
   defp alternates(post, %{page: %{path: path}, site_id: site_id}, base) do
     served = Languages.site(site_id)
 
@@ -785,7 +799,7 @@ defmodule MishkaBlog.Plugins.PageSeo do
       for edition <-
             [post | rows(post.editions)]
             |> Enum.uniq_by(& &1.language)
-            |> Enum.sort_by(& &1.language),
+            |> Languages.in_site_order(site_id),
           edition.language in served,
           address = Address.fill(path, edition, site_id),
           is_binary(address),

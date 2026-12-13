@@ -37,7 +37,7 @@ defmodule MishkaBlog.Plugins.PostMovedTest do
         master: site.master
       })
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
 
     on_exit(fn ->
       WebRunTimeMetaDataState.delete_by_site(site.name)

@@ -138,8 +138,8 @@ defmodule MishkaBlog.ProvisionTest do
   # credo:disable-for-next-line ExSlop.Check.Warning.DualKeyAccess
   defp attr_name(attr), do: to_string(attr["name"] || attr[:name])
 
-  # THE BLOG'S OWN WORDS ARE TRANSLATABLE. Its headings ask `t/1` for their text, so `/fa/blog` reads
-  # Persian once somebody writes it — and creating the pages registers the words, so they are
+  # THE BLOG'S OWN WORDS ARE TRANSLATABLE. Its headings ask `t/1` for their text, so `/he/blog` reads
+  # Hebrew once somebody writes it — and creating the pages registers the words, so they are
   # waiting in Translations the moment the blog is installed. The words of the bar under the header
   # are asked for by `MishkaBlog.Plugins.PageFrame`, not by a template, so provisioning registers
   # those itself.
@@ -174,7 +174,7 @@ defmodule MishkaBlog.ProvisionTest do
         MishkaCmsCore.Runtime.States.SettingsState.delete(site.id, "site.languages")
       end)
 
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
 
       Provision.ensure!(site)
 
@@ -186,7 +186,7 @@ defmodule MishkaBlog.ProvisionTest do
         |> Enum.map(& &1.language)
         |> Enum.sort()
 
-      assert languages == ["en", "fa"]
+      assert languages == ["en", "he"]
     end
 
     test "registers the words of the bar in each language, and keeps what a translator wrote",
@@ -195,7 +195,7 @@ defmodule MishkaBlog.ProvisionTest do
         MishkaCmsCore.Runtime.States.SettingsState.delete(site.id, "site.languages")
       end)
 
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       words = PageFrame.words()
 
       assert Enum.sort(words) == ["Blog", "Categories", "People", "Posts", "Tags"]
@@ -204,28 +204,28 @@ defmodule MishkaBlog.ProvisionTest do
       Provision.ensure!(site)
 
       assert registered(site, words) ==
-               for(word <- Enum.sort(words), language <- ["en", "fa"], do: {word, language})
+               for(word <- Enum.sort(words), language <- ["en", "he"], do: {word, language})
 
       {:ok, _} =
         MishkaCmsCore.Runtime.Translation
         |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
-        |> Ash.Query.filter(key == "Posts" and language == "fa" and site_id == ^site.id)
+        |> Ash.Query.filter(key == "Posts" and language == "he" and site_id == ^site.id)
         |> Ash.read_one!(authorize?: false)
-        |> Ash.Changeset.for_update(:update, %{value: "نوشته‌ها"}, authorize?: false)
+        |> Ash.Changeset.for_update(:update, %{value: "פוסטים"}, authorize?: false)
         |> Ash.update(authorize?: false)
 
       Provision.ensure!(site)
 
       assert Enum.sort(registered(site, words)) ==
-               for(word <- Enum.sort(words), language <- ["en", "fa"], do: {word, language})
+               for(word <- Enum.sort(words), language <- ["en", "he"], do: {word, language})
 
       assert Ash.read_one!(
                Ash.Query.filter(
                  MishkaCmsCore.Runtime.Translation,
-                 key == "Posts" and language == "fa" and site_id == ^site.id
+                 key == "Posts" and language == "he" and site_id == ^site.id
                ),
                authorize?: false
-             ).value == "نوشته‌ها"
+             ).value == "פוסטים"
     end
   end
 
@@ -436,7 +436,7 @@ defmodule MishkaBlog.ProvisionTest do
     # AN ATTRIBUTE A COMPONENT DOES NOT DECLARE IS AN ERROR NOWHERE. `ComponentCompiler` splits what
     # a page passes by the component's own declarations and sweeps everything else into its global
     # attr, which the template renders onto its root element — so `language={@page.language}` handed
-    # to a component declaring no `language` becomes `language="fa"` in the public HTML, the helper
+    # to a component declaring no `language` becomes `language="he"` in the public HTML, the helper
     # reading it is given nil, and the page still draws. A rename in the bundle, or a typo here, is
     # therefore silent in every other test: a page renders, and does the older thing.
     #
@@ -703,7 +703,7 @@ defmodule MishkaBlog.ProvisionTest do
 
       assert [held] = report.skipped_pages
       assert held.path == taken
-      assert PageProvision.note(held) =~ ~s(its path "#{taken}" is taken)
+      assert unmarked(PageProvision.note(held)) =~ ~s(its path "#{taken}" is taken)
     end
 
     # AN ARCHIVED PAGE COUNTS AS HOLDING ITS PATH, which is stricter than the index: that one is
@@ -757,10 +757,10 @@ defmodule MishkaBlog.ProvisionTest do
 
       assert [renamed] = report.renamed_pages
 
-      assert PageProvision.note(renamed) =~ ~s(its name "blog" is taken),
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(its name "blog" is taken),
              "the admin is not told why their page is called something else"
 
-      assert PageProvision.note(renamed) =~ ~s(so it was created as "blog-2")
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(so it was created as "blog-2")
 
       assert page(site, "/weblog").id == mine.id
       assert page(site, "/weblog").template == ~S(<div>mine</div>)

@@ -478,7 +478,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
   @doc "What the views chart says for a screen reader, in one sentence."
   @spec chart_label(map()) :: String.t()
   def chart_label(stats) do
-    gettext("Daily views from %{from} to %{to}, %{total} in total, peaking at %{peak}",
+    gettext("Daily views from {$from} to {$to}, {$total} in total, peaking at {$peak}",
       from: day_label(List.first(stats.series).date),
       to: day_label(List.last(stats.series).date),
       total: stats.views_window,
@@ -497,7 +497,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
   @doc "When a post went out, or that it has not."
   @spec published_label(map()) :: String.t()
   def published_label(%{published_at: %DateTime{} = at}),
-    do: gettext("Published %{date}", date: Localized.date(at, :yMMMd))
+    do: gettext("Published {$date}", date: Localized.date(at, :yMMMd))
 
   def published_label(_post), do: gettext("Not published")
 
@@ -524,26 +524,49 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
   `counted(:views, 1)` is `"1 view"`, `counted(:views, 1200)` `"1.2K views"`.
   """
   @spec counted(atom(), non_neg_integer()) :: String.t()
-  def counted(:views, n), do: ngettext("%{n} view", "%{n} views", n, n: Localized.compact(n))
+  def counted(:views, n),
+    do:
+      gettext(".input {$count :number}\n.match $count\none {{{$n} view}}\n* {{{$n} views}}",
+        n: Localized.compact(n),
+        count: n
+      )
 
   def counted(:views_in_period, n),
     do:
-      ngettext("%{n} view in this period", "%{n} views in this period", n,
-        n: Localized.compact(n)
+      gettext(
+        ".input {$count :number}\n.match $count\none {{{$n} view in this period}}\n* {{{$n} views in this period}}",
+        n: Localized.compact(n),
+        count: n
       )
 
-  def counted(:posts, n), do: ngettext("%{n} post", "%{n} posts", n, n: Localized.number(n))
+  def counted(:posts, n),
+    do:
+      gettext(".input {$count :number}\n.match $count\none {{{$n} post}}\n* {{{$n} posts}}",
+        n: Localized.number(n),
+        count: n
+      )
 
   def counted(:posts_published, n),
-    do: ngettext("%{n} post published", "%{n} posts published", n, n: Localized.number(n))
+    do:
+      gettext(
+        ".input {$count :number}\n.match $count\none {{{$n} post published}}\n* {{{$n} posts published}}",
+        n: Localized.number(n),
+        count: n
+      )
 
   def counted(:comments, n),
-    do: ngettext("%{n} comment", "%{n} comments", n, n: Localized.number(n))
+    do:
+      gettext(".input {$count :number}\n.match $count\none {{{$n} comment}}\n* {{{$n} comments}}",
+        n: Localized.number(n),
+        count: n
+      )
 
   def counted(:comments_in_period, n),
     do:
-      ngettext("%{n} comment in this period", "%{n} comments in this period", n,
-        n: Localized.number(n)
+      gettext(
+        ".input {$count :number}\n.match $count\none {{{$n} comment in this period}}\n* {{{$n} comments in this period}}",
+        n: Localized.number(n),
+        count: n
       )
 
   @doc "A commenter's name as the comments page writes it."
@@ -553,7 +576,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
   @doc "A ranked row's name, marked when it is archived; a word for one with no name."
   @spec name_of(map()) :: String.t()
   def name_of(%{name: name, archived?: true}) when is_binary(name),
-    do: gettext("%{name} (archived)", name: name)
+    do: gettext("{$name} (archived)", name: name)
 
   def name_of(%{name: name}) when is_binary(name), do: name
   def name_of(_row), do: gettext("Unnamed")
@@ -737,7 +760,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
     ~H"""
     <.empty
       :if={@data && @data.views_window == 0}
-      text={gettext("No views recorded in the last %{days} days.", days: @period.days)}
+      text={gettext("No views recorded in the last {$days} days.", days: @period.days)}
     />
 
     <%!-- The viewBox is stretched to the card, so every stroke carries `non-scaling-stroke` — without
@@ -816,7 +839,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
         <span>{day_label(@period.from)}</span>
         <span :if={@period.compare} class="inline-flex items-center gap-1.5">
           <span class="inline-block h-0 w-4 border-t-2 border-dashed border-[#a8a5a0]"></span>
-          {gettext("Previous %{days} days: %{views}",
+          {gettext("Previous {$days} days: {$views}",
             days: @period.days,
             views: Localized.compact(@data.views_previous)
           )}
@@ -997,7 +1020,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
     <div :if={@data}>
       <.empty
         :if={post_age_total(@data) == 0}
-        text={gettext("No views recorded in the last %{days} days.", days: @period.days)}
+        text={gettext("No views recorded in the last {$days} days.", days: @period.days)}
       />
       <div :if={post_age_total(@data) > 0}>
         <div class="flex h-3 overflow-hidden rounded-full bg-[#f2f1ee]">
@@ -1015,7 +1038,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
         <dl class="mt-4 grid grid-cols-2 gap-3">
           <div>
             <dt class="text-[11.5px] font-semibold text-[#8a877f]">
-              {gettext("Published in the last %{days} days", days: @data.fresh_days)}
+              {gettext("Published in the last {$days} days", days: @data.fresh_days)}
             </dt>
             <dd class="mt-1 font-['Space_Grotesk'] text-[20px] font-bold text-[#5b57d6]">
               {Localized.compact(@data.fresh)}
@@ -1038,7 +1061,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
     ~H"""
     <.empty
       :if={@data && @data.views_window == 0}
-      text={gettext("No views recorded in the last %{days} days.", days: @period.days)}
+      text={gettext("No views recorded in the last {$days} days.", days: @period.days)}
     />
     <div :if={@data && @data.views_window > 0}>
       <div class="flex h-[140px] items-end gap-2">
@@ -1119,7 +1142,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
       >
         {counted(:comments_in_period, @data.comments.window)}
         <span :if={@period.compare}>
-          · {gettext("%{count} in the previous %{days} days",
+          · {gettext("{$count} in the previous {$days} days",
             count: Localized.number(@data.comments.previous),
             days: @period.days
           )}
@@ -1259,30 +1282,30 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels do
   defp readers_note(0), do: gettext("No readers in this period")
   defp readers_note(_visitors), do: gettext("Approximate across servers")
 
-  defp trend(0, 0, days), do: gettext("Nothing in the last %{days} days", days: days)
+  defp trend(0, 0, days), do: gettext("Nothing in the last {$days} days", days: days)
   defp trend(_current, 0, _days), do: gettext("First views in this period")
 
   defp trend(current, previous, days),
     do:
-      gettext("%{growth} vs previous %{days} days",
+      gettext("{$growth} vs previous {$days} days",
         growth: Home.growth(current, previous),
         days: days
       )
 
   defp engagement_note(0, 0, _days), do: gettext("No data")
   defp engagement_note(_rate, 0, _days), do: gettext("New")
-  defp engagement_note(rate, rate, days), do: gettext("Steady vs prev. %{days}d", days: days)
+  defp engagement_note(rate, rate, days), do: gettext("Steady vs prev. {$days}d", days: days)
 
   defp engagement_note(rate, previous, days) when rate > previous,
     do:
-      gettext("+%{points} pts vs prev. %{days}d",
+      gettext("+{$points} pts vs prev. {$days}d",
         points: Localized.number(rate - previous),
         days: days
       )
 
   defp engagement_note(rate, previous, days),
     do:
-      gettext("−%{points} pts vs prev. %{days}d",
+      gettext("−{$points} pts vs prev. {$days}d",
         points: Localized.number(previous - rate),
         days: days
       )

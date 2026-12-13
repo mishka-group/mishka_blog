@@ -45,6 +45,7 @@ defmodule MishkaBlogWeb.Templates.PostCard do
   alias MishkaBlogWeb.Templates.EditionChips
   alias MishkaCmsCore.LanguageAccent
   alias MishkaCmsCore.Localized
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaCmsCoreWeb.Templates.CardChrome, as: Shared
   alias MishkaGervaz.Table.Templates.Shared, as: Gervaz
 
@@ -214,7 +215,7 @@ defmodule MishkaBlogWeb.Templates.PostCard do
               title across the thumbnail as broken-image text. --%>
         <img
           :if={@record.featured_image_url}
-          src={@record.featured_image_url}
+          src={Derivatives.url(@record.featured_image_url, :thumb)}
           alt=""
           class="size-full object-cover"
         />

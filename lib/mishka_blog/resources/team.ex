@@ -54,6 +54,7 @@ defmodule MishkaBlog.Team do
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
   alias Ash.Error.Query.NotFound
   alias MishkaCmsCore.Runtime.Languages
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
   require Ash.Query
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
@@ -260,7 +261,7 @@ defmodule MishkaBlog.Team do
           end
 
           render fn record ->
-            assigns = %{avatar_url: record.avatar_url, name: record.name}
+            assigns = %{avatar_url: Derivatives.url(record.avatar_url, :tiny), name: record.name}
 
             ~H"""
             <img

@@ -313,7 +313,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
           Collection
           |> Ash.Changeset.for_create(
             :create,
-            %{name: "A", slug: "a-#{field}", status: :active, language: "fa"}
+            %{name: "A", slug: "a-#{field}", status: :active, language: "ar"}
             |> Map.put(field, collection_b.id),
             actor: ctx.admin_a,
             tenant: ctx.site_a.id
@@ -365,7 +365,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
           Tag
           |> Ash.Changeset.for_create(
             :create,
-            %{name: "A", slug: "a-#{field}", language: "fa"} |> Map.put(field, tag_b.id),
+            %{name: "A", slug: "a-#{field}", language: "ar"} |> Map.put(field, tag_b.id),
             actor: ctx.admin_a,
             tenant: ctx.site_a.id
           )
@@ -398,7 +398,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
             slug: "a-post",
             content: "<p>A</p>",
             status: :draft,
-            language: "fa",
+            language: "ar",
             language_group_id: post_b.id
           },
           actor: ctx.admin_a,
@@ -1298,7 +1298,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
 
   describe "another record's version, in the admin's language" do
     setup do
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
       :ok
     end
 
@@ -1314,7 +1314,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
         own = apply(MishkaBlog.Test.Factory, unquote(factory), [[site_id: ctx.site_a.id]])
         sibling = apply(MishkaBlog.Test.Factory, unquote(factory), [[site_id: ctx.site_a.id]])
         version = version_of(unquote(version), sibling)
-        refusal = "[fa] Version does not belong to this [fa] #{unquote(record_name)}."
+        refusal = "[ar] Version does not belong to this [ar] #{unquote(record_name)}."
 
         restored =
           unquote(resource)
@@ -1353,7 +1353,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
       error
       |> Ash.Error.to_error_class()
       |> Map.fetch!(:errors)
-      |> Enum.map(&Map.get(&1, :message))
+      |> Enum.map(&(&1 |> Map.get(:message) |> unmarked()))
     end
   end
 

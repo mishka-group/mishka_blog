@@ -51,7 +51,7 @@ defmodule MishkaBlogWeb.FeedControllerTest do
         master: site.master
       })
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
     {:ok, _} = Settings.put("site.language_urls", "prefix_others", site_id: site.id)
     {:ok, _} = Settings.put("site.title", "Feed Site", site_id: site.id)
 
@@ -108,7 +108,7 @@ defmodule MishkaBlogWeb.FeedControllerTest do
     test "lists the published posts of the language, newest first, at their page", %{site: site} do
       old = post!(site, :published, title: "Old", published_at: ~U[2026-01-01 00:00:00Z])
       new = post!(site, :published, title: "New", published_at: ~U[2026-06-01 00:00:00Z])
-      post!(site, :published, title: "Persian", language: "fa")
+      post!(site, :published, title: "Arabic", language: "ar")
 
       conn = fetch(site, "/feed", [{"accept", "application/rss+xml, application/xml;q=0.9"}])
 
@@ -122,7 +122,7 @@ defmodule MishkaBlogWeb.FeedControllerTest do
       assert Xml.text(conn.resp_body, "//item[1]/guid/@isPermaLink") == "true"
       assert Xml.text(conn.resp_body, "//item[2]/link/text()") =~ "/blog/#{old.slug}"
 
-      assert titles(fetch(site, "/fa/feed")) == ["Persian"]
+      assert titles(fetch(site, "/ar/feed")) == ["Arabic"]
       assert titles(fetch(site, "/feed.rss")) == ["New", "Old"]
     end
 
@@ -279,11 +279,11 @@ defmodule MishkaBlogWeb.FeedControllerTest do
     end
 
     test "a tag is found in the language of the feed only", %{site: site} do
-      tag = create_blog_tag!(site_id: site.id, language: "fa")
-      filed = post!(site, :published, title: "Persian", language: "fa")
+      tag = create_blog_tag!(site_id: site.id, language: "ar")
+      filed = post!(site, :published, title: "Arabic", language: "ar")
       create_post_tag!(post_id: filed.id, tag_id: tag.id)
 
-      assert titles(fetch(site, "/fa/feed/tag/#{tag.slug}")) == ["Persian"]
+      assert titles(fetch(site, "/ar/feed/tag/#{tag.slug}")) == ["Arabic"]
       assert fetch(site, "/feed/tag/#{tag.slug}").status == 404
     end
 
@@ -379,13 +379,31 @@ defmodule MishkaBlogWeb.FeedControllerTest do
 
   describe "paths" do
     test "follow the site's URL mode", %{site: site} do
-      assert Feeds.path(:site, :atom, "fa", site.id) == "/fa/feed/atom"
+      assert Feeds.path(:site, :atom, "ar", site.id) == "/ar/feed/atom"
       assert Feeds.path(:site, :atom, "en", site.id) == "/feed/atom"
 
       assert Feeds.path({"category", "elixir"}, :json, "en", site.id) ==
                "/feed/category/elixir/json"
 
       assert Feeds.path(:site, :rss, "de", site.id) == nil
+    end
+
+    test "a language with a region is named by its lower-case segment, and its feed is its own",
+         %{
+           site: site
+         } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: site.id)
+      post!(site, :published, title: "Brazilian", language: "PT-br")
+      post!(site, :published, title: "English")
+
+      assert Feeds.path(:site, :rss, "pt-BR", site.id) == "/pt-br/feed"
+
+      conn = fetch(site, "/pt-br/feed")
+
+      assert conn.status == 200
+      assert titles(conn) == ["Brazilian"]
+      assert Xml.text(conn.resp_body, "//channel/language/text()") == "pt-BR"
+      assert Xml.text(conn.resp_body, "//item[1]/link/text()") =~ "/pt-br/blog/"
     end
   end
 end

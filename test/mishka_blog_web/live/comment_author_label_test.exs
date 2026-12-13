@@ -73,12 +73,12 @@ defmodule MishkaBlogWeb.Test.CommentAuthorLabelTest do
     end
 
     test "reads in the admin's language" do
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
       id = Ash.UUID.generate()
 
-      assert CommentCard.author(%{author_id: id}) == "[fa] Unknown"
-      assert CommentCard.author(%{author_id: nil}) == "[fa] Guest"
-      assert CommentCard.author(%{author_id: id, author_master?: true}) == "[fa] Master"
+      assert CommentCard.author(%{author_id: id}) == "[ar] Unknown"
+      assert CommentCard.author(%{author_id: nil}) == "[ar] Guest"
+      assert CommentCard.author(%{author_id: id, author_master?: true}) == "[ar] Master"
     end
   end
 

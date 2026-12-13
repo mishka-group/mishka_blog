@@ -28,7 +28,7 @@ defmodule MishkaBlog.Plugins.ShareCardTargetsTest do
 
     site = create_site!(active: true)
     on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
 
     %{site: site}
   end
@@ -45,7 +45,7 @@ defmodule MishkaBlog.Plugins.ShareCardTargetsTest do
 
   defp blog!(site) do
     create_blog_post!(site_id: site.id, status: :published, slug: "hello", language: "en")
-    create_blog_post!(site_id: site.id, status: :published, slug: "salam", language: "fa")
+    create_blog_post!(site_id: site.id, status: :published, slug: "salam", language: "ar")
     create_blog_post!(site_id: site.id, status: :draft, slug: "not-yet", language: "en")
     create_blog_post!(site_id: site.id, status: :published, slug: "hallo", language: "de")
 
@@ -77,13 +77,13 @@ defmodule MishkaBlog.Plugins.ShareCardTargetsTest do
     assert Enum.sort(targets) ==
              Enum.sort([
                {:record, "blog:post", %{"slug" => "hello", "lang" => "en"}},
-               {:record, "blog:post", %{"slug" => "salam", "lang" => "fa"}},
+               {:record, "blog:post", %{"slug" => "salam", "lang" => "ar"}},
                {:record, "blog:category", %{"slug" => "eng", "lang" => "en"}},
                {:record, "blog:tag", %{"slug" => "elixir", "lang" => "en"}},
                {:record, "blog:author", %{"slug" => "mona", "lang" => "en"}},
-               {:record, "blog:author", %{"slug" => "mona", "lang" => "fa"}},
+               {:record, "blog:author", %{"slug" => "mona", "lang" => "ar"}},
                {:record, "blog:team", %{"slug" => "core", "lang" => "en"}},
-               {:record, "blog:team", %{"slug" => "core", "lang" => "fa"}}
+               {:record, "blog:team", %{"slug" => "core", "lang" => "ar"}}
              ])
   end
 

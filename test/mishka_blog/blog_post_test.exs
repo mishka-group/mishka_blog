@@ -821,12 +821,12 @@ defmodule MishkaBlog.Test.BlogPostTest do
         language_group_id = english.language_group_id
 
         # Create variant with same language_group_id
-        persian =
+        hebrew =
           create_blog_post!(
-            title: "Persian Post",
-            slug: "persian-post",
-            content: "<p>Persian content</p>",
-            language: "fa",
+            title: "Hebrew Post",
+            slug: "hebrew-post",
+            content: "<p>Hebrew content</p>",
+            language: "he",
             language_group_id: language_group_id,
             site_id: site.id
           )
@@ -843,14 +843,14 @@ defmodule MishkaBlog.Test.BlogPostTest do
           |> Ash.read!()
 
         variant_languages = Enum.map(variants, & &1.language) |> Enum.sort()
-        assert variant_languages == ["en", "fa"]
+        assert variant_languages == ["en", "he"]
 
         # Load relationship
         english_with_variants =
           Ash.load!(english, :language_variants, tenant: site.id, authorize?: false)
 
         assert length(english_with_variants.language_variants) == 2
-        assert persian.id in Enum.map(english_with_variants.language_variants, & &1.id)
+        assert hebrew.id in Enum.map(english_with_variants.language_variants, & &1.id)
       end
     end
 
@@ -871,9 +871,9 @@ defmodule MishkaBlog.Test.BlogPostTest do
         english = create_blog_post!(language: "en", site_id: site.id)
         language_group_id = english.language_group_id
 
-        _persian =
+        _hebrew =
           create_blog_post!(
-            language: "fa",
+            language: "he",
             language_group_id: language_group_id,
             site_id: site.id
           )
@@ -891,7 +891,7 @@ defmodule MishkaBlog.Test.BlogPostTest do
         languages =
           Enum.map(english_with_variants.language_variants, & &1.language) |> Enum.sort()
 
-        assert languages == ["ar", "en", "fa"]
+        assert languages == ["ar", "en", "he"]
       end
     end
 

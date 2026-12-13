@@ -50,7 +50,7 @@ defmodule MishkaBlog.Resources.Changes.KeepOldAddressTest do
         master: site.master
       })
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
 
     on_exit(fn ->
       WebRunTimeMetaDataState.delete_by_site(site.name)
@@ -253,8 +253,8 @@ defmodule MishkaBlog.Resources.Changes.KeepOldAddressTest do
                {"/blog/category/news", "/blog/category/updates", 301, true},
                {"/blog/tag/elixir", "/blog/tag/erlang", 301, true},
                {"/blog/team/core", "/blog/team/engine", 301, true},
-               {"/fa/blog/author/mona", "/fa/blog/author/mona-a", 301, true},
-               {"/fa/blog/team/core", "/fa/blog/team/engine", 301, true}
+               {"/he/blog/author/mona", "/he/blog/author/mona-a", 301, true},
+               {"/he/blog/team/core", "/he/blog/team/engine", 301, true}
              ]
     end
 
