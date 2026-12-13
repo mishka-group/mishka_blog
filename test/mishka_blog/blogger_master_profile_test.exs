@@ -297,7 +297,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
 
       assert response.status == 400
       assert [%{"detail" => detail}] = Jason.decode!(response.resp_body)["errors"]
-      assert unmarked(detail) == @refused
+      assert detail == @refused
       assert profiles_of(ctx.master) == []
 
       profile = ok!(site_create(ctx.admin_a, ctx.site_a, ctx.writer_a))
