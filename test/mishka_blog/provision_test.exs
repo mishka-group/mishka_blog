@@ -229,6 +229,57 @@ defmodule MishkaBlog.ProvisionTest do
     end
   end
 
+  describe "the post count of the cards" do
+    @count_key "%{count} posts"
+
+    test "has an English row that says 1 post and 5 posts, kept when a translator changed it",
+         %{site: site} do
+      assert registered(site, [@count_key]) == []
+
+      Provision.ensure!(site)
+      _cache = :sys.get_state(MishkaCmsCore.Runtime.States.TranslationsState)
+      :ok = MishkaCmsCore.Runtime.Translations.put_site(site.id)
+
+      assert registered(site, [@count_key]) == [{@count_key, "en"}]
+
+      for {count, words} <- [{0, "0 posts"}, {1, "1 post"}, {2, "2 posts"}, {5, "5 posts"}] do
+        assert unmarked(MishkaCmsCore.Runtime.Translations.translate(@count_key, count: count)) ==
+                 words
+      end
+
+      row = count_row(site)
+
+      {:ok, _} =
+        row
+        |> Ash.Changeset.for_update(:master_update, %{value: "{$count} items"}, authorize?: false)
+        |> Ash.update(authorize?: false)
+
+      Provision.ensure!(site)
+
+      assert count_row(site).value == "{$count} items"
+    end
+
+    test "is written only for a site that publishes in English", %{site: site} do
+      on_exit(fn ->
+        MishkaCmsCore.Runtime.States.SettingsState.delete(site.id, "site.languages")
+      end)
+
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["he"], site_id: site.id)
+
+      Provision.ensure!(site)
+
+      assert registered(site, [@count_key]) == [{@count_key, "he"}]
+      assert count_row(site) == nil
+    end
+
+    defp count_row(site) do
+      MishkaCmsCore.Runtime.Translation
+      |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
+      |> Ash.Query.filter(key == ^@count_key and language == "en" and site_id == ^site.id)
+      |> Ash.read_one!(authorize?: false)
+    end
+  end
+
   describe "the first run" do
     # THE BLOG'S OWN PERMISSION NAMES ARRIVE WITH IT, as its components do, and not with
     # the core install: the first site's run creates them, and every later site finds them.

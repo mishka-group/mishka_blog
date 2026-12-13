@@ -61,6 +61,11 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
 
     {:ok, _installed} = MishkaBlog.Kit.install!(site.id)
 
+    # THE CARDS' "%{count} posts" IS A MESSAGE WITH A ROW OF ITS OWN, which a site gets with the blog.
+    # `:sys.get_state/1` waits for the translations cache to have taken in the row's broadcast.
+    :ok = MishkaBlog.Provision.ensure_count_words!(site.id)
+    _cache = :sys.get_state(MishkaCmsCore.Runtime.States.TranslationsState)
+
     # The test process renders for this site, as a page on it would — `cold/2` draws in it. A site's
     # component is drawn only where that site is the one being rendered: see
     # `LiveViewHelpers.component/1`.
@@ -4026,10 +4031,10 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
         blogger!(site, display_name: "Bea", slug: "bea")
       )
 
-      blogger!(site, display_name: "Cyrus", slug: "cyrus")
+      cyrus = blogger!(site, display_name: "Cyrus", slug: "cyrus")
       team!(site, name: "Empty", slug: "empty")
 
-      %{ada: ada}
+      %{ada: ada, cyrus: cyrus}
     end
 
     test "draws every active team with its members, then the bloggers in none", %{site: site} do
@@ -4094,14 +4099,39 @@ defmodule MishkaBlog.LiveComponentsRenderTest do
       assert counted.(%{current_user: member}) == ["0 posts", "0 posts", "3 posts"]
     end
 
-    test "says a post in the words the page gave it, one in the singular", %{site: site, ada: ada} do
+    test "counts posts with one message, 1 post and 5 posts by its plural forms", %{
+      site: site,
+      ada: ada,
+      cyrus: cyrus
+    } do
       credit!(hd(publish!(site, ["Ada's only"])), ada)
 
-      {:ok, view, _html} =
-        mount_page(site, "blog-people", %{
-          post_text: "%{count} entry",
-          posts_text: "%{count} entries"
-        })
+      for post <- publish!(site, Enum.map(1..5, &"Cyrus #{&1}")), do: credit!(post, cyrus)
+
+      {:ok, view, _html} = mount_page(site, "blog-people", %{})
+
+      assert text_of(view, ~s([data-role="blog-people-member"] [data-role="blog-profile-count"])) ==
+               ["1 post"]
+
+      assert text_of(view, ~s([data-role="blog-people-person"] [data-role="blog-profile-count"])) ==
+               ["0 posts", "5 posts"]
+    end
+
+    test "says a post in the words of the site's row, one in the singular", %{
+      site: site,
+      ada: ada
+    } do
+      credit!(hd(publish!(site, ["Ada's only"])), ada)
+
+      :ok =
+        MishkaCmsCore.Runtime.States.TranslationsState.put(
+          site.id,
+          "en",
+          "%{count} posts",
+          ".input {$count :number}\n.match $count\none {{{$count} entry}}\n* {{{$count} entries}}"
+        )
+
+      {:ok, view, _html} = mount_page(site, "blog-people", %{})
 
       assert text_of(view, ~s([data-role="blog-people-member"] [data-role="blog-profile-count"])) ==
                ["1 entry"]

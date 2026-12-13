@@ -150,7 +150,10 @@ defmodule MishkaBlog.Provision do
   alias MishkaCmsCore.Runtime.ExtensionProvision
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.SiteLayout
+  alias MishkaCmsCore.Runtime.Translation
   alias MishkaCmsCore.Runtime.Translations
+
+  require Ash.Query
 
   @snippet_name "Blog sidebar"
 
@@ -249,6 +252,7 @@ defmodule MishkaBlog.Provision do
     # them from, so they are registered here, in every language of the site, for a translator to
     # find among the site's words. A row that is there is left as it is.
     :ok = Translations.register(site_id(site), PageFrame.words())
+    :ok = ensure_count_words!(site_id(site))
 
     report
   end
@@ -278,8 +282,50 @@ defmodule MishkaBlog.Provision do
       ExtensionProvision.ensure!(%{manifest() | pages: asked}, site, %{"paths" => paths}, opts)
 
     :ok = Translations.register(site_id(site), PageFrame.words())
+    :ok = ensure_count_words!(site_id(site))
     report
   end
+
+  @count_key "%{count} posts"
+
+  @count_message """
+  .input {$count :number}
+  .match $count
+  one {{{$count} post}}
+  * {{{$count} posts}}\
+  """
+
+  @doc """
+  Writes the English row of the message the blogger and team cards count posts with, in `site_id`:
+  `t("%{count} posts", count: n)`, which says "1 post" and "5 posts" by the plural forms of its row.
+  A message with no row is its own text, so without this row one post reads "1 posts".
+
+  The row is written only when the site publishes in English, and a row that exists keeps its value.
+  Another language gets its own message from a translator, who starts from the template the
+  Translations screen offers (`MishkaCmsCore.Runtime.Message.plural_template/2`).
+  """
+  @spec ensure_count_words!(String.t()) :: :ok
+  def ensure_count_words!(site_id) when is_binary(site_id) do
+    :ok = Translations.register(site_id, [@count_key])
+
+    if "en" in Languages.site(site_id) do
+      Translation
+      |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
+      |> Ash.Query.filter(site_id == ^site_id and key == ^@count_key and language == "en")
+      |> Ash.read_one!(authorize?: false)
+      |> fill_count_row(@count_message)
+    end
+
+    :ok
+  end
+
+  defp fill_count_row(%Translation{value: value} = row, message) when value in [nil, ""] do
+    row
+    |> Ash.Changeset.for_update(:master_update, %{value: message}, authorize?: false)
+    |> Ash.update!(authorize?: false)
+  end
+
+  defp fill_count_row(_row_with_a_value_or_none, _message), do: :ok
 
   defp site_id(%{id: site_id}), do: site_id
   defp site_id(site_id) when is_binary(site_id), do: site_id
@@ -632,8 +678,6 @@ defmodule MishkaBlog.Provision do
         members_text={t("members")}
         post_text={t("post")}
         posts_text={t("posts")}
-        post_count_text={t("%{count} post")}
-        posts_count_text={t("%{count} posts")}
         posts_heading={t("Posts by %{name}")}
         per_page={9}
         language={@page.language}
@@ -668,8 +712,6 @@ defmodule MishkaBlog.Provision do
       current_user={assigns[:current_user]}
       unteamed_heading={t("Writers")}
       team_text={t("Team")}
-      post_text={t("%{count} post")}
-      posts_text={t("%{count} posts")}
       language={@page.language}
       members_empty_text={t("Nobody is in this team yet.")}
       empty_text={t("Nobody writes here yet.")}
