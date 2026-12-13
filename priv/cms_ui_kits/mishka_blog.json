@@ -1,7 +1,7 @@
 {
   "$schema": "mishka.ui_kit.bundle.v3",
   "name": "mishka_blog",
-  "version": "3.14.0",
+  "version": "3.14.1",
   "components": [
     {
       "name": "blog-post-list",
@@ -79,7 +79,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as fa or ar shows that language only. all shows every translation."
+            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as ar or he shows that language only. all shows every translation."
           }
         },
         {
@@ -323,7 +323,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -632,12 +632,12 @@
         {
           "name": "narrow",
           "args": "query, asked, source",
-          "code": "require Ash.Query\n\nquery = narrow_language(query, asked.language)\n\nquery =\n  case asked.featured_only do\n    true -> Ash.Query.filter(query, featured == true)\n    false -> query\n  end\n\n# THE ROW THE HEADING NAMES IS THE ROW THE LIST IS OF. A slug is unique per SITE and not per\n# language, so `filter_row/1` resolves it in the page's language — and narrowed by the slug alone\n# this listed the Persian posts filed under an English category beneath the page's fallback\n# heading, having just decided that category does not exist in Persian. Empty and `all` narrow\n# nothing, the same two answers `only_language/2` gives.\nquery =\n  case {asked.collection, asked.language} do\n    {\"\", _the_whole_archive} ->\n      query\n\n    {wanted, code} when code not in [\"\", \"all\"] ->\n      Ash.Query.filter(\n        query,\n        exists(collections, slug == ^wanted and status == :active and language == ^code)\n      )\n\n    {wanted, _every_language} ->\n      Ash.Query.filter(query, exists(collections, slug == ^wanted and status == :active))\n  end\n\nquery =\n  case {asked.tag, asked.language} do\n    {\"\", _the_whole_archive} ->\n      query\n\n    {wanted, code} when code not in [\"\", \"all\"] ->\n      Ash.Query.filter(query, exists(tags, slug == ^wanted and language == ^code))\n\n    {wanted, _every_language} ->\n      Ash.Query.filter(query, exists(tags, slug == ^wanted))\n  end\n\n# THE WORDS A READER TYPED, matched in the title and in the summary, whatever their case — what the\n# search box on the blog's home asks for.\nquery =\n  case asked.search do\n    \"\" ->\n      query\n\n    term ->\n      found = Ash.CiString.new(term)\n      Ash.Query.filter(query, contains(title, ^found) or contains(excerpt, ^found))\n  end\n\nquery =\n  case asked.exclude_featured do\n    0 -> query\n    count -> Ash.Query.filter(query, not (id in ^featured_ids(asked, count, source)))\n  end\n\ncase asked.exclude_slug do\n  \"\" -> query\n  wanted -> Ash.Query.filter(query, slug != ^wanted)\nend"
+          "code": "require Ash.Query\n\nquery = narrow_language(query, asked.language)\n\nquery =\n  case asked.featured_only do\n    true -> Ash.Query.filter(query, featured == true)\n    false -> query\n  end\n\n# THE ROW THE HEADING NAMES IS THE ROW THE LIST IS OF. A slug is unique per SITE and not per\n# language, so `filter_row/1` resolves it in the page's language — and narrowed by the slug alone\n# this listed the Arabic posts filed under an English category beneath the page's fallback\n# heading, having just decided that category does not exist in Arabic. Empty and `all` narrow\n# nothing, the same two answers `only_language/2` gives.\nquery =\n  case {asked.collection, asked.language} do\n    {\"\", _the_whole_archive} ->\n      query\n\n    {wanted, code} when code not in [\"\", \"all\"] ->\n      Ash.Query.filter(\n        query,\n        exists(collections, slug == ^wanted and status == :active and language == ^code)\n      )\n\n    {wanted, _every_language} ->\n      Ash.Query.filter(query, exists(collections, slug == ^wanted and status == :active))\n  end\n\nquery =\n  case {asked.tag, asked.language} do\n    {\"\", _the_whole_archive} ->\n      query\n\n    {wanted, code} when code not in [\"\", \"all\"] ->\n      Ash.Query.filter(query, exists(tags, slug == ^wanted and language == ^code))\n\n    {wanted, _every_language} ->\n      Ash.Query.filter(query, exists(tags, slug == ^wanted))\n  end\n\n# THE WORDS A READER TYPED, matched in the title and in the summary, whatever their case — what the\n# search box on the blog's home asks for.\nquery =\n  case asked.search do\n    \"\" ->\n      query\n\n    term ->\n      found = Ash.CiString.new(term)\n      Ash.Query.filter(query, contains(title, ^found) or contains(excerpt, ^found))\n  end\n\nquery =\n  case asked.exclude_featured do\n    0 -> query\n    count -> Ash.Query.filter(query, not (id in ^featured_ids(asked, count, source)))\n  end\n\ncase asked.exclude_slug do\n  \"\" -> query\n  wanted -> Ash.Query.filter(query, slug != ^wanted)\nend"
         },
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A ROW NAMED BY SLUG IS NARROWED BY THE PAGE'S LANGUAGE, NOT BY THE EDITION RULE. A slug names\n# one category or one tag per site whatever language it is written in, so the master-editions\n# default `narrow_language/2` applies to a listing would be meaningless here — while no narrowing\n# at all headed /fa/blog/category/<english slug> with the English category's name, over the nothing\n# that category holds in Persian.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A ROW NAMED BY SLUG IS NARROWED BY THE PAGE'S LANGUAGE, NOT BY THE EDITION RULE. A slug names\n# one category or one tag per site whatever language it is written in, so the master-editions\n# default `narrow_language/2` applies to a listing would be meaningless here — while no narrowing\n# at all headed /ar/blog/category/<english slug> with the English category's name, over the nothing\n# that category holds in Arabic.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "filter_row",
@@ -833,7 +833,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as fa or ar shows that language only. all shows every translation."
+            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as ar or he shows that language only. all shows every translation."
           }
         },
         {
@@ -929,7 +929,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -1266,7 +1266,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as fa or ar shows that language only. all shows every translation."
+            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as ar or he shows that language only. all shows every translation."
           }
         },
         {
@@ -1298,7 +1298,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -1518,7 +1518,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as fa or ar shows that language only. all shows every translation."
+            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as ar or he shows that language only. all shows every translation."
           }
         },
         {
@@ -1571,7 +1571,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -1680,7 +1680,7 @@
         {
           "name": "with_public_post",
           "args": "query, wanted",
-          "code": "require Ash.Query\n\n# THE SAME EDITION RULE THE ROWS THEMSELVES FOLLOW. `published_post_count` counts every post filed\n# under the row whatever language it is written in, so hiding by it offered a Persian reader a row\n# whose only public post is English — a link that opens empty.\ncase trimmed(wanted) do\n  \"all\" ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published))\n\n  \"\" ->\n    Ash.Query.filter(\n      query,\n      exists(\n        tenant_posts,\n        status == :published and (is_nil(language_group_id) or language_group_id == id)\n      )\n    )\n\n  code ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published and language == ^code))\nend\n"
+          "code": "require Ash.Query\n\n# THE SAME EDITION RULE THE ROWS THEMSELVES FOLLOW. `published_post_count` counts every post filed\n# under the row whatever language it is written in, so hiding by it offered an Arabic reader a row\n# whose only public post is English — a link that opens empty.\ncase trimmed(wanted) do\n  \"all\" ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published))\n\n  \"\" ->\n    Ash.Query.filter(\n      query,\n      exists(\n        tenant_posts,\n        status == :published and (is_nil(language_group_id) or language_group_id == id)\n      )\n    )\n\n  code ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published and language == ^code))\nend\n"
         },
         {
           "name": "handle_event",
@@ -1804,7 +1804,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Only a post written in this language is served here — fa on a page stored at /fa/blog/:slug, so the English edition of the same article is not answered under the Persian URL. Left empty, or all, the slug alone decides, whichever language the post turns out to be in."
+            "doc": "Only a post written in this language is served here — ar on a page stored at /ar/blog/:slug, so the English edition of the same article is not answered under the Arabic URL. Left empty, or all, the slug alone decides, whichever language the post turns out to be in."
           }
         },
         {
@@ -1852,7 +1852,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -2120,7 +2120,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "body_html",
@@ -2155,7 +2155,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug belongs to one\n# edition, so without this /fa/blog/<english-slug> answers the English article inside a Persian,\n# right-to-left page, with a Persian sidebar around it and nothing saying the URL was wrong. Left\n# empty the component sits on a page that does not address languages at all, and the slug decides on\n# its own.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug belongs to one\n# edition, so without this /ar/blog/<english-slug> answers the English article inside an Arabic,\n# right-to-left page, with an Arabic sidebar around it and nothing saying the URL was wrong. Left\n# empty the component sits on a page that does not address languages at all, and the slug decides on\n# its own.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "load_post",
@@ -2302,7 +2302,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -2310,7 +2310,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as fa or ar shows that language only. all shows every translation."
+            "doc": "Which edition of each record to show. Left empty, one edition of each — the master, the language it was written in. A code such as ar or he shows that language only. all shows every translation."
           }
         },
         {
@@ -2529,7 +2529,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A ROW NAMED BY SLUG IS NARROWED BY THE PAGE'S LANGUAGE, NOT BY THE EDITION RULE. A slug names one\n# category per site whatever language it is written in, so the master-editions default\n# `narrow_language/2` applies to the listing itself would be meaningless here — while no narrowing\n# at all answered a Persian menu's parent with the English category of that name, and hung the\n# Persian children of it underneath.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A ROW NAMED BY SLUG IS NARROWED BY THE PAGE'S LANGUAGE, NOT BY THE EDITION RULE. A slug names one\n# category per site whatever language it is written in, so the master-editions default\n# `narrow_language/2` applies to the listing itself would be meaningless here — while no narrowing\n# at all answered an Arabic menu's parent with the English category of that name, and hung the\n# Arabic children of it underneath.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "parent_row",
@@ -2539,7 +2539,7 @@
         {
           "name": "with_public_post",
           "args": "query, wanted",
-          "code": "require Ash.Query\n\n# THE SAME EDITION RULE THE ROWS THEMSELVES FOLLOW. `published_post_count` counts every post filed\n# under the row whatever language it is written in, so hiding by it offered a Persian reader a row\n# whose only public post is English — a link that opens empty.\ncase trimmed(wanted) do\n  \"all\" ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published))\n\n  \"\" ->\n    Ash.Query.filter(\n      query,\n      exists(\n        tenant_posts,\n        status == :published and (is_nil(language_group_id) or language_group_id == id)\n      )\n    )\n\n  code ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published and language == ^code))\nend\n"
+          "code": "require Ash.Query\n\n# THE SAME EDITION RULE THE ROWS THEMSELVES FOLLOW. `published_post_count` counts every post filed\n# under the row whatever language it is written in, so hiding by it offered an Arabic reader a row\n# whose only public post is English — a link that opens empty.\ncase trimmed(wanted) do\n  \"all\" ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published))\n\n  \"\" ->\n    Ash.Query.filter(\n      query,\n      exists(\n        tenant_posts,\n        status == :published and (is_nil(language_group_id) or language_group_id == id)\n      )\n    )\n\n  code ->\n    Ash.Query.filter(query, exists(tenant_posts, status == :published and language == ^code))\nend\n"
         },
         {
           "name": "latest_posts",
@@ -2675,7 +2675,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Only the conversation under a post written in this language is opened here — fa on a page stored at /fa/blog/:slug, so the English edition's comments are not published under the Persian URL, and nothing a reader writes there lands on the English post. Left empty, or all, the slug alone decides. Set it to whatever the article above it is set to."
+            "doc": "Only the conversation under a post written in this language is opened here — ar on a page stored at /ar/blog/:slug, so the English edition's comments are not published under the Arabic URL, and nothing a reader writes there lands on the English post. Left empty, or all, the slug alone decides. Set it to whatever the article above it is set to."
           }
         },
         {
@@ -2896,7 +2896,7 @@
         {
           "name": "sign_in_href",
           "args": "language",
-          "code": "# THE SITE'S SIGN-IN PAGE IN THE LANGUAGE OF THE POST, at the address the site's URL mode gives it —\n# `/auth` in a first language the site leaves unprefixed, `/fa/auth` in Persian.\nMishkaCmsCore.Runtime.Plugs.SiteLookupPlug.auth_address(trimmed(language), site_id())\n"
+          "code": "# THE SITE'S SIGN-IN PAGE IN THE LANGUAGE OF THE POST, at the address the site's URL mode gives it —\n# `/auth` in a first language the site leaves unprefixed, `/ar/auth` in Arabic.\nMishkaCmsCore.Runtime.Plugs.SiteLookupPlug.auth_address(trimmed(language), site_id())\n"
         },
         {
           "name": "first_row",
@@ -2931,7 +2931,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# THE SAME EDITION THE ARTICLE ABOVE THIS ONE IS SERVING. A slug belongs to one edition, so\n# without this /fa/blog/<english-slug> published the English article's conversation underneath a\n# detail block correctly saying that post is not there — and offered a signed-in reader a box that\n# writes onto the English post. Left empty the component sits on a page that does not address\n# languages at all, and the slug decides on its own.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# THE SAME EDITION THE ARTICLE ABOVE THIS ONE IS SERVING. A slug belongs to one edition, so\n# without this /ar/blog/<english-slug> published the English article's conversation underneath a\n# detail block correctly saying that post is not there — and offered a signed-in reader a box that\n# writes onto the English post. Left empty the component sits on a page that does not address\n# languages at all, and the slug decides on its own.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "post_row",
@@ -3092,7 +3092,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Only a post written in this language is looked up here, and only posts in its language are offered after it — fa on a page stored at /fa/blog/:slug. Left empty, or all, the slug alone decides."
+            "doc": "Only a post written in this language is looked up here, and only posts in its language are offered after it — ar on a page stored at /ar/blog/:slug. Left empty, or all, the slug alone decides."
           }
         },
         {
@@ -3206,7 +3206,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# THE SAME EDITION THE ARTICLE ABOVE THIS ONE IS SERVING. A slug belongs to one edition, so a\n# /fa/blog/<english-slug> that the detail block answers with \"not here\" is not offered further reading\n# either. Left empty the component sits on a page that does not address languages at all.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# THE SAME EDITION THE ARTICLE ABOVE THIS ONE IS SERVING. A slug belongs to one edition, so a\n# /ar/blog/<english-slug> that the detail block answers with \"not here\" is not offered further reading\n# either. Left empty the component sits on a page that does not address languages at all.\nrequire Ash.Query\n\ncase trimmed(wanted) do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "slug_href",
@@ -3276,7 +3276,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which of their posts to list: a code such as fa or ar lists that language's only, left empty one edition of each, all every translation. A blogger is the same in every language, and the links to their teams are built in this one."
+            "doc": "Which of their posts to list: a code such as ar or he lists that language's only, left empty one edition of each, all every translation. A blogger is the same in every language, and the links to their teams are built in this one."
           }
         },
         {
@@ -3324,7 +3324,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -3850,7 +3850,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which of the team's posts to list: a code such as fa or ar lists that language's only, left empty one edition of each, all every translation. A team is the same in every language, and the links to its members are built in this one."
+            "doc": "Which of the team's posts to list: a code such as ar or he lists that language's only, left empty one edition of each, all every translation. A team is the same in every language, and the links to its members are built in this one."
           }
         },
         {
@@ -3898,7 +3898,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
@@ -4481,7 +4481,7 @@
           "type": "any",
           "opts": {
             "default": "",
-            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=fa. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
+            "doc": "The query key that carries the language on the links this component writes — lang, for a site addressed as /blog?lang=ar. Leave it empty on a site whose language is part of the path, where a :lang in the bases carries it instead."
           }
         },
         {
