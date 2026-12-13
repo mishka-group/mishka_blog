@@ -1014,7 +1014,7 @@ defmodule MishkaBlog.Collection do
           nested_field :attrs, :json do
             ui do
               label fn -> dgettext("mishka_gervaz", "Attributes") end
-              placeholder ~s({"name": "description", "property": "og:title"})
+              placeholder ~S(\{"name": "description", "property": "og:title"\})
             end
           end
 
@@ -1030,7 +1030,7 @@ defmodule MishkaBlog.Collection do
         field :schema do
           ui do
             label fn -> dgettext("mishka_gervaz", "Schema (JSON)") end
-            placeholder ~s([{"@type": "CollectionPage", "name": "My Collection"}])
+            placeholder ~S([\{"@type": "CollectionPage", "name": "My Collection"\}])
           end
         end
 
