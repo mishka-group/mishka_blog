@@ -465,8 +465,8 @@ defmodule MishkaBlog.Dashboard.OverviewTest do
   end
 
   describe "in the admin's language" do
-    test "dates, times and percentages are written as Egyptian Arabic writes them" do
-      :ok = MishkaCmsCore.Runtime.Languages.speak("ar-EG")
+    test "dates, times and percentages are written as Saudi Arabian Arabic writes them" do
+      :ok = MishkaCmsCore.Runtime.Languages.speak("ar-SA")
 
       assert Index.day_label(~D[2026-07-20]) == "الاثنين، ٢٠ يوليو"
       assert hd(Index.weekday_labels()) == "الأحد"
