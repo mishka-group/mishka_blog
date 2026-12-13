@@ -1156,7 +1156,7 @@ defmodule MishkaBlog.Collection do
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
     field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+      derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1209,6 +1209,7 @@ defmodule MishkaBlog.Collection do
                     "Language group not found or does not belong to your site."
                   )}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
@@ -1224,6 +1225,8 @@ defmodule MishkaBlog.Collection do
       validate present([:site_id])
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1275,6 +1278,7 @@ defmodule MishkaBlog.Collection do
                 field: :parent_collection_id,
                 message: dgettext_noop("errors", "Collection cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaBlog.Resources.Changes.KeepOldAddress
@@ -1302,6 +1306,7 @@ defmodule MishkaBlog.Collection do
                 field: :parent_collection_id,
                 message: dgettext_noop("errors", "Collection cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaBlog.Resources.Changes.KeepOldAddress

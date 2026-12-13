@@ -46,13 +46,13 @@ defmodule MishkaBlog.Test.BlogPostGuardedStructTest do
                   title: title,
                   content: content,
                   status: :draft,
-                  language: "fa"
+                  language: "ar"
                 }} =
                  BlogPost.__guarded_change__(%{
                    title: "  <b>Hello</b> World  ",
                    content: "<p>Hello, <b>reader</b>!</p><script>alert(1)</script>",
                    status: :draft,
-                   language: "  FA  "
+                   language: "  ar  "
                  })
 
         assert title == "Hello World"

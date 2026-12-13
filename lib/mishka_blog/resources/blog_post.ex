@@ -1481,7 +1481,7 @@ defmodule MishkaBlog.BlogPost do
     field :featured, :boolean, derives: "validate(boolean)"
 
     field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+      derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :number, :integer, derives: "validate(optional=[integer, min_len=1])"
@@ -1510,6 +1510,8 @@ defmodule MishkaBlog.BlogPost do
     create :create do
       primary? true
       accept List.delete(@admin_fields, :site_id)
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       # before/reject seam: a plugin can transform the changeset or add_error to block creation.
       change MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook
@@ -1608,6 +1610,8 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
+
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
         Ash.Changeset.set_tenant(changeset, site_id)
@@ -1691,6 +1695,7 @@ defmodule MishkaBlog.BlogPost do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Manage relationships if provided
@@ -1754,6 +1759,8 @@ defmodule MishkaBlog.BlogPost do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
       # Records are related within the post's own site, whoever the caller is.
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
+
       change fn changeset, _context ->
         Ash.Changeset.set_tenant(changeset, changeset.data.site_id)
       end
