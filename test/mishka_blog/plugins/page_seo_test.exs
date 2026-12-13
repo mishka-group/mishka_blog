@@ -595,6 +595,33 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       assert schema_of(answered, "BlogPosting")["inLanguage"] == "pt-BR"
     end
 
+    test "its links are the ones core's Seo.alternate_links/3 writes for the same editions", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR", "ar"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+      group = post.language_group_id || post.id
+
+      [brazilian, arabic] =
+        for language <- ["PT-br", "ar"],
+            do: published!(site, title: "Ash", language: language, language_group_id: group)
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+      links = for %{tag: "link", attrs: %{"rel" => "alternate"}} = link <- answered.tags, do: link
+
+      editions = [
+        %{language: "en", path: "/blog/#{post.slug}"},
+        %{language: "pt-BR", path: "/pt-br/blog/#{brazilian.slug}"},
+        %{language: "ar", path: "/ar/blog/#{arabic.slug}"}
+      ]
+
+      assert links == Seo.alternate_links(editions, base(), site.id)
+
+      assert Enum.map(links, & &1.attrs["hreflang"]) == ["en", "pt-BR", "ar", "x-default"]
+      assert List.last(links).attrs["href"] == base() <> "/blog/#{post.slug}"
+    end
+
     test "a post on another site can't join its language group, so it is never offered", %{
       site: site
     } do
