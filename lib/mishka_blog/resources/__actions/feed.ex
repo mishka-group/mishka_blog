@@ -38,6 +38,14 @@ defmodule MishkaBlog.Resources.Actions.Feed do
   made for is left out. Its summary is its excerpt, else the first 300 characters of its text. The
   feed's link is the blog's front page, or the term's page; its title is the site's, with the term's
   name after it.
+
+  ## Components in a post
+
+  A `[[component …]]` marker in a post (`MishkaCmsCore.Runtime.ContentComponents`) is drawn by the
+  page's LiveView, which a feed reader has none of, so an entry carries no marker: each one is taken
+  out and what it holds is kept, its text and the components and slot entries inside it, so an
+  alert's words stay and a countdown with none leaves nothing. Its text and its summary are read the
+  same way. This reads nothing: the markers are taken apart in memory.
   """
   use Ash.Resource.Actions.Implementation
 
@@ -47,6 +55,7 @@ defmodule MishkaBlog.Resources.Actions.Feed do
   alias MishkaBlog.Feeds.Renderer
   alias MishkaCmsCore.Helpers
   alias MishkaCmsCore.PlainText
+  alias MishkaCmsCore.Runtime.ContentComponents
   alias MishkaCmsCore.Runtime.States.{AssetsState, SiteState}
   alias MishkaCmsCore.Settings
 
@@ -196,7 +205,7 @@ defmodule MishkaBlog.Resources.Actions.Feed do
             url: Helpers.site_url(site.host, path),
             title: post.title,
             summary: summary(post),
-            content_html: if(full?, do: post.rendered_content),
+            content_html: if(full?, do: unmarked(post.rendered_content)),
             published_at: post.published_at,
             updated_at: post.updated_at || post.published_at,
             authors: Enum.map(post.bloggers, & &1.display_name),
@@ -212,6 +221,7 @@ defmodule MishkaBlog.Resources.Actions.Feed do
 
   defp summary(%{content: content}) when is_binary(content) do
     content
+    |> unmarked()
     |> PlainText.from_html()
     |> String.replace(~r/\s+/u, " ")
     |> String.trim()
@@ -219,6 +229,25 @@ defmodule MishkaBlog.Resources.Actions.Feed do
   end
 
   defp summary(_post), do: nil
+
+  defp unmarked(html) when is_binary(html),
+    do: html |> ContentComponents.parse() |> Enum.map_join(&kept/1)
+
+  defp unmarked(_none), do: nil
+
+  defp kept({:html, html}), do: html
+
+  defp kept({:component, %{name: name, attrs: attrs, inner: inner}}) do
+    with marker when is_binary(marker) <- ContentComponents.marker(name, attrs, inner),
+         {:ok, %{parts: parts}} <- ContentComponents.read(marker) do
+      Enum.map_join(parts, &held/1)
+    else
+      _unreadable -> unmarked(inner) || ""
+    end
+  end
+
+  defp held({:text, html}), do: html
+  defp held({_component_or_slot, %{parts: parts}}), do: Enum.map_join(parts, &held/1)
 
   defp absolute(_site, "//" <> _), do: nil
   defp absolute(site, "/" <> _ = path), do: Helpers.site_url(site.host, path)
