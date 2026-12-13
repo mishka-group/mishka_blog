@@ -45,6 +45,7 @@ defmodule MishkaBlog.BlogPost do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   alias Ash.Error.Query.NotFound
   alias MishkaCmsCore.Runtime.Languages
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
   require Ash.Query
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
@@ -324,7 +325,10 @@ defmodule MishkaBlog.BlogPost do
           end
 
           render fn record ->
-            assigns = %{image_url: record.featured_image_url, title: record.title}
+            assigns = %{
+              image_url: Derivatives.url(record.featured_image_url, :tiny),
+              title: record.title
+            }
 
             ~H"""
             <img
