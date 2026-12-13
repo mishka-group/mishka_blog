@@ -24,6 +24,7 @@ defmodule MishkaBlog.PostPageTest do
 
   alias MishkaBlog.Provision
   alias MishkaCmsCore.Runtime.Compilers.LiveViewCompiler
+  alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaCmsCore.Runtime.States.{SettingsState, SiteState}
   alias MishkaCmsCore.Runtime.Translations
 
@@ -240,6 +241,33 @@ defmodule MishkaBlog.PostPageTest do
 
       assert [cover] = doc |> role("blog-detail-cover") |> Enum.to_list()
       assert LazyHTML.attribute(cover, "src") == ["https://img.example/cover.png"]
+    end
+
+    test "draws a media cover from its variants with its size, fetched first", %{
+      site: site,
+      post: post
+    } do
+      path = "/uploads/#{site.id}/media/news/harbour.jpg"
+
+      create_media!(
+        site_id: site.id,
+        relative_path: path,
+        type: :images,
+        format: "jpg",
+        dimensions: %{width: 4000, height: 3000}
+      )
+
+      Ash.Seed.update!(post, %{featured_image_url: path})
+
+      assert [cover] = site |> page_of(post.slug) |> role("blog-detail-cover") |> Enum.to_list()
+      assert LazyHTML.attribute(cover, "src") == [Derivatives.url(path, :medium)]
+      assert [srcset] = LazyHTML.attribute(cover, "srcset")
+      assert srcset =~ Derivatives.url(path, :large) <> " 1920w"
+      assert LazyHTML.attribute(cover, "sizes") == ["(min-width: 1000px) 1000px, 100vw"]
+      assert LazyHTML.attribute(cover, "width") == ["4000"]
+      assert LazyHTML.attribute(cover, "height") == ["3000"]
+      assert LazyHTML.attribute(cover, "loading") == ["eager"]
+      assert LazyHTML.attribute(cover, "fetchpriority") == ["high"]
     end
 
     test "leaves the people out when there are none, and links nothing it was not told where", %{

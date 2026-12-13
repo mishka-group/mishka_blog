@@ -224,6 +224,58 @@ defmodule MishkaBlogWeb.FeedControllerTest do
     end
   end
 
+  # #79: a marker is drawn by the page's LiveView, which a feed reader has none of.
+  describe "a post's components" do
+    @marked """
+    <p>Before</p>
+    <p>[[component chelekom-badge size="small" /]]</p>
+    [[component chelekom-alert title="Heads up"]]<p>Inside the <b>alert</b></p>[[/component]]
+    [[component chelekom-accordion]][[slot item title="Question"]]The answer[[/slot]][[/component]]
+    <p>After</p>
+    """
+
+    defp feed_texts(site) do
+      rss = fetch(site, "/feed").resp_body
+      atom = fetch(site, "/feed/atom").resp_body
+      json = fetch(site, "/feed.json").resp_body |> Jason.decode!() |> Map.fetch!("items")
+
+      [
+        Xml.text(rss, "//item/content:encoded/text()"),
+        Xml.text(rss, "//item/description/text()"),
+        Xml.text(atom, "//*[local-name()='entry']/*[local-name()='content']/text()"),
+        Xml.text(atom, "//*[local-name()='entry']/*[local-name()='summary']/text()"),
+        hd(json)["content_html"],
+        hd(json)["summary"]
+      ]
+    end
+
+    test "are taken out of every format, keeping what they hold", %{site: site} do
+      post!(site, :published, title: "Marked", excerpt: nil, content: @marked)
+
+      for text <- feed_texts(site) do
+        refute text =~ "[[component", text
+        refute text =~ "[[/component]]", text
+        refute text =~ "[[slot", text
+        assert text =~ "Before", text
+        assert text =~ "Inside the", text
+        assert text =~ "The answer", text
+        assert text =~ "After", text
+      end
+    end
+
+    test "add no read per post", %{site: site} do
+      post!(site, :published, title: "One", content: @marked)
+      one = MishkaBlog.DataCase.queries_while(fn -> fetch(site, "/feed") end)
+
+      for n <- 2..4, do: post!(site, :published, title: "Post #{n}", content: @marked)
+      Feeds.invalidate(site.id)
+      four = MishkaBlog.DataCase.queries_while(fn -> fetch(site, "/feed") end)
+
+      assert length(titles(fetch(site, "/feed"))) == 4
+      assert length(four) == length(one)
+    end
+  end
+
   describe "the feed of a term" do
     test "a category holds the posts filed under it, is named by it, in each format", %{
       site: site
