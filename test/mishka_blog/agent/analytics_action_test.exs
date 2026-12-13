@@ -10,12 +10,14 @@ defmodule MishkaBlog.Agent.AnalyticsActionTest do
   refused, and a master reads every site through the master twin or one site through the tenant
   action.
 
-  `async: false`: the `blog:analytics:panel` probe is registered on a process-global event.
+  `async: false`: the `blog:analytics:panel` probe and the `agent:actions` plugin are registered on
+  process-global events.
   """
   use MishkaBlog.DataCase, async: false
 
   alias MishkaBlog.PostViewDaily
   alias MishkaBlog.Test.Plugins.BlogAnalyticsPanelProbe
+  alias MishkaCmsCore.Agent.Actions
 
   setup do
     site_a = create_site!()
@@ -137,5 +139,17 @@ defmodule MishkaBlog.Agent.AnalyticsActionTest do
     register_plugin!(BlogAnalyticsPanelProbe)
 
     assert {:ok, %{views_total: 4242}} = run(:analytics, ctx.admin_a, tenant: ctx.site_a.id)
+  end
+
+  test "the agent:actions event names the action with its master twin" do
+    register_plugin!(MishkaBlog.Plugins.AgentActions)
+
+    assert %{
+             resource: PostViewDaily,
+             action: :analytics,
+             master_action: :master_analytics,
+             open_to: :staff,
+             group: "content"
+           } = Actions.lookup("blog:post_view_daily:analytics")
   end
 end
