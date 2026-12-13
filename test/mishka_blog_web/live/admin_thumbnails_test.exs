@@ -71,7 +71,12 @@ defmodule MishkaBlogWeb.Test.AdminThumbnailsTest do
 
     create_blogger!(site_id: ctx.site.id, display_name: "Writer", avatar_url: avatar)
     create_team!(site_id: ctx.site.id, name: "Crew", avatar_url: logo)
-    create_team!(site_id: ctx.other.id, name: "Theirs", avatar_url: media_path(ctx.other, "x.png"))
+
+    create_team!(
+      site_id: ctx.other.id,
+      name: "Theirs",
+      avatar_url: media_path(ctx.other, "x.png")
+    )
 
     bloggers = sources(open(ctx, "/admin/dashboard/blog/bloggers?bloggers_template=table"))
     assert Derivatives.url(avatar, :tiny) in bloggers
