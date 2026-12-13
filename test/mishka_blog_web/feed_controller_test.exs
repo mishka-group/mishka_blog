@@ -387,5 +387,23 @@ defmodule MishkaBlogWeb.FeedControllerTest do
 
       assert Feeds.path(:site, :rss, "de", site.id) == nil
     end
+
+    test "a language with a region is named by its lower-case segment, and its feed is its own",
+         %{
+           site: site
+         } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: site.id)
+      post!(site, :published, title: "Brazilian", language: "PT-br")
+      post!(site, :published, title: "English")
+
+      assert Feeds.path(:site, :rss, "pt-BR", site.id) == "/pt-br/feed"
+
+      conn = fetch(site, "/pt-br/feed")
+
+      assert conn.status == 200
+      assert titles(conn) == ["Brazilian"]
+      assert Xml.text(conn.resp_body, "//channel/language/text()") == "pt-BR"
+      assert Xml.text(conn.resp_body, "//item[1]/link/text()") =~ "/pt-br/blog/"
+    end
   end
 end
