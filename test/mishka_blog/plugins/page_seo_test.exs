@@ -537,6 +537,46 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
     end
   end
 
+  describe "words that leave the page" do
+    @isolates ~r/[\x{2066}-\x{2069}]/u
+
+    test "a post's reading time in its link preview and its card carry no bidi isolates", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
+
+      post =
+        published!(site,
+          language: "ar",
+          content: "<p>" <> String.duplicate("word ", 450) <> "</p>"
+        )
+
+      given = %{given(site, :post, %{"lang" => "ar", "slug" => post.slug}) | language: "ar"}
+      answered = MishkaCmsCore.Runtime.Languages.speaking("ar", fn -> answer(given) end)
+
+      assert [reading] = contents(answered.tags, "name", "twitter:data1")
+      assert reading =~ "min read"
+      refute reading =~ @isolates
+      assert reading in answered.card.meta
+    end
+
+    test "a team's card counts its members with no bidi isolates", %{site: site} do
+      team = create_team!(site_id: site.id, name: "Core", slug: "core", status: :active)
+
+      for name <- ["Mona", "Ava", "Lea"] do
+        blogger = create_blogger!(site_id: site.id, display_name: name)
+        create_team_member!(team_id: team.id, blogger_id: blogger.id)
+      end
+
+      given = given_at(site, "/blog/team/:slug", "blog:team", %{"slug" => "core"})
+      card = MishkaCmsCore.Runtime.Languages.speaking("ar", fn -> answer(given).card end)
+
+      assert [members] = card.meta
+      assert members =~ "members"
+      refute members =~ @isolates
+    end
+  end
+
   describe "the link preview pairs of a post" do
     defp preview(answered) do
       for number <- 1..2,

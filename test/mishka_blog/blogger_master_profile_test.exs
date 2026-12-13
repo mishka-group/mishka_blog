@@ -115,7 +115,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
 
   defp assert_refused(result) do
     assert {:error, error} = result
-    assert Exception.message(error) =~ @refused
+    assert unmarked(Exception.message(error)) =~ @refused
   end
 
   defp sign_in(user, host) do
@@ -263,7 +263,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
                  return_errors?: true
                )
 
-      assert Exception.message(error) =~ @refused
+      assert unmarked(Exception.message(error)) =~ @refused
 
       profile = ok!(site_create(ctx.admin_a, ctx.site_a, ctx.writer_a))
 
@@ -277,7 +277,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
                  return_errors?: true
                )
 
-      assert Exception.message(error) =~ @refused
+      assert unmarked(Exception.message(error)) =~ @refused
       assert reload(profile).user_id == ctx.writer_a.id
       assert profiles_of(ctx.master) == []
     end
@@ -296,7 +296,8 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
         )
 
       assert response.status == 400
-      assert [%{"detail" => @refused}] = Jason.decode!(response.resp_body)["errors"]
+      assert [%{"detail" => detail}] = Jason.decode!(response.resp_body)["errors"]
+      assert unmarked(detail) == @refused
       assert profiles_of(ctx.master) == []
 
       profile = ok!(site_create(ctx.admin_a, ctx.site_a, ctx.writer_a))
@@ -397,7 +398,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
       master_profile!(ctx, ctx.site_a)
 
       assert {:error, error} = master_create(ctx.master, ctx.site_a, ctx.master)
-      assert Exception.message(error) =~ "User already has a blogger profile in this site"
+      assert unmarked(Exception.message(error)) =~ "User already has a blogger profile in this site"
 
       assert {:error, _} = site_create(ctx.master, ctx.site_a, ctx.master)
       assert length(profiles_of(ctx.master)) == 1
@@ -442,7 +443,7 @@ defmodule MishkaBlog.BloggerMasterProfileTest do
       ok!(master_create(ctx.master, ctx.site_b, ctx.other_master))
 
       assert {:error, error} = move_account(ctx.other_master, ctx.site_a.id, ctx.master)
-      assert Exception.message(error) =~ "Records outside that site still use this account"
+      assert unmarked(Exception.message(error)) =~ "Records outside that site still use this account"
 
       assert {:error, _refused} =
                move_account_by_form(ctx.other_master, ctx.site_b.id, ctx.master)

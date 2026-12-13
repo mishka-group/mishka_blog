@@ -1353,7 +1353,7 @@ defmodule MishkaBlog.SiteBoundaryTest do
       error
       |> Ash.Error.to_error_class()
       |> Map.fetch!(:errors)
-      |> Enum.map(&Map.get(&1, :message))
+      |> Enum.map(&(&1 |> Map.get(:message) |> unmarked()))
     end
   end
 

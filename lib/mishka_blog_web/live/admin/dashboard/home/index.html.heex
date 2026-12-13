@@ -268,7 +268,7 @@ SPDX-License-Identifier: Apache-2.0
                   :if={length(cell.posts) > 2}
                   class="text-[10px] font-semibold text-[#a8a5a0] max-[560px]:hidden!"
                 >
-                  {gettext("+%{count} more", count: length(cell.posts) - 2)}
+                  {gettext("+{$count} more", count: length(cell.posts) - 2)}
                 </span>
               </button>
             </div>

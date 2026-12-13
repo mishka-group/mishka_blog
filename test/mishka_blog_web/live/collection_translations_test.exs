@@ -229,17 +229,15 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
 
       assert live?(master), "the master was archived under its live translation"
       assert live?(fa)
-      assert has_element?(view, @alert, @refused_archive)
+      assert has_text?(view, @alert, @refused_archive)
 
       refute has_element?(view, "#flash-error"),
              "the alert's reason was repeated as an error flash"
 
-      assert has_element?(view, @act, "Archive the translations")
+      assert has_text?(view, @act, "Archive the translations")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Persian translation of “#{master.name}”? You can restore it later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Persian translation of “#{master.name}”? You can restore it later."
 
       act(view)
 
@@ -250,7 +248,7 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
 
       assert live?(master), "the quick action archived the original too"
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#translations-refusal-done",
                "You can delete “#{master.name}” now."
@@ -274,12 +272,10 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
       refused(view)
 
       assert live?(master)
-      assert has_element?(view, @alert, "Its translations in Arabic and Persian are still live")
+      assert has_text?(view, @alert, "Its translations in Arabic and Persian are still live")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Arabic and Persian translations of “#{master.name}”? You can restore them later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Arabic and Persian translations of “#{master.name}”? You can restore them later."
 
       act(view)
 
@@ -323,13 +319,11 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
       refused(view)
 
       assert stored?(master), "the master was deleted for good under its live translation"
-      assert has_element?(view, @alert, @refused)
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @alert, @refused)
+      assert has_text?(view, @act, "Delete the translations for good")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Delete the Persian translation of “#{master.name}” for good? This can't be undone."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Delete the Persian translation of “#{master.name}” for good? This can't be undone."
 
       act(view)
 
@@ -349,8 +343,8 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
       refused(view)
 
       assert stored?(master)
-      assert has_element?(view, @alert, @refused)
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @alert, @refused)
+      assert has_text?(view, @act, "Delete the translations for good")
     end
 
     # AN ARCHIVED TRANSLATION IS IN NOBODY'S WAY — its Restore is what keeps it from outliving its
@@ -394,7 +388,7 @@ defmodule MishkaBlogWeb.Test.CollectionTranslationsTest do
 
       refute live?(fa), "the translation came back under its archived master"
       refute live?(master)
-      assert has_element?(view, "#flash-error", @restore_refused)
+      assert has_text?(view, "#flash-error", @restore_refused)
     end
 
     test "it goes back once its master has", %{

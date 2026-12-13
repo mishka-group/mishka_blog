@@ -744,7 +744,7 @@ defmodule MishkaBlog.Blogger do
 
           display_field fn
             %{site_id: nil, email: email} ->
-              dgettext("mishka_gervaz", "%{email} (master)", email: to_string(email))
+              dgettext("mishka_gervaz", "{$email} (master)", email: to_string(email))
 
             %{email: email} ->
               to_string(email)

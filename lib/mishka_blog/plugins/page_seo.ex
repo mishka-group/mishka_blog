@@ -680,11 +680,24 @@ defmodule MishkaBlog.Plugins.PageSeo do
   defp day(_never, _language), do: nil
 
   defp minutes(%{reading_time_minutes: minutes}) when is_integer(minutes) and minutes > 0,
-    do: ngettext("%{count} min read", "%{count} min read", minutes)
+    do:
+      Localized.plain(
+        "default",
+        gettext_noop(".input {$count :number}\n.match $count\n* {{{$count} min read}}"),
+        count: minutes
+      )
 
   defp minutes(_unknown), do: nil
 
-  defp members(count), do: ngettext("%{count} member", "%{count} members", count)
+  defp members(count),
+    do:
+      Localized.plain(
+        "default",
+        gettext_noop(
+          ".input {$count :number}\n.match $count\none {{{$count} member}}\n* {{{$count} members}}"
+        ),
+        count: count
+      )
 
   # The label and value pairs Slack and Discord show under a link's description, as
   # `twitter:label<n>` and `twitter:data<n>`: who wrote the post and how long it takes to read. A

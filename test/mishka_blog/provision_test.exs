@@ -703,7 +703,7 @@ defmodule MishkaBlog.ProvisionTest do
 
       assert [held] = report.skipped_pages
       assert held.path == taken
-      assert PageProvision.note(held) =~ ~s(its path "#{taken}" is taken)
+      assert unmarked(PageProvision.note(held)) =~ ~s(its path "#{taken}" is taken)
     end
 
     # AN ARCHIVED PAGE COUNTS AS HOLDING ITS PATH, which is stricter than the index: that one is
@@ -757,10 +757,10 @@ defmodule MishkaBlog.ProvisionTest do
 
       assert [renamed] = report.renamed_pages
 
-      assert PageProvision.note(renamed) =~ ~s(its name "blog" is taken),
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(its name "blog" is taken),
              "the admin is not told why their page is called something else"
 
-      assert PageProvision.note(renamed) =~ ~s(so it was created as "blog-2")
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(so it was created as "blog-2")
 
       assert page(site, "/weblog").id == mine.id
       assert page(site, "/weblog").template == ~S(<div>mine</div>)

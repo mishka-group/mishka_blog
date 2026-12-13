@@ -615,12 +615,12 @@ defmodule MishkaBlog.Test.CollectionTest do
       # Refused for this reason, and not for another the same call could run into.
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :archive),
         do:
-          Exception.message(error) =~
+          unmarked(Exception.message(error)) =~
             ~r/This is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
 
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :destroy),
         do:
-          Exception.message(error) =~
+          unmarked(Exception.message(error)) =~
             "This is the original English version. Its Persian translation is still live, so " <>
               "it can't be deleted yet. Archive or delete that translation first, then this one."
 
@@ -635,7 +635,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         assert {:error, %Ash.Error.Changes.InvalidAttribute{} = error} =
                  PreventMasterLanguageDeletion.validate(Ash.Changeset.new(original), [], %{})
 
-        assert error.message ==
+        assert unmarked(error.message) ==
                  "This is the original English version. Its translations could not be checked " <>
                    "just now, so it can't be deleted yet. Try again in a moment."
 
@@ -731,7 +731,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
-        assert Exception.message(error) =~
+        assert unmarked(Exception.message(error)) =~
                  "This is the Persian translation. Its original English version is archived, " <>
                    "so it can't be restored yet. Restore the original first, then this one."
 
@@ -761,7 +761,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
-        assert Exception.message(error) =~
+        assert unmarked(Exception.message(error)) =~
                  "This is the Persian translation. Its original version has been deleted for " <>
                    "good, so it can't be restored. It can only be deleted for good."
       end

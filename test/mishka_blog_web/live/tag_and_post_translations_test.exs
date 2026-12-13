@@ -86,13 +86,11 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       render_async(view, @await)
 
       assert live?(original), "the original was archived under its live translation"
-      assert has_element?(view, @alert, @refused_archive)
+      assert has_text?(view, @alert, @refused_archive)
       refute has_element?(view, "#flash-error")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Persian translation of “#{title}”? You can restore it later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Persian translation of “#{title}”? You can restore it later."
 
       view |> element(@act) |> render_click()
 
@@ -116,13 +114,11 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       refused(view)
 
       assert live?(original), "the bulk archive archived the original under its live translation"
-      assert has_element?(view, @alert, @refused_archive)
+      assert has_text?(view, @alert, @refused_archive)
       refute has_element?(view, "#flash-error")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Persian translation of “#{title}”? You can restore it later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Persian translation of “#{title}”? You can restore it later."
 
       view |> element(@act) |> render_click()
 
@@ -152,14 +148,12 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       refused(view)
 
       assert stored?(original), "the original was deleted for good under its live translation"
-      assert has_element?(view, @alert, @refused)
+      assert has_text?(view, @alert, @refused)
       refute has_element?(view, "#flash-error")
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @act, "Delete the translations for good")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Delete the Persian translation of “#{title}” for good? This can't be undone."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Delete the Persian translation of “#{title}” for good? This can't be undone."
 
       view |> element(@act) |> render_click()
 
@@ -183,9 +177,9 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
       refused(view)
 
       assert stored?(original)
-      assert has_element?(view, @alert, @refused)
+      assert has_text?(view, @alert, @refused)
       refute has_element?(view, "#flash-error")
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @act, "Delete the translations for good")
 
       view |> element(@act) |> render_click()
 
@@ -209,7 +203,7 @@ defmodule MishkaBlogWeb.Test.TagAndPostTranslationsTest do
 
       assert archived?(fa), "the translation came back under its archived original"
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#flash-error",
                "This is the Persian translation. Its original English version is archived, so " <>

@@ -96,7 +96,7 @@ defmodule MishkaBlog.Dashboard.Widgets.Bloggers do
       icon="hero-star"
       tone={:gray}
       title={gettext("Top bloggers")}
-      subtitle={gettext("%{count} active this month", count: @data.active_this_month)}
+      subtitle={gettext("{$count} active this month", count: @data.active_this_month)}
     />
     <%= if @data.bloggers == [] do %>
       <Widget.empty icon="hero-user-group" message={gettext("No bloggers yet.")} />

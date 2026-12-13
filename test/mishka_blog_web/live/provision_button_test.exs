@@ -160,7 +160,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
         |> form("#blog-provision-form")
         |> render_submit(%{"site_id" => site.id})
 
-      assert html =~
+      assert unmarked(html) =~
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages."
 
       assert Enum.sort(paths(site)) == Enum.sort(Provision.page_paths())
@@ -192,12 +192,12 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
         |> form("#blog-provision-form")
         |> render_submit(%{"site_id" => site.id})
 
-      assert html =~
+      assert unmarked(html) =~
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages. 1 page created under another name."
 
       assert has_element?(view, "#blog-provision-report")
-      assert has_element?(view, "#blog-provision-renamed-0", "/:lang/blog")
-      assert has_element?(view, "#blog-provision-renamed-0", ~s(created as "blog-2"))
+      assert has_text?(view, "#blog-provision-renamed-0", "/:lang/blog")
+      assert has_text?(view, "#blog-provision-renamed-0", ~s(created as "blog-2"))
       refute has_element?(view, "#blog-provision-renamed-1")
       refute has_element?(view, "#blog-provision-skipped-0")
 
@@ -211,10 +211,10 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
       # AND THE SECOND PRESS ADDS NOTHING AND RENAMES NOTHING. The page is at its own address now,
       # so what holds it is its PATH — this is a site that has the blog's pages, and saying anything
       # else would send the admin looking for a page that is there.
-      assert has_element?(view, "#blog-provision-added", "already has everything the blog ships")
-      assert has_element?(view, "#blog-provision-added", "Nothing to add.")
+      assert has_text?(view, "#blog-provision-added", "already has everything the blog ships")
+      assert has_text?(view, "#blog-provision-added", "Nothing to add.")
       refute has_element?(view, "#blog-provision-renamed-0")
-      refute html =~ "created under another name"
+      refute unmarked(html) =~ "created under another name"
 
       assert length(paths(site)) == length(Provision.page_paths()) + 1
       assert page!(site, "/our-blog").id == mine.id
@@ -240,9 +240,9 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
           |> form("#blog-provision-form")
           |> render_submit(%{"site_id" => site.id})
 
-        assert html =~ "#{@components} components, #{@pages - 1} pages."
-        assert has_element?(view, "#blog-provision-skipped-0", "/:lang/blog")
-        assert has_element?(view, "#blog-provision-skipped-0", ~s("/blog"))
+        assert unmarked(html) =~ "#{@components} components, #{@pages - 1} pages."
+        assert has_text?(view, "#blog-provision-skipped-0", "/:lang/blog")
+        assert has_text?(view, "#blog-provision-skipped-0", ~s("/blog"))
         refute "/:lang/blog" in paths(site)
 
         close(view)
@@ -270,7 +270,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
       assert has_element?(view, "#blog-provision-clashes"),
              "a held address was reported and not asked about"
 
-      assert has_element?(view, "#blog-provision-skipped-0", "/:lang/blog")
+      assert has_text?(view, "#blog-provision-skipped-0", "/:lang/blog")
 
       view
       |> form("#blog-provision-clashes", %{
@@ -318,7 +318,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#blog-provision-added",
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages."
@@ -335,9 +335,9 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
           render_submit(view, "extension_install", %{"site_id" => gone.id})
         end)
 
-      assert html =~ "The blog could not be set up."
+      assert unmarked(html) =~ "The blog could not be set up."
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#blog-provision-added",
                "Added #{@permissions} permissions, #{@components} components, #{@pages} pages."
@@ -353,8 +353,8 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
-      assert html =~ "already has everything the blog ships"
-      assert has_element?(view, "#blog-provision-added", "Nothing to add")
+      assert unmarked(html) =~ "already has everything the blog ships"
+      assert has_text?(view, "#blog-provision-added", "Nothing to add")
       assert length(paths(site)) == length(Provision.page_paths())
 
       close(view)
@@ -368,7 +368,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = render_submit(view, "extension_install", %{"site_id" => Ash.UUID.generate()})
 
-      assert html =~ "That is not a site this page can set up."
+      assert unmarked(html) =~ "That is not a site this page can set up."
       assert paths(site) == []
 
       close(view)
@@ -379,7 +379,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = render_submit(view, "extension_install", %{})
 
-      assert html =~ "Choose the site to set up first."
+      assert unmarked(html) =~ "Choose the site to set up first."
       assert paths(site) == []
 
       close(view)
@@ -395,7 +395,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = render_submit(view, "extension_install", %{"site_id" => site.id})
 
-      assert html =~ "not allowed"
+      assert unmarked(html) =~ "not allowed"
       assert paths(site) == []
 
       close(view)
@@ -423,7 +423,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
         html = render_submit(view, "extension_install", %{"site_id" => site.id})
 
-        assert html =~ "Added", "the set-up was offered and then refused"
+        assert unmarked(html) =~ "Added", "the set-up was offered and then refused"
         assert length(paths(site)) == length(Provision.page_paths())
 
         close(view)
@@ -465,7 +465,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = render_submit(view, "extension_install", %{"site_id" => other.id})
 
-      assert html =~ "Added"
+      assert unmarked(html) =~ "Added"
       assert length(paths(site)) == length(Provision.page_paths())
       assert paths(other) == []
 
@@ -511,7 +511,7 @@ defmodule MishkaBlogWeb.Test.ProvisionButtonTest do
 
       html = view |> form("#blog-provision-form") |> render_submit(%{"site_id" => site.id})
 
-      assert html =~ "Added"
+      assert unmarked(html) =~ "Added"
       assert length(paths(site)) == length(Provision.page_paths())
 
       assert {:error, {:extension_failed, message}} =

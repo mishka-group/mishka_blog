@@ -194,7 +194,7 @@ defmodule MishkaBlog.Dashboard.AnalyticsTest do
       {listed, false} = Analytics.choices("blogger", admin, [])
       refute ids.ada in Enum.map(listed, &elem(&1, 1))
 
-      assert Panels.name_of(%{name: "Ada", archived?: true}) == "Ada (archived)"
+      assert unmarked(Panels.name_of(%{name: "Ada", archived?: true})) == "Ada (archived)"
     end
 
     test "post age splits the views at thirty days", %{admin: admin} do
@@ -366,23 +366,24 @@ defmodule MishkaBlog.Dashboard.AnalyticsTest do
 
       assert {"Engagement", _, _, "40%", "New", _} = cards.(40, 0)
       assert {"Engagement", _, _, "0%", "No data", _} = cards.(0, 0)
-      assert {"Engagement", _, _, "40%", "+10 pts vs prev. 30d", _} = cards.(40, 30)
+      assert {"Engagement", _, _, "40%", delta, _} = cards.(40, 30)
+      assert unmarked(delta) == "+10 pts vs prev. 30d"
     end
   end
 
   describe "the page's labels" do
     test "word a count for one or many" do
-      assert Panels.counted(:views, 1) == "1 view"
-      assert Panels.counted(:views, 3) == "3 views"
-      assert Panels.counted(:posts_published, 1) == "1 post published"
-      assert Panels.counted(:comments_in_period, 2) == "2 comments in this period"
+      assert unmarked(Panels.counted(:views, 1)) == "1 view"
+      assert unmarked(Panels.counted(:views, 3)) == "3 views"
+      assert unmarked(Panels.counted(:posts_published, 1)) == "1 post published"
+      assert unmarked(Panels.counted(:comments_in_period, 2)) == "2 comments in this period"
     end
 
     test "write the chart's days and a post's publishing day" do
       assert Panels.day_label(~D[2026-07-20]) == "Jul 20"
       assert Panels.day_label(~D[2026-01-03]) == "Jan 3"
 
-      assert Panels.published_label(%{published_at: ~U[2026-07-03 10:00:00Z]}) ==
+      assert unmarked(Panels.published_label(%{published_at: ~U[2026-07-03 10:00:00Z]})) ==
                "Published Jul 3, 2026"
 
       assert Panels.published_label(%{published_at: nil}) == "Not published"
