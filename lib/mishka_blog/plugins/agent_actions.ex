@@ -51,15 +51,12 @@ defmodule MishkaBlog.Plugins.AgentActions do
     * `:ask` for a comment's `approve`, `flag` and `mark_spam`: approving shows a comment to
       readers, and the other two take it off the page.
 
-  Everything else is a read or a change that can be undone, and runs alone. A post's and a
-  comment's `create` and `update` take a `status` too, so they can write a published post or an
-  approved comment in one call; they run alone like any edit, and the site's own rules can ask
-  first for them.
+    * `:ask` for a post's `create` and `update` only when they set `status` to `published` or
+      `scheduled`, and for a comment's only when they set it to `approved`, `flagged` or `spam`:
+      the same change as `publish` or `approve`, sent in one edit, so it asks first like them.
 
-  The domain is required before the declaration, so the blog's own build compiles `MishkaBlog` and
-  its resources first: the declaration reads their actions while this module compiles.
+  Everything else is a read or a change that can be undone, and runs alone.
   """
-  require MishkaBlog
 
   use MishkaCmsCore.Agent.Actions,
     domains: [MishkaBlog],
@@ -125,6 +122,10 @@ defmodule MishkaBlog.Plugins.AgentActions do
       {MishkaBlog.Comment, :destroy, :ask},
       {MishkaBlog.Comment, :approve, :ask},
       {MishkaBlog.Comment, :flag, :ask},
-      {MishkaBlog.Comment, :mark_spam, :ask}
+      {MishkaBlog.Comment, :mark_spam, :ask},
+      {MishkaBlog.BlogPost, :create, {:ask, when: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :update, {:ask, when: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.Comment, :create, {:ask, when: [status: ["approved", "flagged", "spam"]]}},
+      {MishkaBlog.Comment, :update, {:ask, when: [status: ["approved", "flagged", "spam"]]}}
     ]
 end

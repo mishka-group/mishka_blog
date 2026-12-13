@@ -36,8 +36,28 @@ defmodule MishkaBlog.Agent.ActionsTest do
                    comment:approve comment:flag comment:mark_spam),
         do: assert(declared["blog:#{name}"].rule == :ask)
 
-    for name <- ~w(blog_post:unarchive blog_post:update comment:pin blog_post:read),
+    for name <- ~w(blog_post:unarchive comment:pin blog_post:read),
         do: assert(declared["blog:#{name}"].rule == nil)
+  end
+
+  test "an edit that publishes or moderates in one call asks first, a plain edit runs alone" do
+    declared = declared()
+
+    for name <- ~w(blog_post:create blog_post:update),
+        do:
+          assert(
+            %{rule: :ask, rule_when: %{status: ["published", "scheduled"]}} =
+              declared["blog:#{name}"]
+          )
+
+    for name <- ~w(comment:create comment:update),
+        do:
+          assert(
+            %{rule: :ask, rule_when: %{status: ["approved", "flagged", "spam"]}} =
+              declared["blog:#{name}"]
+          )
+
+    assert %{rule: nil, rule_when: nil} = declared["blog:blog_post:unarchive"]
   end
 
   test "a tenant action is paired with its master twin, and the analytics numbers are declared" do
