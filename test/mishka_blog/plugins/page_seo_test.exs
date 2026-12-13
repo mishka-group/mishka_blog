@@ -594,6 +594,37 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       assert {"pt-BR", address} in alternates
       assert schema_of(answered, "BlogPosting")["inLanguage"] == "pt-BR"
     end
+
+    test "a post on another site can't join its language group, so it is never offered", %{
+      site: site
+    } do
+      other = create_site!()
+
+      for owner <- [site, other],
+          do: {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: owner.id)
+
+      post = published!(site, title: "Ash in production")
+
+      refused =
+        assert_raise Ash.Error.Invalid, fn ->
+          published!(other,
+            title: "Ash em produção",
+            language: "pt-BR",
+            language_group_id: post.language_group_id || post.id
+          )
+        end
+
+      assert unmarked(Exception.message(refused)) =~
+               "That language group is not one this site can use."
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+
+      hreflangs =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: attrs["hreflang"]
+
+      assert hreflangs == []
+    end
   end
 
   describe "words that leave the page" do
