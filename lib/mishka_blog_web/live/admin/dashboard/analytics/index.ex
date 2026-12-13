@@ -27,8 +27,10 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Index do
   The panels and the filters are lists (`MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels`), handed
   to the `blog:analytics:panels` and `blog:analytics:filters` plugins when the page opens. The page
   draws first, every card as a skeleton, then each data its tabs name is read once in its own
-  `start_async/3` (`MishkaBlog.Dashboard.Analytics.load/5`) and drawn when it lands, the hidden tabs'
-  too, so switching a tab (on the client) never waits. A
+  `start_async/3` and drawn when it lands, the hidden tabs' too: a built-in panel through
+  `MishkaBlog.PostViewDaily`'s `:analytics` action (`:master_analytics` for a master), the one an
+  agent reads it through, and a plugin's panel through `MishkaBlog.Dashboard.Analytics.load/5` with
+  its own `load`. The hidden tabs are read too, so switching a tab (on the client) never waits. A
   changed period starts them all again; a result is only assigned while its period is still the one
   shown, so clicking through quickly cannot land an older read on top of a newer one. A new sort
   only reorders the posts already read.
@@ -46,6 +48,8 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Index do
 
   alias MishkaBlog.Dashboard.Analytics
   alias MishkaBlog.Dashboard.Overview
+  alias MishkaBlog.Dashboard.Scope
+  alias MishkaBlog.PostViewDaily
   alias MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Panels
   alias MishkaBlogWeb.Live.Admin.Dashboard.Home.Index, as: Home
 
@@ -341,7 +345,31 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Index do
     comments? = Home.holds?(socket.assigns.blog_areas, [:comment])
 
     MishkaGervaz.Messages.start_async(socket, {:data, id}, fn ->
-      {period, Analytics.load(id, load, user, period, comments?)}
+      {period, data(id, load, user, period, comments?)}
     end)
+  end
+
+  # A built-in panel is read through the analytics action an agent reads it through, a master's
+  # every site at once; a plugin's panel through its own `load`.
+  defp data(id, {Analytics, :read, [id]}, user, period, _comments?) do
+    {action, opts} = analytics_for(user)
+
+    PostViewDaily
+    |> Ash.ActionInput.for_action(
+      action,
+      %{panel: id, days: period.days, filters: period.filters, compare: period.compare},
+      opts
+    )
+    |> Ash.run_action!()
+  end
+
+  defp data(id, load, user, period, comments?),
+    do: Analytics.load(id, load, user, period, comments?)
+
+  defp analytics_for(user) do
+    case Scope.read_for(user, :master_analytics) do
+      {:read, opts} -> {:analytics, opts}
+      master -> master
+    end
   end
 end
