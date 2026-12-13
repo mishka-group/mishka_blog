@@ -133,7 +133,7 @@ defmodule MishkaBlogWeb.Test.AdminSiteTest do
 
     :ok = Task.await(Task.async(fn -> AdminSite.keep(master, other.id) end))
 
-    assert {"/admin/dashboard/blog/tags", _flash} = assert_redirect(view)
+    assert {"/admin/dashboard/blog/tags" <> _its_own_query, _flash} = assert_redirect(view)
   end
 
   test "a master picks the site in the top bar's switcher on a blog page", %{
@@ -150,7 +150,7 @@ defmodule MishkaBlogWeb.Test.AdminSiteTest do
 
     view |> element("[data-testid=site-switcher-site-#{other.id}]") |> render_click()
 
-    assert {"/admin/dashboard/blog/tags", _flash} = assert_redirect(view)
+    assert {"/admin/dashboard/blog/tags" <> _its_own_query, _flash} = assert_redirect(view)
     assert AdminSite.chosen(master) == other.id
 
     {:ok, view, _html} = live(conn, "/admin/dashboard/blog/tags")
