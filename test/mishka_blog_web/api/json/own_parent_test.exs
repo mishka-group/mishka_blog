@@ -38,11 +38,7 @@ defmodule MishkaBlogWeb.Api.Json.OwnParentTest do
     })
 
     permission =
-      Ash.create!(
-        MishkaCmsCore.Accounts.Permission,
-        %{name: "admin:api:*", description: "Full API access"},
-        authorize?: false
-      )
+      named_permission!("admin:api:*")
 
     master_user =
       MishkaCmsCore.Accounts.User

@@ -293,7 +293,7 @@ defmodule MishkaBlogWeb.Api.Json.BloggerUserIncludeTest do
 
     # The account holds a site and a permission, so an empty answer for either is it withheld.
     setup %{user: user, site: site} do
-      permission = create_permission!(name: "admin:dashboard:blog:comment")
+      permission = named_permission!("admin:dashboard:blog:comment")
 
       user =
         user
