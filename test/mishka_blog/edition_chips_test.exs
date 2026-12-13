@@ -245,4 +245,28 @@ defmodule MishkaBlog.Test.EditionChipsTest do
     |> Enum.flat_map(&(&1 |> LazyHTML.query("button[phx-click=show_edition]") |> Enum.to_list()))
     |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
   end
+
+  describe "the history modal's language row of a collection" do
+    test "lists the collection and its translations in the order the site lists its languages" do
+      site = create_site_in!(["fr", "ar", "en"])
+
+      collection = %{
+        id: "a",
+        site_id: site.id,
+        language: "en",
+        language_group_id: "a",
+        language_variants:
+          for(
+            {id, language} <- [{"a", "en"}, {"b", "ar"}, {"c", "fr"}],
+            do: %{id: id, language: language}
+          )
+      }
+
+      assert Enum.map(
+               MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index.editions_of(collection),
+               & &1.language
+             ) ==
+               ["fr", "ar", "en"]
+    end
+  end
 end

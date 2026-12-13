@@ -23,6 +23,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
   alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.LanguageAccent
+  alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -233,7 +234,8 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
     do: assign(socket, :versions_editions, editions_of(collection))
 
   @doc """
-  Every language edition of a collection, itself included, for the history modal's language row.
+  Every language edition of a collection, itself included, for the history modal's language row, in
+  the order the site lists its languages (`MishkaCmsCore.Runtime.Languages.in_site_order/3`).
 
   The variants relationship is a self-join on `language_group_id`, so it already contains the record it
   was loaded from — which is what this row wants, since the point is to switch between siblings and see
@@ -262,7 +264,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
         variants
         |> Enum.map(&%{id: &1.id, language: to_string(&1.language)})
         |> Enum.uniq_by(& &1.language)
-        |> Enum.sort_by(& &1.language)
+        |> Languages.in_site_order(Map.get(collection, :site_id))
     end
   end
 end

@@ -537,6 +537,65 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
     end
   end
 
+  describe "a post in the site's languages" do
+    test "offers its editions in the order the site lists its languages, x-default last", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["fr", "ar", "en"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+      group = post.language_group_id || post.id
+
+      for language <- ["ar", "fr"],
+          do:
+            published!(site,
+              title: "Ash #{language}",
+              language: language,
+              language_group_id: group
+            )
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => post.slug}))
+
+      hreflangs =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: attrs["hreflang"]
+
+      assert hreflangs == ["fr", "ar", "en", "x-default"]
+    end
+
+    test "a language with a region agrees in its address, its hreflang and its JSON-LD", %{
+      site: site
+    } do
+      {:ok, _} = Settings.put("site.languages", ["en", "pt-BR"], site_id: site.id)
+
+      post = published!(site, title: "Ash in production")
+
+      brazilian =
+        published!(site,
+          title: "Ash em produção",
+          language: "PT-br",
+          language_group_id: post.language_group_id || post.id
+        )
+
+      given = %{
+        given(site, :post, %{"lang" => "pt-BR", "slug" => brazilian.slug})
+        | language: "pt-BR"
+      }
+
+      answered = answer(given)
+      address = base() <> "/pt-br/blog/#{brazilian.slug}"
+
+      alternates =
+        for %{tag: "link", attrs: %{"rel" => "alternate"} = attrs} <- answered.tags,
+            do: {attrs["hreflang"], attrs["href"]}
+
+      assert brazilian.language == "pt-BR"
+      assert answered.url == address
+      assert {"pt-BR", address} in alternates
+      assert schema_of(answered, "BlogPosting")["inLanguage"] == "pt-BR"
+    end
+  end
+
   describe "words that leave the page" do
     @isolates ~r/[\x{2066}-\x{2069}]/u
 
