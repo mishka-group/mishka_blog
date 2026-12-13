@@ -30,7 +30,7 @@ defmodule MishkaBlog.Dev.Seeds do
 
   require Ash.Query
 
-  @languages ["en", "fa", "ru", "ar", "fr"]
+  @languages ["en", "pt", "ru", "ar", "fr"]
 
   @team_roles ["author", "editor", "reviewer", "lead", "copy editor"]
 
@@ -42,27 +42,27 @@ defmodule MishkaBlog.Dev.Seeds do
   @unindexed [%{tag: "meta", attrs: %{"name" => "robots"}, content: "noindex, follow"}]
 
   @translated_titles %{
-    "fa" => [
-      "شروع با Elixir",
-      "Phoenix LiveView عمیق",
-      "Ash Framework در تولید",
-      "ساخت برنامه‌های بلادرنگ",
-      "الگوهای سیستم‌های توزیع‌شده",
-      "درختان نظارت OTP",
-      "بهترین شیوه‌های GenServer",
-      "بهینه‌سازی کوئری Ecto",
-      "استراتژی‌های تست در Elixir",
-      "استقرار با Fly.io",
-      "GraphQL با Absinthe",
-      "تنظیم عملکرد PostgreSQL",
-      "استریم‌های LiveView",
-      "تطبیق الگو در Elixir",
-      "متاپروگرمینگ در Elixir",
-      "WebSockets در مقابل SSE",
-      "کانتینرسازی اپ‌های Elixir",
-      "مشاهده‌پذیری با Telemetry",
-      "Event Sourcing با Ash",
-      "معماری چندمستأجری"
+    "pt" => [
+      "Primeiros passos com Elixir",
+      "Phoenix LiveView em profundidade",
+      "Ash Framework em produção",
+      "Criando aplicações em tempo real",
+      "Padrões de sistemas distribuídos",
+      "Árvores de supervisão OTP",
+      "Boas práticas com GenServer",
+      "Otimização de consultas Ecto",
+      "Estratégias de teste em Elixir",
+      "Implantação com Fly.io",
+      "GraphQL com Absinthe",
+      "Ajuste de desempenho do PostgreSQL",
+      "Streams do LiveView",
+      "Pattern matching em Elixir",
+      "Metaprogramação em Elixir",
+      "WebSockets versus SSE",
+      "Containerização de apps Elixir",
+      "Observabilidade com Telemetry",
+      "Event Sourcing com Ash",
+      "Arquitetura multi-inquilino"
     ],
     "ru" => [
       "Начало работы с Elixir",
@@ -133,19 +133,19 @@ defmodule MishkaBlog.Dev.Seeds do
   }
 
   @translated_collections %{
-    "fa" => [
-      "شروع به کار",
-      "معماری نرم‌افزار",
-      "کارایی و بهینه‌سازی",
-      "امنیت",
-      "تست و آزمون",
-      "استقرار و انتشار",
-      "پایگاه داده",
-      "ابزارهای توسعه",
-      "بهترین شیوه‌ها",
-      "آموزش‌های گام‌به‌گام",
-      "مقیاس‌پذیری",
-      "طراحی رابط کاربری"
+    "pt" => [
+      "Primeiros passos",
+      "Arquitetura de software",
+      "Desempenho e otimização",
+      "Segurança",
+      "Testes e qualidade",
+      "Implantação e publicação",
+      "Bancos de dados",
+      "Ferramentas de desenvolvimento",
+      "Boas práticas",
+      "Tutoriais passo a passo",
+      "Escalabilidade",
+      "Design de interfaces"
     ],
     "ru" => [
       "Первые шаги",
@@ -192,19 +192,19 @@ defmodule MishkaBlog.Dev.Seeds do
   }
 
   @translated_tags %{
-    "fa" => [
-      "برنامه‌نویسی",
-      "توسعه وب",
-      "تست نرم‌افزار",
-      "امنیت",
-      "کارایی",
-      "پایگاه داده",
-      "استقرار",
-      "معماری",
-      "آموزش",
-      "ابزارها",
-      "همزمانی",
-      "متن‌باز"
+    "pt" => [
+      "Programação",
+      "Desenvolvimento web",
+      "Testes de software",
+      "Segurança",
+      "Desempenho",
+      "Banco de dados",
+      "Implantação",
+      "Arquitetura",
+      "Aprendizado",
+      "Ferramentas",
+      "Concorrência",
+      "Código aberto"
     ],
     "ru" => [
       "Программирование",
@@ -251,10 +251,10 @@ defmodule MishkaBlog.Dev.Seeds do
   }
 
   @translated_paragraphs %{
-    "fa" => [
-      "در این نوشته گام‌به‌گام سراغ مفاهیم پایه می‌رویم و هر بخش را با یک مثال کوچک روشن می‌کنیم.",
-      "سپس همان الگو را در یک پروژه واقعی به کار می‌بریم و تفاوت‌های عملی را بررسی می‌کنیم.",
-      "در پایان نکته‌های کارایی و خطاهای رایج را مرور می‌کنیم تا در تولید غافلگیر نشوید."
+    "pt" => [
+      "Neste artigo vamos passo a passo pelos conceitos básicos e ilustramos cada parte com um pequeno exemplo.",
+      "Depois aplicamos o mesmo padrão em um projeto real e comparamos as diferenças na prática.",
+      "No final, revisamos os pontos de desempenho e os erros comuns para que a produção não o surpreenda."
     ],
     "ru" => [
       "В этой статье мы шаг за шагом разбираем базовые понятия и подкрепляем каждое небольшим примером.",
@@ -1473,13 +1473,13 @@ defmodule MishkaBlog.Dev.Seeds do
   # Localized copy
   # ---------------------------------------------------------------------------
 
-  defp collection_description("fa"), do: "مجموعه‌ای از نوشته‌های مرتبط در این دسته."
+  defp collection_description("pt"), do: "Uma seleção de artigos relacionados nesta categoria."
   defp collection_description("ru"), do: "Подборка связанных статей в этой категории."
   defp collection_description("ar"), do: "مجموعة من المقالات المرتبطة في هذه الفئة."
   defp collection_description("fr"), do: "Une sélection d'articles liés dans cette catégorie."
   defp collection_description(_), do: "A curated set of related posts in this category."
 
-  defp tag_description("fa"), do: "برچسبی برای نوشته‌های مرتبط با این موضوع."
+  defp tag_description("pt"), do: "Uma etiqueta para artigos sobre este assunto."
   defp tag_description("ru"), do: "Метка для статей по этой теме."
   defp tag_description("ar"), do: "وسم للمقالات المرتبطة بهذا الموضوع."
   defp tag_description("fr"), do: "Une étiquette pour les articles sur ce sujet."
