@@ -927,8 +927,7 @@ defmodule MishkaBlog.Tag do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string,
-      derives: "sanitize(trim) validate(string, not_empty, max_len=10)"
+    field :language, :string, derives: "sanitize(trim) validate(string, not_empty, max_len=10)"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
