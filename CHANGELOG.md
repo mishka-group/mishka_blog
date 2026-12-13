@@ -1,5 +1,9 @@
 # Changelog for MishkaBlog 0.0.5
 
+- The blog's words are MessageFormat 2 messages on core's Localize layer (mishka_cms_core#186): a count is worded with each language's own plural forms (`.input`/`.match`), a value inside a sentence is wrapped in bidi isolates on the page, and the words that leave the page (a share card's reading time and member count, the `twitter:data` meta tags) are plain text without them
+- A post's, collection's and tag's language is stored as its canonical BCP 47 tag (`MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage`): "PT-br" is saved as "pt-BR" and "iw" as "he", and a value that is not a language, such as "xx", is refused with "is not a language"
+- A post's other languages (its hreflang links and JSON-LD) and a collection's history row are listed in the site's language order instead of by code
+- `/pt-br/feed` serves the pt-BR feed: a feed address names its language as an address writes it, where it answered 404 before
 - The blog's link is declared once, as the `nav` of `MishkaBlog.Plugins.Installer` (`/blog` behind the page's language): the first install of the blog on a site, from the installer, the dev seeds or the dashboard's Set up button, adds "Blog" to the site's header menu, once, and the dev sites' `Dev` dropdown lists it from there. The `samples` part no longer carries it. Needs mishka_cms_core 0.0.7
 - Every blog admin page follows the site a master picked in the top bar (`MishkaCmsCore.Accounts.AdminSite`): with one site picked the dashboard's figures, the lists and the setup window are that site's alone, and with All sites every site's, the tag and comment cards now naming each record's site as the other cards do. Needs mishka_cms_core 0.0.7
 - The blog offers its pages and sample posts as parts of core's `installer:seed`, and declares its dev and stress seed on core's `dev:seed`
