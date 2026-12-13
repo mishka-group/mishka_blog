@@ -18,7 +18,8 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
 
   alias MishkaBlog.{BlogPost, Collection, Tag}
   alias MishkaCmsCore.Accounts.{Permission, User, UserPermission}
-  alias MishkaCmsCore.Runtime.States.SiteState
+  alias MishkaCmsCore.Runtime.States.{SettingsState, SiteState}
+  alias MishkaCmsCore.Settings
 
   require Ash.Query
 
@@ -125,16 +126,18 @@ defmodule MishkaBlogWeb.Test.LanguageGroupsTest do
       end
 
       test "the language filter lists the editions of that language on their own", ctx do
-        %{master: master, fa: fa} = group(ctx, @resource)
+        %{master: master, ar: ar} = group(ctx, @resource)
+        {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: ctx.site.id)
+        on_exit(fn -> SettingsState.delete(ctx.site.id, "site.languages") end)
         view = open(ctx.conn, @path)
 
         view
-        |> form(filter_form(@resource), %{"language" => "fa"})
+        |> form(filter_form(@resource), %{"language" => "ar"})
         |> render_change()
 
         render_async(view, @await)
 
-        assert has_element?(view, card(@role, fa))
+        assert has_element?(view, card(@role, ar))
         refute has_element?(view, card(@role, master))
       end
 

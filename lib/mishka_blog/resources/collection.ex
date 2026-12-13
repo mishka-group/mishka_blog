@@ -528,15 +528,7 @@ defmodule MishkaBlog.Collection do
         end
 
         filter :language, :select do
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_collections WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             prompt dgettext_noop("mishka_gervaz", "All Languages")
@@ -886,15 +878,7 @@ defmodule MishkaBlog.Collection do
         end
 
         field :language, :combobox do
-          options fn ->
-            case Ecto.Adapters.SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_blog_collections WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaBlog.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
