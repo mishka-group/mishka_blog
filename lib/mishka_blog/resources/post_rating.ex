@@ -67,7 +67,13 @@ defmodule MishkaBlog.PostRating do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Reads post ratings: the actor's own, or every rating of the site for a holder of the posts area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:post_id, :user_id, :rating]
 

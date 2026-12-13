@@ -63,7 +63,13 @@ defmodule MishkaBlog.CommentVote do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Reads comment votes: the actor's own, or every vote of the site for a holder of the comments area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:comment_id, :vote_type]
 

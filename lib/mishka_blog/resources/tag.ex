@@ -931,7 +931,11 @@ defmodule MishkaBlog.Tag do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the site's tags, archived ones left out"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 

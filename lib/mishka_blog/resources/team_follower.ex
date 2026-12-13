@@ -65,7 +65,13 @@ defmodule MishkaBlog.TeamFollower do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Reads team follows: the actor's own, or every follow of the site for a holder of the posts area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:team_id, :follower_user_id, :notification_enabled]
 

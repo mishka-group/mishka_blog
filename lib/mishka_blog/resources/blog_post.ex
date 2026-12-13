@@ -1490,7 +1490,11 @@ defmodule MishkaBlog.BlogPost do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the site's blog posts in any status, archived ones left out"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
