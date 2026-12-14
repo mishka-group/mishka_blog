@@ -91,7 +91,7 @@ defmodule MishkaBlog.MixProject do
       {:guarded_struct, "~> 0.1.12"},
       mishka_dep(:mishka_cms_core, "~> 0.0.9"),
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
-      mishka_dep(:mishka_slug, "~> 0.0.4"),
+      mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
