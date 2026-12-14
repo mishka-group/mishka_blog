@@ -48,7 +48,6 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
   require Logger
 
   alias MishkaBlog.Dashboard.{Actions, Overview}
-  alias MishkaBlog.Kit
   alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.{ExtensionProvision, Site}
   alias MishkaCmsCoreWeb.Live.Admin.Components.ActivityFeed
@@ -155,7 +154,8 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Home.Index do
       |> then(&ExtensionInstallerPanel.start_on(&1, &1.assigns.provision_site_id))
       |> gate()
       |> KitUpgradePanel.setup(
-        bundle: Kit.bundle_path(),
+        kit: "mishka_blog",
+        app: "mishka_blog",
         noun: gettext("blog components"),
         pages: &MishkaBlog.Provision.sample_pages/2,
         draft_label: gettext("Blog sample page")

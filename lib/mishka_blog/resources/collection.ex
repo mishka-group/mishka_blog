@@ -1159,7 +1159,11 @@ defmodule MishkaBlog.Collection do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the site's categories, archived ones left out"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
@@ -1197,7 +1201,7 @@ defmodule MishkaBlog.Collection do
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
 
-      description "Creates collection for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master collections"
+      description "Creates a collection on this site, which sets its site_id and, for a collection in the main language, its language_group_id"
     end
 
     create :master_create do
@@ -1852,6 +1856,9 @@ defmodule MishkaBlog.Collection do
   # A collection names only records of its own site that are not archived, whoever writes it.
   # Checked when the id changes, so any other update keeps its atomic path.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :parent_collection_id,
               resource: MishkaBlog.Collection,

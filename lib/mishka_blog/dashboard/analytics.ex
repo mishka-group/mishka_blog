@@ -28,7 +28,9 @@ defmodule MishkaBlog.Dashboard.Analytics do
 
   Every figure is read as `user` through `MishkaBlog.Dashboard.Scope`, as
   `MishkaBlog.Dashboard.Overview` reads its own: a master (a user whose `site_id` is nil) counts every
-  site, a site user only its own. A day's row counts only while its post is not archived.
+  site, a site user only its own. A master counts one site alone when `period.site` names it, as
+  the `:analytics` action of `MishkaBlog.PostViewDaily` does for the site it runs on; `period/2`
+  leaves it `nil`. A day's row counts only while its post is not archived.
 
   Views and posts are read only for a holder of `admin:dashboard:blog:post`, and comments only for a
   holder of `admin:dashboard:blog:comment` (`MishkaBlog.Dashboard.Overview.areas/1`) — the
@@ -43,6 +45,13 @@ defmodule MishkaBlog.Dashboard.Analytics do
   `%{panel: id, period: period, current_user: user, data: term}`; a plugin answers the same map,
   `data` changed or not — to put another source's numbers in its place, add a figure of its own, or
   leave out a post it keeps private.
+
+  ## The action
+
+  `MishkaBlog.PostViewDaily`'s `:analytics` (a site's numbers) and `:master_analytics` (every
+  site's) answer a built-in panel (`panels/0`) through `load/5`, under the posts area's policy, so
+  the page and an agent read the same numbers. The page reads its built-in panels through them, and
+  a plugin's panel through `load/5` with that panel's own `load`.
 
   The caller runs this off the render — see `MishkaBlogWeb.Live.Admin.Dashboard.Analytics.Index`.
   """
@@ -61,6 +70,17 @@ defmodule MishkaBlog.Dashboard.Analytics do
   @default_days 30
   @filters ~w(category tag blogger team)
   @statuses [:pending, :approved, :flagged, :spam]
+  @panels [
+    :overview,
+    :categories,
+    :tags,
+    :bloggers,
+    :teams,
+    :post_age,
+    :posts,
+    :commenters,
+    :comment_status
+  ]
   @choice_page 20
   @top 5
   @top_posts 10
@@ -75,7 +95,8 @@ defmodule MishkaBlog.Dashboard.Analytics do
           previous_from: Date.t(),
           previous_to: Date.t(),
           filters: %{optional(String.t()) => String.t()},
-          compare: boolean()
+          compare: boolean(),
+          site: String.t() | nil
         }
 
   @doc "The windows the page offers, in whole days."
@@ -93,6 +114,10 @@ defmodule MishkaBlog.Dashboard.Analytics do
   @doc "The statuses a comment is counted under, in the order the page shows them."
   @spec statuses() :: [atom()]
   def statuses, do: @statuses
+
+  @doc "The built-in panels `read/4` answers, each the data of one or more tabs of the page."
+  @spec panels() :: [atom()]
+  def panels, do: @panels
 
   @doc "The event a panel is handed to before the page draws it."
   @spec event() :: String.t()
@@ -122,7 +147,8 @@ defmodule MishkaBlog.Dashboard.Analytics do
           into: %{},
           do: {key, value}
         ),
-      compare: params["compare"] == "true"
+      compare: params["compare"] == "true",
+      site: nil
     }
   end
 
@@ -553,7 +579,8 @@ defmodule MishkaBlog.Dashboard.Analytics do
         )
       )
 
-    authors = authors(user, for({id, _guest, _count} when is_binary(id) <- counted, do: id))
+    authors =
+      authors(user, period, for({id, _guest, _count} when is_binary(id) <- counted, do: id))
 
     Enum.map(counted, fn {id, guest, count} ->
       %{comment: Map.get(authors, id, %{author_id: id, guest_name: guest}), count: count}
@@ -605,11 +632,11 @@ defmodule MishkaBlog.Dashboard.Analytics do
     end)
   end
 
-  defp authors(_user, []), do: %{}
+  defp authors(_user, _period, []), do: %{}
 
-  defp authors(user, ids) do
+  defp authors(user, period, ids) do
     Comment
-    |> Scope.query(user)
+    |> Scope.query(user, :master_read, period.site)
     |> Ash.Query.filter(author_id in ^ids)
     |> Ash.Query.distinct([:author_id])
     |> Ash.Query.load([:author, :author_profile, :author_master?])
@@ -666,13 +693,13 @@ defmodule MishkaBlog.Dashboard.Analytics do
     to = period.to
 
     PostViewDaily
-    |> Scope.query(user)
+    |> Scope.query(user, :master_read, period.site)
     |> Ash.Query.filter(day >= ^from and day <= ^to)
   end
 
   defp views_total(user, period) do
     PostViewDaily
-    |> Scope.query(user)
+    |> Scope.query(user, :master_read, period.site)
     |> grouped(
       :post_id,
       period,
@@ -686,7 +713,7 @@ defmodule MishkaBlog.Dashboard.Analytics do
     to = Figures.beginning_of_day(Date.add(period.to, 1))
 
     BlogPost
-    |> Scope.query(user, :read_any)
+    |> Scope.query(user, :read_any, period.site)
     |> Ash.Query.filter(status == :published and published_at >= ^from and published_at < ^to)
   end
 
@@ -712,7 +739,7 @@ defmodule MishkaBlog.Dashboard.Analytics do
     published_before = Figures.beginning_of_day(Date.add(to, 1))
 
     BlogPost
-    |> Scope.query(user, :read_any)
+    |> Scope.query(user, :read_any, period.site)
     |> Ash.Query.filter(status == :published and published_at < ^published_before)
     |> grouped(
       :id,
@@ -740,7 +767,7 @@ defmodule MishkaBlog.Dashboard.Analytics do
     to = Figures.beginning_of_day(Date.add(period.to, 1))
 
     Comment
-    |> Scope.query(user)
+    |> Scope.query(user, :master_read, period.site)
     |> Ash.Query.filter(inserted_at >= ^from and inserted_at < ^to)
   end
 

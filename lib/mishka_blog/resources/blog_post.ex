@@ -1490,7 +1490,11 @@ defmodule MishkaBlog.BlogPost do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the site's blog posts in any status, archived ones left out"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
@@ -1571,7 +1575,7 @@ defmodule MishkaBlog.BlogPost do
       change MishkaBlog.Resources.Changes.HighlightCode
       change MishkaBlog.Resources.Changes.ContentFacts
 
-      description "Creates blog post for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master posts"
+      description "Creates a blog post on this site, which sets its site_id and, for a post in the main language, its language_group_id"
     end
 
     create :master_create do
@@ -1972,9 +1976,9 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
 
-      change set_attribute(:status, :draft)
-      change set_attribute(:published_at, nil)
-      change set_attribute(:scheduled_publish_at, nil)
+      change atomic_update(:status, expr(:draft), cast_atomic?: false)
+      change atomic_update(:published_at, expr(nil), cast_atomic?: false)
+      change atomic_update(:scheduled_publish_at, expr(nil), cast_atomic?: false)
 
       description "Reverts a published or scheduled blog post back to draft status, its schedule cleared"
     end
@@ -1987,9 +1991,9 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
-      change set_attribute(:status, :draft)
-      change set_attribute(:published_at, nil)
-      change set_attribute(:scheduled_publish_at, nil)
+      change atomic_update(:status, expr(:draft), cast_atomic?: false)
+      change atomic_update(:published_at, expr(nil), cast_atomic?: false)
+      change atomic_update(:scheduled_publish_at, expr(nil), cast_atomic?: false)
     end
 
     update :schedule do
@@ -2677,6 +2681,9 @@ defmodule MishkaBlog.BlogPost do
   # A post names only records of its own site that are not archived, whoever writes it. Checked
   # when the id changes, so any other update keeps its atomic path.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :language_group_id,
               resource: MishkaBlog.BlogPost,

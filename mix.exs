@@ -5,7 +5,7 @@
 defmodule MishkaBlog.MixProject do
   use Mix.Project
 
-  @version "0.0.5"
+  @version "0.0.6"
   @source_url "https://github.com/mishka-group/mishka_blog"
 
   def project do
@@ -72,7 +72,7 @@ defmodule MishkaBlog.MixProject do
       {:ash_oban, "~> 0.10.3"},
       {:ash_json_api, "~> 1.8"},
       {:ash_phoenix, "~> 2.3 and >= 2.3.26"},
-      {:ash, "~> 3.40 and >= 3.40.1"},
+      {:ash, "~> 3.42"},
       {:html_sanitize_ex, "~> 1.5 and >= 1.5.6"},
       # The RSS and Atom feeds (`MishkaBlog.Feeds.Renderer`) are written with it.
       {:xml_builder, "~> 2.4 and >= 2.4.1"},
@@ -86,18 +86,18 @@ defmodule MishkaBlog.MixProject do
       {:makeup_sql, "~> 0.1.3"},
       {:makeup_ts, "~> 0.2.2"},
       {:makeup_css, "~> 0.2.3"},
-      {:oban, "~> 2.24 and >= 2.24.2"},
-      mishka_dep(:mishka_installer, "~> 0.1.18"),
-      {:guarded_struct, "~> 0.1.11"},
-      mishka_dep(:mishka_cms_core, "~> 0.0.8"),
-      mishka_dep(:mishka_gervaz, "~> 0.0.14"),
-      mishka_dep(:mishka_slug, "~> 0.0.4"),
+      {:oban, "~> 2.24 and >= 2.24.3"},
+      mishka_dep(:mishka_installer, "~> 0.1.19"),
+      {:guarded_struct, "~> 0.1.12"},
+      mishka_dep(:mishka_cms_core, "~> 0.0.9"),
+      mishka_dep(:mishka_gervaz, "~> 0.0.15"),
+      mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "~> 0.7.1", only: [:dev, :test], runtime: false},
       {:ex_slop, "~> 0.4.5", only: [:dev, :test], runtime: false},
-      {:ex_dna, "~> 1.5 and >= 1.5.4", only: [:dev, :test], runtime: false},
+      {:ex_dna, "~> 1.6", only: [:dev, :test], runtime: false},
       # `mix mishka_blog.credence` (test/support/mix/tasks) runs its pattern rules.
       {:credence, "~> 0.8.1", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4 and >= 1.4.9", only: [:dev, :test], runtime: false},

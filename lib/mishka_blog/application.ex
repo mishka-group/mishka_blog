@@ -118,10 +118,12 @@ defmodule MishkaBlog.Application do
   ]
 
   # The blog's writes an agent receipt can be kept for (an `agent:operations` plugin, see
-  # `MishkaCmsCore.Agent.Operation`), and its public reads an agent may call with no sign-in
-  # through the CMS hub (a `hub:tools` plugin, `MishkaBlog.Plugins.HubTools`).
+  # `MishkaCmsCore.Agent.Operation`), every action of its resources an agent may call (an
+  # `agent:actions` plugin, `MishkaBlog.Plugins.AgentActions`), and its public reads an agent may
+  # call with no sign-in through the CMS hub (a `hub:tools` plugin, `MishkaBlog.Plugins.HubTools`).
   @agent_plugins [
     MishkaBlog.Plugins.AgentOperations,
+    MishkaBlog.Plugins.AgentActions,
     MishkaBlog.Plugins.HubTools
   ]
 

@@ -53,7 +53,13 @@ defmodule MishkaBlog.PostBookmark do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Reads bookmarks: the actor's own, or every bookmark of the site for a holder of the posts area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:post_id, :user_id]
 

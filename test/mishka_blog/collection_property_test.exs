@@ -795,18 +795,22 @@ defmodule MishkaBlog.Test.CollectionPropertyTest do
       member_of(["en", "he", "ar", "ru", "es", "fr", "de", "ja", "zh"])
     end
 
+    defp seo_attrs("meta"), do: ["name", "property", "content"]
+    defp seo_attrs("link"), do: ["href", "rel"]
+    defp seo_attrs("title"), do: ["content"]
+
     defp valid_seo_tag_generator do
       bind(member_of(["meta", "link", "title"]), fn tag ->
         # Generate 0-2 random attributes instead of using map_of to avoid duplicates
         bind(
-          integer(0..2),
+          integer(0..min(2, length(seo_attrs(tag)))),
           fn num_attrs ->
             bind(
               if num_attrs == 0 do
                 constant(%{})
               else
-                # Pick random attributes from the list
-                attrs_list = ["name", "property", "content", "href", "rel"]
+                # Attributes the tag carries in a head (`Validations.SeoTags`).
+                attrs_list = seo_attrs(tag)
 
                 bind(
                   uniq_list_of(member_of(attrs_list),

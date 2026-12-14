@@ -532,6 +532,41 @@ defmodule MishkaBlog.Test.BlogPostTest do
       end
     end
 
+    describe "unpublishing from a copy read before the post was published" do
+      test "unpublish takes the post down" do
+        site = create_site!()
+        stale = create_blog_post!(status: :draft, site_id: site.id)
+        publish!(stale, site)
+
+        stale
+        |> Ash.Changeset.for_update(:unpublish, %{}, tenant: site.id, authorize?: false)
+        |> Ash.update!()
+
+        assert %{status: :draft, published_at: nil} = reload!(stale, site)
+      end
+
+      test "master_unpublish takes the post down" do
+        site = create_site!()
+        stale = create_blog_post!(status: :draft, site_id: site.id)
+        publish!(stale, site)
+
+        stale
+        |> Ash.Changeset.for_update(:master_unpublish, %{}, authorize?: false)
+        |> Ash.update!()
+
+        assert %{status: :draft, published_at: nil} = reload!(stale, site)
+      end
+
+      defp publish!(post, site) do
+        post
+        |> Ash.Changeset.for_update(:publish, %{}, tenant: site.id, authorize?: false)
+        |> Ash.update!()
+      end
+
+      defp reload!(post, site),
+        do: Ash.get!(BlogPost, post.id, tenant: site.id, authorize?: false)
+    end
+
     describe "unpublishing a scheduled post" do
       test "takes it back to a draft with no schedule, so nothing publishes it later" do
         site = create_site!()

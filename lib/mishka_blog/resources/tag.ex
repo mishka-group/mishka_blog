@@ -931,7 +931,11 @@ defmodule MishkaBlog.Tag do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the site's tags, archived ones left out"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
@@ -965,7 +969,7 @@ defmodule MishkaBlog.Tag do
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
 
-      description "Creates tag for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master tags"
+      description "Creates a tag on this site, which sets its site_id and, for a tag in the main language, its language_group_id"
     end
 
     create :master_create do
@@ -1603,6 +1607,9 @@ defmodule MishkaBlog.Tag do
   # A tag names only records of its own site that are not archived, whoever writes it. Checked when
   # the id changes, so any other update keeps its atomic path.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :parent_tag_id,
               resource: MishkaBlog.Tag,

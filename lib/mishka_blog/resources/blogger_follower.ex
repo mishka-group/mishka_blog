@@ -65,7 +65,13 @@ defmodule MishkaBlog.BloggerFollower do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Reads the actor's own follows of bloggers"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:blogger_id, :notification_enabled]
 

@@ -8,10 +8,11 @@ defmodule MishkaBlog.Dashboard.Scope do
   `MishkaBlog.Dashboard.Analytics` and the widgets under `MishkaBlog.Dashboard.Widgets` — as the
   user viewing it, through the resource's own policies.
 
-  `query/3` starts the read of a resource for the viewer:
+  `query/4` starts the read of a resource for the viewer:
 
     * a master (a user whose `site_id` is nil) reads through the resource's master read —
-      `:master_read` unless another is named — with no tenant, so it reads every site;
+      `:master_read` unless another is named — with no tenant, so it reads every site, or reads
+      one site as its tenant through the primary `:read` when it names that site;
     * a site user reads through the resource's primary `:read` with its own site as the tenant, so
       it reads that site alone.
 
@@ -35,6 +36,7 @@ defmodule MishkaBlog.Dashboard.Scope do
   The viewer is required: `MishkaCmsCore.Dashboard.Widget.scope/1` tells a master from a site user
   and raises on a missing user, which is never read as a master.
   """
+  require Ash.Query
   require Logger
 
   alias MishkaCmsCore.Dashboard.Widget
@@ -42,24 +44,39 @@ defmodule MishkaBlog.Dashboard.Scope do
   @doc """
   The read action and the options to read with as `user`: `{master_action, [actor: user]}` for a
   master, `{:read, [actor: user, tenant: site_id]}` for a user of the site `site_id`.
+
+  A master who names a `site` reads that site alone, `{:read, [actor: user, tenant: site]}`. A
+  site user always reads its own site, whatever `site` names.
   """
-  @spec read_for(map(), atom()) :: {atom(), keyword()}
-  def read_for(user, master_action \\ :master_read) do
-    case Widget.scope(user) do
-      nil -> {master_action, [actor: user]}
-      site_id -> {:read, [actor: user, tenant: site_id]}
+  @spec read_for(map(), atom(), String.t() | nil) :: {atom(), keyword()}
+  def read_for(user, master_action \\ :master_read, site \\ nil) do
+    case {Widget.scope(user), site} do
+      {nil, nil} -> {master_action, [actor: user]}
+      {nil, site} -> {:read, [actor: user, tenant: site]}
+      {site_id, _site} -> {:read, [actor: user, tenant: site_id]}
     end
   end
 
   @doc """
-  A query of `resource` read as `user` — the action and options of `read_for/2`.
-  """
-  @spec query(Ash.Resource.t(), map(), atom()) :: Ash.Query.t()
-  def query(resource, user, master_action \\ :master_read) do
-    {action, opts} = read_for(user, master_action)
+  A query of `resource` read as `user` — the action and options of `read_for/3`.
 
-    Ash.Query.for_read(resource, action, %{}, opts)
+  The site a master names is also a filter on `site_id`: `grouped/2` hands the query to the data
+  layer, which keeps a site user to its site through the policies' filter, and a master's query
+  carries none.
+  """
+  @spec query(Ash.Resource.t(), map(), atom(), String.t() | nil) :: Ash.Query.t()
+  def query(resource, user, master_action \\ :master_read, site \\ nil) do
+    {action, opts} = read_for(user, master_action, site)
+
+    resource
+    |> Ash.Query.for_read(action, %{}, opts)
+    |> named_site(Widget.scope(user), site)
   end
+
+  defp named_site(query, nil, site) when is_binary(site),
+    do: Ash.Query.filter(query, site_id == ^site)
+
+  defp named_site(query, _scope, _site), do: query
 
   @doc """
   How many records `query` reads, or `0` when the read is refused or fails.
