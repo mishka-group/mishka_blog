@@ -1856,6 +1856,9 @@ defmodule MishkaBlog.Collection do
   # A collection names only records of its own site that are not archived, whoever writes it.
   # Checked when the id changes, so any other update keeps its atomic path.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :parent_collection_id,
               resource: MishkaBlog.Collection,

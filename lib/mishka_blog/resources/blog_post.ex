@@ -2681,6 +2681,9 @@ defmodule MishkaBlog.BlogPost do
   # A post names only records of its own site that are not archived, whoever writes it. Checked
   # when the id changes, so any other update keeps its atomic path.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :language_group_id,
               resource: MishkaBlog.BlogPost,
