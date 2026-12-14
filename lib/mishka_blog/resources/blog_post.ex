@@ -1976,9 +1976,9 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
 
-      change set_attribute(:status, :draft)
-      change set_attribute(:published_at, nil)
-      change set_attribute(:scheduled_publish_at, nil)
+      change atomic_update(:status, expr(:draft), cast_atomic?: false)
+      change atomic_update(:published_at, expr(nil), cast_atomic?: false)
+      change atomic_update(:scheduled_publish_at, expr(nil), cast_atomic?: false)
 
       description "Reverts a published or scheduled blog post back to draft status, its schedule cleared"
     end
@@ -1991,9 +1991,9 @@ defmodule MishkaBlog.BlogPost do
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
-      change set_attribute(:status, :draft)
-      change set_attribute(:published_at, nil)
-      change set_attribute(:scheduled_publish_at, nil)
+      change atomic_update(:status, expr(:draft), cast_atomic?: false)
+      change atomic_update(:published_at, expr(nil), cast_atomic?: false)
+      change atomic_update(:scheduled_publish_at, expr(nil), cast_atomic?: false)
     end
 
     update :schedule do
