@@ -89,7 +89,7 @@ defmodule MishkaBlog.MixProject do
       {:oban, "~> 2.24 and >= 2.24.2"},
       mishka_dep(:mishka_installer, "~> 0.1.19"),
       {:guarded_struct, "~> 0.1.12"},
-      mishka_dep(:mishka_cms_core, "~> 0.0.8"),
+      mishka_dep(:mishka_cms_core, "~> 0.0.9"),
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       mishka_dep(:mishka_slug, "~> 0.0.4"),
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
