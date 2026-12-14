@@ -563,6 +563,47 @@ defmodule MishkaBlog.Plugins.PageSeoTest do
       assert hreflangs == ["fr", "ar", "en", "x-default"]
     end
 
+    test "a post in three languages keeps the site's order and offers core's own alternate links",
+         %{site: site} do
+      {:ok, _} = Settings.put("site.languages", ["en", "ar", "de"], site_id: site.id)
+
+      english = published!(site, title: "Ash in production")
+      group = english.language_group_id || english.id
+
+      translations =
+        for language <- ["de", "ar"],
+            do:
+              published!(site,
+                title: "Ash #{language}",
+                language: language,
+                language_group_id: group
+              )
+
+      answered = answer(given(site, :post, %{"lang" => "en", "slug" => english.slug}))
+
+      blog_links =
+        Enum.filter(answered.tags, &match?(%{tag: "link", attrs: %{"rel" => "alternate"}}, &1))
+
+      core_links =
+        [english | translations]
+        |> Enum.map(
+          &%{
+            language: &1.language,
+            path:
+              MishkaCmsCore.Runtime.Languages.url(
+                Provision.item_paths().post,
+                %{"lang" => &1.language, "slug" => &1.slug},
+                site.id
+              )
+          }
+        )
+        |> MishkaCmsCore.Runtime.Languages.in_site_order(site.id)
+        |> Seo.alternate_links(base(), site.id)
+
+      assert Enum.map(blog_links, & &1.attrs["hreflang"]) == ["en", "ar", "de", "x-default"]
+      assert blog_links == core_links
+    end
+
     test "a language with a region agrees in its address, its hreflang and its JSON-LD", %{
       site: site
     } do
