@@ -969,7 +969,7 @@ defmodule MishkaBlog.Tag do
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
 
-      description "Creates tag for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master tags"
+      description "Creates a tag on this site, which sets its site_id and, for a tag in the main language, its language_group_id"
     end
 
     create :master_create do

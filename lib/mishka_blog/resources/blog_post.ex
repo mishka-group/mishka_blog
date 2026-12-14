@@ -1575,7 +1575,7 @@ defmodule MishkaBlog.BlogPost do
       change MishkaBlog.Resources.Changes.HighlightCode
       change MishkaBlog.Resources.Changes.ContentFacts
 
-      description "Creates blog post for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master posts"
+      description "Creates a blog post on this site, which sets its site_id and, for a post in the main language, its language_group_id"
     end
 
     create :master_create do

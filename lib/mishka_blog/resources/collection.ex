@@ -1201,7 +1201,7 @@ defmodule MishkaBlog.Collection do
       change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
       change {Change, Languages.public_slug(language: :language)}
 
-      description "Creates collection for tenant users - requires tenant context, auto-assigns site_id and language_group_id for master collections"
+      description "Creates a collection on this site, which sets its site_id and, for a collection in the main language, its language_group_id"
     end
 
     create :master_create do
