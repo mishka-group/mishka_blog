@@ -14,7 +14,7 @@
 - The blog's JSON:API answers its errors in plain text: the domain names core's `MishkaCmsCore.JsonApiErrors.plain/2` as its `error_handler`, so a refusal such as a translation's ("Its Arabic translation is still live, …") reaches an API client or an agent without the bidi isolates the admin page puts round its values. Needs mishka_cms_core with `MishkaCmsCore.JsonApiErrors`
 - A post's other languages (its hreflang links and JSON-LD) and a collection's history row are listed in the site's language order instead of by code
 - `/pt-br/feed` serves the pt-BR feed: a feed address names its language as an address writes it, where it answered 404 before
-- Needs mishka_cms_core 0.0.9, mishka_gervaz 0.0.15, mishka_installer 0.1.19, mishka_slug 0.0.5 and guarded_struct 0.1.12, and every dependency is at its latest release, including ash 3.42.0, oban 2.24.3 and ex_dna 1.6.0; bcrypt_elixir 4.0.0 stays behind: ash_authentication, ash_authentication_phoenix and mishka_cms_core require `~> 3.0`
+- Needs mishka_cms_core 0.0.10, mishka_gervaz 0.0.15, mishka_installer 0.1.19, mishka_slug 0.0.5 and guarded_struct 0.1.12, and every dependency is at its latest release, including ash 3.42.0, oban 2.24.3 and ex_dna 1.6.0; bcrypt_elixir 4.0.0 stays behind: ash_authentication, ash_authentication_phoenix and mishka_cms_core require `~> 3.0`
 
 # Changelog for MishkaBlog 0.0.5
 
