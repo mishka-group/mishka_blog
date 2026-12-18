@@ -1168,6 +1168,8 @@ defmodule MishkaBlog.Comment do
         where: [absent(:guest_name)],
         message: dgettext_noop("errors", "A guest's email needs the guest's name.")
 
+      change MishkaBlog.Resources.Changes.GuestEmail
+
       validate {MishkaCmsCore.Accounts.Validations.ValidEmail, field: :guest_email},
         before_action?: true
 
