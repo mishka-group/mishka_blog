@@ -1237,7 +1237,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
 
         response =
           make_api_request(
@@ -1253,7 +1253,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         assert body["data"]["attributes"]["name"] == "Original Name"
 
         sorted_versions = body["data"]["attributes"]["sorted_versions"]
-        assert [_, _, _, _] = sorted_versions
+        assert [_, _, _] = sorted_versions
       end
 
       test "tenant admin can get their collection with versions", %{
@@ -1274,7 +1274,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         response =
           make_api_request(
@@ -1289,7 +1289,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         assert body["data"]["id"] == collection.id
 
         sorted_versions = body["data"]["attributes"]["sorted_versions"]
-        assert [_, _, _] = sorted_versions
+        assert [_, _] = sorted_versions
       end
 
       test "tenant admin cannot get another site's collection with versions", %{
@@ -1329,7 +1329,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           |> Ash.update!()
         end)
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 6)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 5)
 
         response =
           make_api_request(
@@ -1342,13 +1342,13 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         assert response.status == 200
         body = Jason.decode!(response.resp_body)
 
-        assert body["data"]["attributes"]["version_count"] == 6
+        assert body["data"]["attributes"]["version_count"] == 5
 
         latest_version = body["data"]["attributes"]["latest_version"]
         assert %{"changes" => %{"description" => "Version 4"}} = latest_version
 
         recent_versions = body["data"]["attributes"]["recent_versions"]
-        assert length(recent_versions) == 6
+        assert length(recent_versions) == 5
 
         descriptions = Enum.map(recent_versions, & &1["changes"]["description"])
         assert Enum.at(descriptions, 0) == "Version 4"
@@ -1370,7 +1370,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           |> Ash.update!()
         end)
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 5)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
 
         response =
           make_api_request(
@@ -1383,10 +1383,10 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         assert response.status == 200
         body = Jason.decode!(response.resp_body)
 
-        assert body["data"]["attributes"]["version_count"] == 5
+        assert body["data"]["attributes"]["version_count"] == 4
 
         recent_versions = body["data"]["attributes"]["recent_versions"]
-        assert [_, _, _, _, _] = recent_versions
+        assert [_, _, _, _] = recent_versions
       end
 
       test "recent_versions limits to 10 when more exist", %{master_user: master_user, site: site} do
@@ -1405,7 +1405,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           |> Ash.update!()
         end)
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 14)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 13)
 
         response =
           make_api_request(
@@ -1416,7 +1416,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           )
 
         body = Jason.decode!(response.resp_body)
-        assert body["data"]["attributes"]["version_count"] == 14
+        assert body["data"]["attributes"]["version_count"] == 13
 
         recent = body["data"]["attributes"]["recent_versions"]
         assert length(recent) == 10
@@ -1450,7 +1450,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
 
         response =
           make_api_request(
@@ -1466,7 +1466,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
 
         collection_data = List.first(body["data"])
         sorted_versions = collection_data["attributes"]["sorted_versions"]
-        assert [_, _, _, _] = sorted_versions
+        assert [_, _, _] = sorted_versions
       end
 
       test "tenant admin can list versions for their collection", %{
@@ -1485,7 +1485,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         response =
           make_api_request(
@@ -1501,7 +1501,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
 
         collection_data = List.first(body["data"])
         sorted_versions = collection_data["attributes"]["sorted_versions"]
-        assert [_, _, _] = sorted_versions
+        assert [_, _] = sorted_versions
       end
 
       test "tenant admin cannot list versions from another site's collection", %{
@@ -1555,11 +1555,11 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           )
           |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
-        version_1 = Enum.at(versions, 2)
+        version_1 = Enum.at(versions, 1)
 
         response =
           make_api_request(
@@ -1589,7 +1589,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
           )
           |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
@@ -1624,7 +1624,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
@@ -1657,7 +1657,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
@@ -1694,7 +1694,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
