@@ -174,6 +174,24 @@ defmodule MishkaBlogWeb.FeedControllerTest do
       refute Xml.text(body, "//item/content:encoded/text()") =~ "<script"
     end
 
+    test "keeps paragraphs and line breaks apart in the description and drops empty paragraphs",
+         %{site: site} do
+      post!(site, :published,
+        excerpt: nil,
+        content:
+          "<p>First paragraph.</p><p></p><p class=\"x\">  </p><p>Second line<br>third line.</p>"
+      )
+
+      body = fetch(site, "/feed").resp_body
+
+      assert Xml.text(body, "//item/description/text()") ==
+               "First paragraph. Second line third line."
+
+      content = Xml.text(body, "//item/content:encoded/text()")
+      assert content =~ "First paragraph."
+      refute content =~ ~r{<p[^>]*>\s*</p>}
+    end
+
     test "leaves the text out while blog.feeds.full_content is off", %{site: site} do
       post!(site, :published, content: "<p>Full text</p>")
 

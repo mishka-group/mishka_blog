@@ -17,6 +17,7 @@
 - A guest's email is stored with its domain in ACE form (`MishkaBlog.Resources.Changes.GuestEmail`, through `MishkaCmsCore.Accounts.Types.Email.normalize/1`): `ada@bücher.de` is saved as `ada@xn--bcher-kva.de`, so both spellings are one address for a moderator, and `ada@xn--zz.com`, `ada@ab--cd.com` and `müller@bücher.de` are refused with a sentence. The column stays a `:string`, so no host needs a migration
 - A blogger's X link is read through its ACE host (`MishkaCmsCore.Runtime.Idna.host/1`) when it holds a byte over 127: `https://ｘ.com/ada` (full-width x) gives `@ada` for `twitter:creator` as `https://x.com/ada` does, and a look-alike such as the Cyrillic `х.com` still gives none. An ASCII address is read as before, with no conversion
 - Needs mishka_cms_core 0.0.10, mishka_gervaz 0.0.15, mishka_installer 0.1.19, mishka_slug 0.0.5 and guarded_struct 0.1.12, and every dependency is at its latest release, including ash 3.42.0, oban 2.24.3 and ex_dna 1.6.0; bcrypt_elixir 4.0.0 stays behind: ash_authentication, ash_authentication_phoenix and mishka_cms_core require `~> 3.0`
+- A feed's description of a post with no excerpt keeps its paragraphs and line breaks apart (`First paragraph. Second line`, where it read `First paragraph.Second line`), through core's `PlainText.from_html/1`, and the full text in RSS `content:encoded`, Atom `content` and JSON Feed `content_html` leaves out empty paragraphs (`<p></p>`, or one holding only spaces, `&nbsp;` or line breaks)
 
 # Changelog for MishkaBlog 0.0.5
 

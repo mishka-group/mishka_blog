@@ -205,7 +205,7 @@ defmodule MishkaBlog.Resources.Actions.Feed do
             url: Helpers.site_url(site.host, path),
             title: post.title,
             summary: summary(post),
-            content_html: if(full?, do: unmarked(post.rendered_content)),
+            content_html: if(full?, do: post.rendered_content |> unmarked() |> filled()),
             published_at: post.published_at,
             updated_at: post.updated_at || post.published_at,
             authors: Enum.map(post.bloggers, & &1.display_name),
@@ -234,6 +234,13 @@ defmodule MishkaBlog.Resources.Actions.Feed do
     do: html |> ContentComponents.parse() |> Enum.map_join(&kept/1)
 
   defp unmarked(_none), do: nil
+
+  # An empty paragraph (an editor's blank line) is left out of the text a reader is handed: only
+  # `<p>` with nothing but spaces, `&nbsp;` or line breaks in it is matched.
+  defp filled(html) when is_binary(html),
+    do: String.replace(html, ~r{<p(?:\s[^>]*)?>(?:\s|&nbsp;|<br\s*/?>)*</p>}i, "")
+
+  defp filled(none), do: none
 
   defp kept({:html, html}), do: html
 
