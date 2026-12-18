@@ -1844,7 +1844,19 @@ defmodule MishkaBlog.BlogPost do
 
     read :public_list do
       description "Public endpoint to list all published blog posts (no authentication required)"
-      filter expr(status == :published)
+
+      argument :language, :string do
+        allow_nil? true
+        public? true
+        constraints trim?: true, max_length: 10
+
+        description "Only the records of this language (a language tag, e.g., en, de, pt-BR); every language when left out"
+      end
+
+      filter expr(
+               status == :published and (is_nil(^arg(:language)) or language == ^arg(:language))
+             )
+
       prepare {MishkaBlog.Resources.Preparations.OpenToActor, kind: :post}
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
     end

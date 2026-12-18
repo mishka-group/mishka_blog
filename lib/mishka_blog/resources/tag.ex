@@ -1135,6 +1135,17 @@ defmodule MishkaBlog.Tag do
 
     read :public_list do
       description "Public endpoint to list all tags with pagination (no authentication required)"
+
+      argument :language, :string do
+        allow_nil? true
+        public? true
+        constraints trim?: true, max_length: 10
+
+        description "Only the records of this language (a language tag, e.g., en, de, pt-BR); every language when left out"
+      end
+
+      filter expr(is_nil(^arg(:language)) or language == ^arg(:language))
+
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
       prepare {MishkaBlog.Resources.Preparations.OpenToActor, kind: :tag}
 

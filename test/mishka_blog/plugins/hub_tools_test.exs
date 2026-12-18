@@ -24,11 +24,11 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
   @nobody %{shared: %{hub: %{open: true, client_id: nil, read_only: true, approved: false}}}
 
   # The read the hub runs for a stranger: no actor, the site, its own context, the open fields.
-  defp as_nobody(tool, site, named \\ []) do
+  defp as_nobody(tool, site, named, args \\ %{}) do
     tool.resource
     |> Ash.Query.new()
     |> Ash.Query.select(tool.open_fields)
-    |> Ash.Query.for_read(tool.action, %{},
+    |> Ash.Query.for_read(tool.action, args,
       actor: nil,
       tenant: site.id,
       authorize?: true,
@@ -37,10 +37,10 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
     |> Ash.Query.do_filter(named)
   end
 
-  defp list(name, site) do
+  defp list(name, site, args \\ %{}) do
     tool = tool!(name)
 
-    case Ash.read!(as_nobody(tool, site), page: [limit: 20, offset: 0]) do
+    case Ash.read!(as_nobody(tool, site, [], args), page: [limit: 20, offset: 0]) do
       %{results: rows} -> rows
       rows -> rows
     end
@@ -77,6 +77,13 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
 
         public_args = for %{public?: true, name: name} <- action.arguments, do: name
         assert tool.open_args -- public_args == [], tool.name
+      end
+    end
+
+    test "the lists take a language a stranger may send, the reads of one record none" do
+      for tool <- HubTools.tools() do
+        expected = if String.ends_with?(tool.name, "public_list"), do: [:language], else: []
+        assert tool.open_args == expected, tool.name
       end
     end
 
@@ -165,6 +172,38 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
       assert ids(list("blog:tag:public_list", site)) == [tag.id]
       assert %Tag{} = one("blog:tag:public_get", site, tag.slug)
       assert one("blog:tag:public_get", site, gone.slug) == nil
+    end
+  end
+
+  describe "a stranger picks the language of a list" do
+    setup do
+      site = create_site!(active: true)
+      %{site: site}
+    end
+
+    test "the posts of that language only, and every language with none given", %{site: site} do
+      en = create_blog_post!(site_id: site.id, status: :published, language: "en")
+      de = create_blog_post!(site_id: site.id, status: :published, language: "de")
+      draft = create_blog_post!(site_id: site.id, status: :draft, language: "de")
+
+      assert ids(list("blog:blog_post:public_list", site, %{language: "de"})) == [de.id]
+      assert ids(list("blog:blog_post:public_list", site, %{language: "en"})) == [en.id]
+      assert ids(list("blog:blog_post:public_list", site)) == ids([en, de])
+      assert list("blog:blog_post:public_list", site, %{language: "fr"}) == []
+      refute draft.id in ids(list("blog:blog_post:public_list", site, %{language: "de"}))
+    end
+
+    test "the categories and the tags of that language only", %{site: site} do
+      en = create_collection!(site_id: site.id, status: :active, language: "en")
+      de = create_collection!(site_id: site.id, status: :active, language: "de")
+      en_tag = create_blog_tag!(site_id: site.id, language: "en")
+      de_tag = create_blog_tag!(site_id: site.id, language: "de")
+
+      assert ids(list("blog:collection:public_list", site, %{language: "de"})) == [de.id]
+      assert ids(list("blog:collection:public_list", site)) == ids([en, de])
+      assert ids(list("blog:tag:public_list", site, %{language: "de"})) == [de_tag.id]
+      assert ids(list("blog:tag:public_list", site, %{language: "en"})) == [en_tag.id]
+      assert ids(list("blog:tag:public_list", site)) == ids([en_tag, de_tag])
     end
   end
 end
