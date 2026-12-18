@@ -11,6 +11,7 @@ defmodule MishkaBlog.Test.CommentTest do
 
   if Code.ensure_loaded?(MishkaBlog) do
     alias MishkaBlog.Comment
+    alias MishkaCmsCore.Runtime.Idna
 
     describe "resource configuration" do
       test "uses correct table name" do
@@ -275,6 +276,34 @@ defmodule MishkaBlog.Test.CommentTest do
         assert comment.author_id == nil
         assert comment.guest_name == "Ada Guest"
         assert comment.guest_email == "ada.guest@example.com"
+      end
+
+      test "a guest's email domain is stored in its ACE form, so both spellings are one address",
+           ctx do
+        for email <- ["Ada@B\u00FCcher.de", "ada@xn--bcher-kva.de"] do
+          assert {:ok, comment} = admin_create(ctx, %{@guest | guest_email: email})
+          assert to_string(comment.guest_email) == "ada@xn--bcher-kva.de"
+        end
+
+        assert [first, second] = written(ctx)
+        assert to_string(first.guest_email) == to_string(second.guest_email)
+      end
+
+      test "a guest's email on a domain that is not a valid international name is refused with a sentence",
+           ctx do
+        for {email, reason} <- [
+              {"ada@xn--zz.com", :punycode_invalid},
+              {"ada@ab--cd.com", :hyphen_violation},
+              {"m\u00FCller@b\u00FCcher.de", :local_part}
+            ] do
+          assert {:error, %Ash.Error.Invalid{errors: errors}} =
+                   admin_create(ctx, %{@guest | guest_email: email})
+
+          assert Enum.any?(errors, &(&1.field == :guest_email)), "#{email} was accepted"
+          assert Enum.any?(errors, &(&1.message == Idna.message(reason))), email
+        end
+
+        assert written(ctx) == []
       end
 
       test "a guest's email is optional", ctx do

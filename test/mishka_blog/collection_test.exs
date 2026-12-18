@@ -207,6 +207,42 @@ defmodule MishkaBlog.Test.CollectionTest do
       end
     end
 
+    describe "a create's language group" do
+      test "is written with the row, so a create leaves one version and no system update" do
+        site = create_site!()
+
+        created =
+          for {action, opts} <- [create: [tenant: site.id], master_create: [site_id: site.id]] do
+            MishkaBlog.Collection
+            |> Ash.Changeset.for_create(
+              action,
+              Map.new(
+                [
+                  name: "Group Collection",
+                  slug: "group-collection",
+                  status: :active,
+                  language: "en"
+                ] ++ Keyword.take(opts, [:site_id])
+              )
+              |> Map.update!(:slug, &"#{&1}-#{action}"),
+              tenant: opts[:tenant],
+              authorize?: false
+            )
+            |> Ash.create!()
+          end
+
+        for record <- created do
+          assert record.language_group_id == record.id
+
+          assert [%{version_action_type: :create}] =
+                   MishkaCmsCore.Test.VersionHelpers.versions(
+                     MishkaBlog.Collection.Version,
+                     record.id
+                   )
+        end
+      end
+    end
+
     describe "master_create action" do
       test "creates collection with explicit site_id" do
         site = create_site!()
@@ -1471,7 +1507,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 5)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
 
         # Get with versions
         result =
@@ -1481,7 +1517,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.read_one!(authorize?: false)
 
         assert result.id == collection.id
-        assert length(result.sorted_versions) == 5
+        assert length(result.sorted_versions) == 4
       end
 
       test "gets collection with paginated versions (master)" do
@@ -1499,7 +1535,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         result =
           Collection
@@ -1512,7 +1548,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.read_one!(authorize?: false)
 
         assert result.id == collection.id
-        assert length(result.sorted_versions) == 3
+        assert length(result.sorted_versions) == 2
       end
     end
 
@@ -1530,7 +1566,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         result =
           Collection
@@ -1545,7 +1581,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         assert length(result.results) == 1
         collection_data = List.first(result.results)
         assert collection_data.id == collection.id
-        assert length(collection_data.sorted_versions) == 3
+        assert length(collection_data.sorted_versions) == 2
       end
 
       test "lists all versions for a collection (master)" do
@@ -1561,7 +1597,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         result =
           Collection
@@ -1574,7 +1610,7 @@ defmodule MishkaBlog.Test.CollectionTest do
 
         assert length(result.results) == 1
         collection_data = List.first(result.results)
-        assert length(collection_data.sorted_versions) == 3
+        assert length(collection_data.sorted_versions) == 2
       end
 
       test "returns empty for non-existent collection" do
@@ -1624,12 +1660,12 @@ defmodule MishkaBlog.Test.CollectionTest do
           )
           |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
 
         # Get version 1 (second version, index 1 when sorted ascending)
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
-        version_1 = Enum.at(versions, 2)
+        version_1 = Enum.at(versions, 1)
 
         # Restore to version 1
         restored =
@@ -1773,7 +1809,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           )
           |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
@@ -1818,7 +1854,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           )
           |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 2)
 
         versions = versions(MishkaBlog.Collection.Version, collection.id)
 
@@ -1862,7 +1898,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.update!()
         end)
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 5)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
 
         result =
           Collection
@@ -1871,7 +1907,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.Query.set_tenant(site.id)
           |> Ash.read_one!(authorize?: false)
 
-        assert result.version_count == 5
+        assert result.version_count == 4
       end
 
       test "latest_version calculation returns most recent version" do
@@ -1896,7 +1932,7 @@ defmodule MishkaBlog.Test.CollectionTest do
         )
         |> Ash.update!()
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 4)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 3)
 
         result =
           Collection
@@ -1925,7 +1961,7 @@ defmodule MishkaBlog.Test.CollectionTest do
           |> Ash.update!()
         end)
 
-        wait_for_version_count("mishka_blog_collection_versions", collection.id, 14)
+        wait_for_version_count("mishka_blog_collection_versions", collection.id, 13)
 
         result =
           Collection

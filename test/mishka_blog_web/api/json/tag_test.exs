@@ -1043,7 +1043,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
         |> Ash.update!()
 
         # Wait for versions to be created
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 4)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 3)
 
         response =
           make_api_request(
@@ -1105,8 +1105,8 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
         |> Ash.update!()
 
         # Wait for versions
-        wait_for_version_count("mishka_blog_tag_versions", tag1.id, 3)
-        wait_for_version_count("mishka_blog_tag_versions", tag2.id, 2)
+        wait_for_version_count("mishka_blog_tag_versions", tag1.id, 2)
+        wait_for_version_count("mishka_blog_tag_versions", tag2.id, 1)
 
         # Get site1 tag with versions
         response1 =
@@ -1186,7 +1186,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
           |> Ash.update!()
 
         # Wait for versions to be created
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 6)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 5)
 
         response =
           make_api_request(
@@ -1246,7 +1246,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
           |> Ash.update!()
 
         # Wait for versions
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 4)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 3)
 
         response =
           make_api_request(
@@ -1294,7 +1294,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
           end)
 
         # Wait for versions
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 14)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 13)
 
         response =
           make_api_request(
@@ -1346,7 +1346,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
           |> Ash.update!()
 
         # Wait for versions to be created
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 5)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 4)
 
         response =
           make_api_request(
@@ -1412,7 +1412,7 @@ defmodule MishkaBlogWeb.Api.Json.TagTest do
         |> Ash.update!()
 
         # Wait for versions to be created
-        wait_for_version_count("mishka_blog_tag_versions", tag.id, 3)
+        wait_for_version_count("mishka_blog_tag_versions", tag.id, 2)
 
         response =
           make_api_request(

@@ -1538,7 +1538,7 @@ defmodule MishkaBlog.BlogPost do
                   )}
 
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
-      change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
+      change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
 
       # Manage relationships if provided
@@ -1608,7 +1608,7 @@ defmodule MishkaBlog.BlogPost do
         Ash.Changeset.set_tenant(changeset, site_id)
       end
 
-      change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
+      change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
 
       # Manage relationships within the post's own site

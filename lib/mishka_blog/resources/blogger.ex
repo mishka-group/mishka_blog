@@ -1053,6 +1053,7 @@ defmodule MishkaBlog.Blogger do
       end
 
       validate present([:user_id, :display_name, :slug])
+      validate {MishkaCmsCore.Accounts.Validations.ValidEmail, field: :contact_email}
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
 
@@ -1074,6 +1075,7 @@ defmodule MishkaBlog.Blogger do
       end
 
       validate present([:user_id, :display_name, :slug, :site_id])
+      validate {MishkaCmsCore.Accounts.Validations.ValidEmail, field: :contact_email}
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
@@ -1112,6 +1114,8 @@ defmodule MishkaBlog.Blogger do
                 )
       end
 
+      validate {MishkaCmsCore.Accounts.Validations.ValidEmail, field: :contact_email}
+
       change {Change, Languages.public_slug()}
 
       change manage_relationship(:team_ids, :tenant_teams,
@@ -1149,6 +1153,8 @@ defmodule MishkaBlog.Blogger do
                   "Cannot edit archived blogger profile. Please unarchive it first."
                 )
       end
+
+      validate {MishkaCmsCore.Accounts.Validations.ValidEmail, field: :contact_email}
 
       change {Change, Languages.public_slug()}
 

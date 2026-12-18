@@ -132,6 +132,53 @@ defmodule MishkaBlog.Test.BloggerTest do
       end
     end
 
+    describe "contact_email" do
+      test "is refused when it is not an email, on every create and update, and kept when it is" do
+        site = create_site!()
+        user = create_user!(site_id: site.id)
+        attrs = %{user_id: user.id, display_name: "Mail Check", slug: "mail-check"}
+
+        for bad <- ["not an email", "ada@", "ada@xn--zz.com"] do
+          refute Ash.Changeset.for_create(Blogger, :create, Map.put(attrs, :contact_email, bad),
+                   tenant: site.id,
+                   authorize?: false
+                 ).valid?,
+                 bad
+
+          refute Ash.Changeset.for_create(
+                   Blogger,
+                   :master_create,
+                   attrs |> Map.put(:contact_email, bad) |> Map.put(:site_id, site.id),
+                   authorize?: false
+                 ).valid?,
+                 bad
+        end
+
+        blogger = create_blogger!(site_id: site.id, contact_email: "ada@bücher.de")
+        assert blogger.contact_email == "ada@bücher.de"
+
+        for {action, opts} <- [update: [tenant: site.id], master_update: []] do
+          changed = fn email ->
+            Ash.Changeset.for_update(blogger, action, %{contact_email: email},
+              authorize?: false,
+              tenant: opts[:tenant]
+            )
+          end
+
+          assert changed.("ada@example.com").valid?, "#{action}"
+          refute changed.("not an email").valid?, "#{action}"
+        end
+
+        assert {:ok, %{contact_email: nil}} =
+                 blogger
+                 |> Ash.Changeset.for_update(:update, %{contact_email: nil},
+                   tenant: site.id,
+                   authorize?: false
+                 )
+                 |> Ash.update()
+      end
+    end
+
     describe "master_create action" do
       test "creates blogger with explicit site_id" do
         site = create_site!()

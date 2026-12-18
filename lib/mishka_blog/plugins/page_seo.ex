@@ -131,7 +131,7 @@ defmodule MishkaBlog.Plugins.PageSeo do
   alias MishkaBlog.{Address, Blogger, BlogPost, Collection, PageSource, Tag, Team}
   alias MishkaCmsCore.Localized
   alias MishkaCmsCore.PlainText
-  alias MishkaCmsCore.Runtime.{Languages, Seo}
+  alias MishkaCmsCore.Runtime.{Idna, Languages, Seo}
 
   @post_fields [
     :id,
@@ -750,7 +750,7 @@ defmodule MishkaBlog.Plugins.PageSeo do
     case URI.parse(url) do
       %URI{scheme: scheme, userinfo: nil, host: host, path: path}
       when scheme in ["http", "https"] and is_binary(host) ->
-        {String.downcase(host), first_segment(path)}
+        x_host(host, first_segment(path))
 
       %URI{scheme: nil, host: nil, path: ^url} ->
         if String.contains?(url, "/"), do: x_address("https://" <> url), else: {nil, url}
@@ -759,6 +759,16 @@ defmodule MishkaBlog.Plugins.PageSeo do
         nil
     end
   end
+
+  defp x_host(host, handle) do
+    case Idna.ascii?(host) do
+      true -> {String.downcase(host), handle}
+      false -> host |> Idna.host() |> ace_host(handle)
+    end
+  end
+
+  defp ace_host({:ok, ace}, handle), do: {ace, handle}
+  defp ace_host({:error, _reason}, _handle), do: nil
 
   defp first_segment(path) when is_binary(path),
     do: path |> String.split("/", trim: true) |> List.first()
