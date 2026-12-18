@@ -1198,7 +1198,7 @@ defmodule MishkaBlog.Collection do
 
       change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
-      change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
+      change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
 
       description "Creates a collection on this site, which sets its site_id and, for a collection in the main language, its language_group_id"
@@ -1220,7 +1220,7 @@ defmodule MishkaBlog.Collection do
         Ash.Changeset.set_tenant(changeset, site_id)
       end
 
-      change MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId
+      change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
 
       description "Creates collection for master users - bypasses multi-tenancy, requires explicit site_id, auto-assigns language_group_id for master collections"

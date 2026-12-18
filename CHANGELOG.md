@@ -19,6 +19,7 @@
 - Needs mishka_cms_core 0.0.10, mishka_gervaz 0.0.15, mishka_installer 0.1.19, mishka_slug 0.0.5 and guarded_struct 0.1.12, and every dependency is at its latest release, including ash 3.42.0, oban 2.24.3 and ex_dna 1.6.0; bcrypt_elixir 4.0.0 stays behind: ash_authentication, ash_authentication_phoenix and mishka_cms_core require `~> 3.0`
 - A feed's description of a post with no excerpt keeps its paragraphs and line breaks apart (`First paragraph. Second line`, where it read `First paragraph.Second line`), through core's `PlainText.from_html/1`, and the full text in RSS `content:encoded`, Atom `content` and JSON Feed `content_html` leaves out empty paragraphs (`<p></p>`, or one holding only spaces, `&nbsp;` or line breaks)
 - A blogger's `contact_email` is checked on `create`, `master_create`, `update` and `master_update` with core's `ValidEmail`, as a guest's comment email is: `not an email` or `ada@xn--zz.com` is refused under the field, an international address such as `ada@bücher.de` passes, and an empty one stays allowed
+- A post's, a collection's and a tag's `create` and `master_create` write the new record's language group with the row (`SetLanguageGroupId` with `before_action?: true`), so a create leaves one version in its history instead of a CREATE and a System UPDATE in the same second, and one broadcast. Needs core's `SameSiteReference` that lets a record name itself
 
 # Changelog for MishkaBlog 0.0.5
 

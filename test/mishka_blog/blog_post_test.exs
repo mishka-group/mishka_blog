@@ -217,6 +217,43 @@ defmodule MishkaBlog.Test.BlogPostTest do
       end
     end
 
+    describe "a create's language group" do
+      test "is written with the row, so a create leaves one version and no system update" do
+        site = create_site!()
+
+        created =
+          for {action, opts} <- [create: [tenant: site.id], master_create: [site_id: site.id]] do
+            MishkaBlog.BlogPost
+            |> Ash.Changeset.for_create(
+              action,
+              Map.new(
+                [
+                  title: "Group Post",
+                  slug: "group-post",
+                  content: "<p>Text</p>",
+                  status: :draft,
+                  language: "en"
+                ] ++ Keyword.take(opts, [:site_id])
+              )
+              |> Map.update!(:slug, &"#{&1}-#{action}"),
+              tenant: opts[:tenant],
+              authorize?: false
+            )
+            |> Ash.create!()
+          end
+
+        for record <- created do
+          assert record.language_group_id == record.id
+
+          assert [%{version_action_type: :create}] =
+                   MishkaCmsCore.Test.VersionHelpers.versions(
+                     MishkaBlog.BlogPost.Version,
+                     record.id
+                   )
+        end
+      end
+    end
+
     describe "master_create action" do
       test "creates blog post with explicit site_id" do
         site = create_site!()
