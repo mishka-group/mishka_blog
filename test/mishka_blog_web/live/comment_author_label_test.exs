@@ -124,6 +124,29 @@ defmodule MishkaBlogWeb.Test.CommentAuthorLabelTest do
       {:ok, conn: conn}
     end
 
+    test "lays a card out by the card's own width, so the actions take a row of their own", ctx do
+      view = open_comments(ctx.conn)
+      switch_to(view, "comment_card")
+
+      card = ~s|[data-role="bp-row"]:has([id$="#{ctx.by_guest.id}-author"])|
+      assert has_element?(view, card)
+      assert has_element?(view, ~s(#{card}[class~="@container"]))
+
+      actions =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(~s(#{card} [data-role="bp-actions"]))
+        |> LazyHTML.attribute("class")
+        |> List.first()
+        |> String.split()
+
+      assert Enum.any?(actions, &String.starts_with?(&1, "@max-")) and
+               Enum.any?(actions, &String.ends_with?(&1, ":w-full!"))
+
+      refute Enum.any?(actions, &String.starts_with?(&1, "max-["))
+    end
+
     test "reads its own people by email and a master by blogger name or as Master", ctx do
       view = open_comments(ctx.conn)
 

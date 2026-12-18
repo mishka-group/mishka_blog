@@ -20,6 +20,7 @@
 - A feed's description of a post with no excerpt keeps its paragraphs and line breaks apart (`First paragraph. Second line`, where it read `First paragraph.Second line`), through core's `PlainText.from_html/1`, and the full text in RSS `content:encoded`, Atom `content` and JSON Feed `content_html` leaves out empty paragraphs (`<p></p>`, or one holding only spaces, `&nbsp;` or line breaks)
 - A blogger's `contact_email` is checked on `create`, `master_create`, `update` and `master_update` with core's `ValidEmail`, as a guest's comment email is: `not an email` or `ada@xn--zz.com` is refused under the field, an international address such as `ada@bücher.de` passes, and an empty one stays allowed
 - A post's, a collection's and a tag's `create` and `master_create` write the new record's language group with the row (`SetLanguageGroupId` with `before_action?: true`), so a create leaves one version in its history instead of a CREATE and a System UPDATE in the same second, and one broadcast. Needs core's `SameSiteReference` that lets a record name itself
+- A comment card is laid out by its own width (a Tailwind size container, `@container`), not the window's: on a card under 760px the actions take a row of their own under a rule, and under 980px they wrap and take at most half the card, so the author line and the comment stay readable at every width. At about 606px the actions kept their one line beside the text and squeezed it to some 50px
 
 # Changelog for MishkaBlog 0.0.5
 
