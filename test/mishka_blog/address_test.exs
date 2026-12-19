@@ -120,6 +120,18 @@ defmodule MishkaBlog.AddressTest do
     defp url(post, opts),
       do: post |> Ash.load!(:url, [authorize?: false] ++ opts) |> Map.get(:url)
 
+    defp archived_url(action, opts) do
+      [post] =
+        BlogPost
+        |> Ash.Query.for_read(action, %{}, [authorize?: false] ++ opts)
+        |> Ash.Query.select([:title])
+        |> Ash.Query.load(:url)
+        |> Ash.read!()
+        |> Map.fetch!(:results)
+
+      post.url
+    end
+
     test "is the whole address on the site's host and port, for its site and a master", %{
       site: site
     } do
@@ -148,6 +160,26 @@ defmodule MishkaBlog.AddressTest do
 
       assert url(post, tenant: site.id) =~ ~r"^https?://#{site.host}(:\d+)?/news/hello$"
       assert url(post, []) == url(post, tenant: site.id)
+    end
+
+    test "is answered by the archived reads, for a site and for a master", %{site: site} do
+      page!(site, "/:lang/blog/:slug", "blog:post")
+      post = create_blog_post!(site_id: site.id, slug: "gone", language: "en")
+      assert :ok = Ash.destroy(post, tenant: site.id, authorize?: false)
+
+      from_site = archived_url(:archived, tenant: site.id)
+      assert from_site =~ ~r"^https?://#{site.host}(:\d+)?/blog/gone$"
+      assert archived_url(:master_archived, []) == from_site
+    end
+
+    test "carries the first category on a read with no site", %{site: site} do
+      page!(site, "/:lang/:category/:slug", "blog:post")
+      post = create_blog_post!(site_id: site.id, slug: "gone", language: "en")
+      category = create_collection!(site_id: site.id, slug: "news", status: :active)
+      create_post_collection!(post_id: post.id, collection_id: category.id)
+      assert :ok = Ash.destroy(post, tenant: site.id, authorize?: false)
+
+      assert archived_url(:master_archived, []) =~ ~r"^https?://#{site.host}(:\d+)?/news/gone$"
     end
   end
 
