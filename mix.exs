@@ -52,7 +52,7 @@ defmodule MishkaBlog.MixProject do
     [
       {:decimal, "~> 3.2"},
       {:sourceror, "~> 1.13", only: [:dev, :test]},
-      {:lazy_html, "~> 0.1.16", only: :test},
+      {:lazy_html, "~> 0.1.17", only: :test},
       # The core's Heroicons catalogue (`MishkaCmsCore.Runtime.Authoring.Icons.Heroicons`) reads
       # these SVGs at compile time, out of the deps of the project being built. A host brings its own
       # copy, so this one serves only this library's own suite, and it is never a requirement of the
@@ -71,7 +71,7 @@ defmodule MishkaBlog.MixProject do
       {:ash_postgres, "~> 2.16"},
       {:ash_oban, "~> 0.10.3"},
       {:ash_json_api, "~> 1.8"},
-      {:ash_phoenix, "~> 2.3 and >= 2.3.26"},
+      {:ash_phoenix, "~> 2.3 and >= 2.3.27"},
       {:ash, "~> 3.42"},
       {:html_sanitize_ex, "~> 1.5 and >= 1.5.6"},
       # The RSS and Atom feeds (`MishkaBlog.Feeds.Renderer`) are written with it.
@@ -93,7 +93,7 @@ defmodule MishkaBlog.MixProject do
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.20.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "~> 0.7.1", only: [:dev, :test], runtime: false},
       {:ex_slop, "~> 0.4.5", only: [:dev, :test], runtime: false},
