@@ -36,6 +36,9 @@ defmodule MishkaBlog.Agent.ActionsTest do
                    comment:approve comment:flag comment:mark_spam),
         do: assert(declared["blog:#{name}"].rule == :ask)
 
+    for resource <- ~w(blog_post collection tag blogger team),
+        do: assert(declared["blog:#{resource}:restore_version"].rule == :ask)
+
     for name <- ~w(blog_post:unarchive comment:pin blog_post:read),
         do: assert(declared["blog:#{name}"].rule == nil)
   end

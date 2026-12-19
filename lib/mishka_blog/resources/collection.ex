@@ -1805,6 +1805,26 @@ defmodule MishkaBlog.Collection do
                master: true,
                label: dgettext_noop("errors", "collection")}
     end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this category again over its old picture, in the background (tenant users). A record visitors cannot open shows no card and is refused"
+
+      argument :collection_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :collection_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this category again over its old picture, in the background (master users)"
+
+      argument :collection_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :collection_id, master: true}
+    end
   end
 
   # Authorization policies for collection access

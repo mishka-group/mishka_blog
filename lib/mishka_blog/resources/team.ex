@@ -1672,6 +1672,26 @@ defmodule MishkaBlog.Team do
            master: true,
            label: dgettext_noop("errors", "team")}
     end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this team again over its old picture, in the background (tenant users). A record visitors cannot open shows no card and is refused"
+
+      argument :team_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :team_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this team again over its old picture, in the background (master users)"
+
+      argument :team_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :team_id, master: true}
+    end
   end
 
   # Authorization policies for team access
