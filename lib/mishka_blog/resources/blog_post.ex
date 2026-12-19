@@ -2296,7 +2296,8 @@ defmodule MishkaBlog.BlogPost do
     # VERSION MANAGEMENT - Read Actions
     read :get_with_versions do
       get? true
-      description "Gets a single blog post with paginated sorted versions (tenant users)"
+
+      description "Gets one blog post that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -2322,7 +2323,8 @@ defmodule MishkaBlog.BlogPost do
     read :master_get_with_versions do
       get? true
       multitenancy :bypass
-      description "Gets a single blog post with paginated sorted versions (master users)"
+
+      description "Gets one blog post that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -2346,7 +2348,7 @@ defmodule MishkaBlog.BlogPost do
     end
 
     read :list_versions do
-      description "Returns blog post with all versions loaded, sorted by date (tenant users)"
+      description "Gets one blog post that is not archived with all its versions, newest first, each with when it was written (tenant users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
       argument :post_id, :uuid, allow_nil?: false
@@ -2376,7 +2378,7 @@ defmodule MishkaBlog.BlogPost do
     end
 
     read :master_list_versions do
-      description "Returns blog post with all versions loaded, sorted by date (master users)"
+      description "Gets one blog post that is not archived with all its versions, newest first, each with when it was written (master users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
       multitenancy :bypass
 

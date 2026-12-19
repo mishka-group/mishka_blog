@@ -81,6 +81,14 @@ defmodule MishkaBlog.Agent.ActionsTest do
     assert %{type: :update} = declared["blog:blog_post:restore_version"]
   end
 
+  test "a record's version reads tell an agent they leave archived records out" do
+    declared = declared()
+
+    for resource <- ~w(blog_post collection tag blogger team),
+        action <- ~w(get_with_versions list_versions),
+        do: assert(declared["blog:#{resource}:#{action}"].summary =~ "not archived")
+  end
+
   test "what a job, the paper trail or a parent writes is no tool" do
     declared = declared()
 

@@ -1438,7 +1438,8 @@ defmodule MishkaBlog.Blogger do
 
     read :get_with_versions do
       get? true
-      description "Gets a single blogger with paginated sorted versions (tenant users)"
+
+      description "Gets one blogger that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -1463,7 +1464,8 @@ defmodule MishkaBlog.Blogger do
     read :master_get_with_versions do
       get? true
       multitenancy :bypass
-      description "Gets a single blogger with paginated sorted versions (master users)"
+
+      description "Gets one blogger that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -1487,7 +1489,8 @@ defmodule MishkaBlog.Blogger do
 
     read :list_versions do
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
-      description "List all versions for a blogger with pagination (tenant users)"
+
+      description "Gets one blogger that is not archived with all its versions, newest first, each with when it was written (tenant users)"
 
       argument :blogger_id, :uuid, allow_nil?: false
 
@@ -1517,7 +1520,8 @@ defmodule MishkaBlog.Blogger do
     read :master_list_versions do
       multitenancy :bypass
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
-      description "List all versions for a blogger with pagination (master users)"
+
+      description "Gets one blogger that is not archived with all its versions, newest first, each with when it was written (master users)"
 
       argument :blogger_id, :uuid, allow_nil?: false
 

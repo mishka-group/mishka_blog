@@ -1303,7 +1303,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :get_with_versions do
-      description "Retrieves tag with paginated version history (tenant users)"
+      description "Gets one tag that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
       get? true
 
       argument :versions_limit, :integer do
@@ -1334,7 +1334,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :master_get_with_versions do
-      description "Retrieves tag with paginated version history (master users)"
+      description "Gets one tag that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
       multitenancy :bypass
       get? true
 
@@ -1366,7 +1366,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :list_versions do
-      description "Lists all versions for a tag (tenant users)"
+      description "Gets one tag that is not archived with all its versions, newest first, each with when it was written (tenant users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
       argument :tag_id, :uuid do
@@ -1399,7 +1399,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :master_list_versions do
-      description "Lists all versions for a tag (master users)"
+      description "Gets one tag that is not archived with all its versions, newest first, each with when it was written (master users)"
       multitenancy :bypass
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 

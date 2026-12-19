@@ -1401,7 +1401,8 @@ defmodule MishkaBlog.Team do
 
     read :get_with_versions do
       get? true
-      description "Gets a single team with paginated sorted versions (tenant users)"
+
+      description "Gets one team that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -1426,7 +1427,8 @@ defmodule MishkaBlog.Team do
     read :master_get_with_versions do
       get? true
       multitenancy :bypass
-      description "Gets a single team with paginated sorted versions (master users)"
+
+      description "Gets one team that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -1450,7 +1452,8 @@ defmodule MishkaBlog.Team do
 
     read :list_versions do
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
-      description "List all versions for a team with pagination (tenant users)"
+
+      description "Gets one team that is not archived with all its versions, newest first, each with when it was written (tenant users)"
 
       argument :team_id, :uuid, allow_nil?: false
 
@@ -1482,7 +1485,8 @@ defmodule MishkaBlog.Team do
     read :master_list_versions do
       multitenancy :bypass
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
-      description "List all versions for a team with pagination (master users)"
+
+      description "Gets one team that is not archived with all its versions, newest first, each with when it was written (master users)"
 
       argument :team_id, :uuid, allow_nil?: false
 
