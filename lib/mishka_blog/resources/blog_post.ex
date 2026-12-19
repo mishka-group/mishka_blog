@@ -3124,6 +3124,12 @@ defmodule MishkaBlog.BlogPost do
               :string,
               {MishkaCmsCore.Runtime.Resources.Calculations.RenderContent, source: :content}
 
+    calculate :url, :string, MishkaBlog.Resources.Calculations.Url do
+      public? true
+
+      description "The post's full public address on its site (scheme, host and port), or nil when the site has no post page or the post cannot fill its path"
+    end
+
     # The featured image with its Media row's size and placeholder, one read for the batch: what
     # the public cover and cards draw their variants from.
     calculate :featured_image, :map, MishkaBlog.Resources.Calculations.FeaturedImage

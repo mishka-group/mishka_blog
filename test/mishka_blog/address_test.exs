@@ -116,6 +116,41 @@ defmodule MishkaBlog.AddressTest do
     end
   end
 
+  describe "a post's url" do
+    defp url(post, opts),
+      do: post |> Ash.load!(:url, [authorize?: false] ++ opts) |> Map.get(:url)
+
+    test "is the whole address on the site's host and port, for its site and a master", %{
+      site: site
+    } do
+      %{scheme: scheme, port: port} = MishkaBlog.TestEndpoint.struct_url()
+      refute port in [80, 443, nil]
+
+      page!(site, "/:lang/blog/:slug", "blog:post")
+      post = create_blog_post!(site_id: site.id, slug: "hello", language: "ar")
+      address = "#{scheme}://#{site.host}:#{port}/ar/blog/hello"
+
+      assert url(post, tenant: site.id) == address
+      assert url(post, []) == address
+    end
+
+    test "carries the first category at a page that names it, and is nil with no page", %{
+      site: site
+    } do
+      post = create_blog_post!(site_id: site.id, slug: "hello", language: "en")
+      assert url(post, tenant: site.id) == nil
+
+      page!(site, "/:lang/:category/:slug", "blog:post")
+      assert url(post, tenant: site.id) == nil
+
+      category = create_collection!(site_id: site.id, slug: "news", status: :active)
+      create_post_collection!(post_id: post.id, collection_id: category.id)
+
+      assert url(post, tenant: site.id) =~ ~r"^https?://#{site.host}(:\d+)?/news/hello$"
+      assert url(post, []) == url(post, tenant: site.id)
+    end
+  end
+
   describe "a category's address" do
     test "is its whole chain at a page ending in *slug, and its own slug at a :slug one", %{
       site: site
