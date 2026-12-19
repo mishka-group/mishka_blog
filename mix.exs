@@ -51,7 +51,7 @@ defmodule MishkaBlog.MixProject do
   defp deps do
     [
       {:decimal, "~> 3.2"},
-      {:sourceror, "~> 1.13", only: [:dev, :test]},
+      {:sourceror, "~> 1.13"},
       {:lazy_html, "~> 0.1.17", only: :test},
       # The core's Heroicons catalogue (`MishkaCmsCore.Runtime.Authoring.Icons.Heroicons`) reads
       # these SVGs at compile time, out of the deps of the project being built. A host brings its own
@@ -92,6 +92,10 @@ defmodule MishkaBlog.MixProject do
       mishka_dep(:mishka_cms_core, "~> 0.0.10"),
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
+      # TODO: drop override after igniter_css/igniter_js release with igniter ~> 0.9
+      {:igniter, "~> 0.9", override: true},
+      # TODO: drop override after ash_authentication allows bcrypt_elixir ~> 4.0
+      {:bcrypt_elixir, "~> 4.0", override: true},
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.20.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
