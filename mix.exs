@@ -51,8 +51,8 @@ defmodule MishkaBlog.MixProject do
   defp deps do
     [
       {:decimal, "~> 3.2"},
-      {:sourceror, "~> 1.13", only: [:dev, :test]},
-      {:lazy_html, "~> 0.1.16", only: :test},
+      {:sourceror, "~> 1.13"},
+      {:lazy_html, "~> 0.1.17", only: :test},
       # The core's Heroicons catalogue (`MishkaCmsCore.Runtime.Authoring.Icons.Heroicons`) reads
       # these SVGs at compile time, out of the deps of the project being built. A host brings its own
       # copy, so this one serves only this library's own suite, and it is never a requirement of the
@@ -65,20 +65,20 @@ defmodule MishkaBlog.MixProject do
        compile: false,
        depth: 1,
        only: [:dev, :test]},
-      {:open_api_spex, "~> 3.22 and >= 3.22.4"},
+      {:open_api_spex, "~> 3.22"},
       {:ash_paper_trail, "~> 0.8.1"},
-      {:ash_archival, "~> 2.0 and >= 2.0.5"},
+      {:ash_archival, "~> 2.0"},
       {:ash_postgres, "~> 2.16"},
       {:ash_oban, "~> 0.10.3"},
       {:ash_json_api, "~> 1.8"},
-      {:ash_phoenix, "~> 2.3 and >= 2.3.26"},
+      {:ash_phoenix, "~> 2.3"},
       {:ash, "~> 3.42"},
-      {:html_sanitize_ex, "~> 1.5 and >= 1.5.6"},
+      {:html_sanitize_ex, "~> 1.5"},
       # The RSS and Atom feeds (`MishkaBlog.Feeds.Renderer`) are written with it.
-      {:xml_builder, "~> 2.4 and >= 2.4.1"},
-      {:makeup, "~> 1.2 and >= 1.2.3"},
-      {:makeup_elixir, "~> 1.0 and >= 1.0.1"},
-      {:makeup_eex, "~> 2.0 and >= 2.0.2"},
+      {:xml_builder, "~> 2.4"},
+      {:makeup, "~> 1.2"},
+      {:makeup_elixir, "~> 1.0"},
+      {:makeup_eex, "~> 2.0"},
       {:makeup_erlang, "~> 1.1"},
       {:makeup_html, "~> 1.0"},
       {:makeup_json, "~> 1.0"},
@@ -86,21 +86,23 @@ defmodule MishkaBlog.MixProject do
       {:makeup_sql, "~> 0.1.3"},
       {:makeup_ts, "~> 0.2.2"},
       {:makeup_css, "~> 0.2.3"},
-      {:oban, "~> 2.24 and >= 2.24.3"},
+      {:oban, "~> 2.24"},
       mishka_dep(:mishka_installer, "~> 0.1.19"),
       {:guarded_struct, "~> 0.1.12"},
       mishka_dep(:mishka_cms_core, "~> 0.0.10"),
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
-      {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false},
-      {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
+      # TODO: drop override after ash_authentication allows bcrypt_elixir ~> 4.0
+      {:bcrypt_elixir, "~> 4.0", override: true},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.20.0", only: [:dev, :test], runtime: false},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "~> 0.7.1", only: [:dev, :test], runtime: false},
       {:ex_slop, "~> 0.4.5", only: [:dev, :test], runtime: false},
       {:ex_dna, "~> 1.6", only: [:dev, :test], runtime: false},
       # `mix mishka_blog.credence` (test/support/mix/tasks) runs its pattern rules.
       {:credence, "~> 0.8.1", only: [:dev, :test], runtime: false},
-      {:dialyxir, "~> 1.4 and >= 1.4.9", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       # `mix hex.publish` builds the docs with it.
       {:ex_doc, "~> 0.40.5", only: :dev, runtime: false}
     ]

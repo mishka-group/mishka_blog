@@ -40,6 +40,13 @@ defmodule MishkaBlog.Test.PaperTrailMixinTest do
                  |> Enum.map(fn {field, order} -> %{field: field, order: order} end)
       end
 
+      test "says when each version was written, to whoever may read the version" do
+        for field <- [:version_inserted_at, :version_updated_at],
+            do: assert(Ash.Resource.Info.public_attribute(unquote(version), field))
+
+        assert Ash.Policy.Info.field_policies(unquote(version)) == []
+      end
+
       test "keeps its versions to an admin of the record's site" do
         policies = Ash.Policy.Info.policies(unquote(version))
 
