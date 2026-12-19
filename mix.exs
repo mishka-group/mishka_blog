@@ -92,8 +92,6 @@ defmodule MishkaBlog.MixProject do
       mishka_dep(:mishka_cms_core, "~> 0.0.10"),
       mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
-      # TODO: drop override after igniter_css/igniter_js release with igniter ~> 0.9
-      {:igniter, "~> 0.9", override: true},
       # TODO: drop override after ash_authentication allows bcrypt_elixir ~> 4.0
       {:bcrypt_elixir, "~> 4.0", override: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
