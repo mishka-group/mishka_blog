@@ -15,7 +15,7 @@ defmodule MishkaBlog.Plugins.HubTools do
         action: :public_list,
         open_to: :anyone,
         open_fields: [:title, :slug, :excerpt],
-        open_args: []
+        open_args: [:language]
       }
 
   A declaration opens nothing by itself. A master opens a site, a site admin puts the tool into
@@ -26,8 +26,10 @@ defmodule MishkaBlog.Plugins.HubTools do
 
     * `open_fields` is an allow list: the answer holds only these and the record's id. A post's
       `permissions`, `status`, `schema` and the like are left out.
-    * `open_args` are the action's own arguments a stranger may send; these reads take none, so a
-      stranger sends only `limit` and `offset`, and for one record its `slug`.
+    * `open_args` are the action's own arguments a stranger may send; a list takes an optional
+      `language` (a language tag such as `de`; every language when left out), a read of one
+      record takes none, so a stranger sends its `slug`. Both lists also take `limit` and
+      `offset`.
 
   `tools/0` is what it declares; `MishkaBlog.Plugins.HubToolsTest` checks each one against its
   resource, the way the hub does before it offers a tool.
@@ -60,18 +62,21 @@ defmodule MishkaBlog.Plugins.HubTools do
   def tools do
     [
       tool("blog:blog_post:public_list", BlogPost, :public_list, @post_fields, [],
+        open_args: [:language],
         summary: "The site's published posts, newest first, 20 at a time"
       ),
       tool("blog:blog_post:public_get", BlogPost, :public_get, @post_fields, [:slug],
         summary: "One published post, by its slug"
       ),
       tool("blog:collection:public_list", Collection, :public_list, @term_fields, [],
+        open_args: [:language],
         summary: "The site's categories"
       ),
       tool("blog:collection:public_get", Collection, :public_get, @term_fields, [:slug],
         summary: "One category, by its slug"
       ),
       tool("blog:tag:public_list", Tag, :public_list, @term_fields, [],
+        open_args: [:language],
         summary: "The site's tags"
       ),
       tool("blog:tag:public_get", Tag, :public_get, @term_fields, [:slug],
@@ -89,7 +94,7 @@ defmodule MishkaBlog.Plugins.HubTools do
       default: :alone,
       open_to: :anyone,
       open_fields: fields,
-      open_args: [],
+      open_args: Keyword.get(opts, :open_args, []),
       get_by: get_by,
       summary: Keyword.fetch!(opts, :summary)
     }
