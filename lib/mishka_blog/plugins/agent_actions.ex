@@ -55,6 +55,12 @@ defmodule MishkaBlog.Plugins.AgentActions do
       `scheduled`, and for a comment's only when they set it to `approved`, `flagged` or `spam`:
       the same change as `publish` or `approve`, sent in one edit, so it asks first like them.
 
+  ## Reads
+
+  The generic actions that only read are declared `reads`, so a reader treats them as a read: a
+  post's `feed`, the `preview_version` of a post, a blogger and a team (a category's and a tag's are
+  read actions already), and the analytics numbers.
+
   Everything else is a read or a change that can be undone, and runs alone.
   """
 
@@ -100,6 +106,12 @@ defmodule MishkaBlog.Plugins.AgentActions do
       {MishkaBlog.CommentVote, [:destroy], "the same delete as remove"},
       {MishkaBlog.BloggerFollower, [:destroy], "the same delete as unfollow"},
       {MishkaBlog.TeamFollower, [:destroy], "the same delete as unfollow"}
+    ],
+    reads: [
+      {MishkaBlog.BlogPost, [:feed, :preview_version]},
+      {MishkaBlog.Blogger, [:preview_version]},
+      {MishkaBlog.Team, [:preview_version]},
+      {MishkaBlog.PostViewDaily, [:analytics]}
     ],
     rules: [
       {MishkaBlog.BlogPost, :permanent_destroy, :person},
