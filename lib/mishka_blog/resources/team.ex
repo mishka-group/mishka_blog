@@ -190,6 +190,7 @@ defmodule MishkaBlog.Team do
     primary_key_type :uuid_v7
     change_tracking_mode :snapshot
     store_action_name? true
+    public_timestamps? true
     store_action_inputs? true
     ignore_attributes [:inserted_at, :updated_at, :archived_at]
     ignore_actions [:unarchive, :permanent_destroy, :master_unarchive, :master_permanent_destroy]
