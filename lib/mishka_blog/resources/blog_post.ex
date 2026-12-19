@@ -252,7 +252,7 @@ defmodule MishkaBlog.BlogPost do
       :master_bloggers,
       :tenant_bloggers,
       comments: [:author, :author_profile],
-      master_comments: [:author],
+      master_comments: [:author, :author_profile],
       tenant_comments: [:author, :author_profile],
       bloggers: [:user],
       master_bloggers: [:user],
