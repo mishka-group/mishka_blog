@@ -120,11 +120,14 @@ defmodule MishkaBlog.Application do
   # The blog's writes an agent receipt can be kept for (an `agent:operations` plugin, see
   # `MishkaCmsCore.Agent.Operation`), every action of its resources an agent may call (an
   # `agent:actions` plugin, `MishkaBlog.Plugins.AgentActions`), and its public reads an agent may
-  # call with no sign-in through the CMS hub (a `hub:tools` plugin, `MishkaBlog.Plugins.HubTools`).
+  # call with no sign-in through the CMS hub (a `hub:tools` plugin, `MishkaBlog.Plugins.HubTools`),
+  # and its published posts as a source Mishka Automation's Knowledge searches where they are (a
+  # `knowledge:sources` plugin, `MishkaBlog.Plugins.KnowledgeSources`).
   @agent_plugins [
     MishkaBlog.Plugins.AgentOperations,
     MishkaBlog.Plugins.AgentActions,
-    MishkaBlog.Plugins.HubTools
+    MishkaBlog.Plugins.HubTools,
+    MishkaBlog.Plugins.KnowledgeSources
   ]
 
   # Each code block of a post being written is lexed in a task of its own under this supervisor — see
