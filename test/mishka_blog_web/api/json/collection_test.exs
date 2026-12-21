@@ -1348,7 +1348,7 @@ defmodule MishkaBlogWeb.Api.Json.CollectionTest do
         assert %{"changes" => %{"description" => "Version 4"}} = latest_version
 
         recent_versions = body["data"]["attributes"]["recent_versions"]
-        assert length(recent_versions) == 5
+        assert [_, _, _, _, _] = recent_versions
 
         descriptions = Enum.map(recent_versions, & &1["changes"]["description"])
         assert Enum.at(descriptions, 0) == "Version 4"
