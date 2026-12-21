@@ -175,6 +175,7 @@ defmodule MishkaBlog.Tag do
     primary_key_type :uuid_v7
     change_tracking_mode :snapshot
     store_action_name? true
+    public_timestamps? true
     store_action_inputs? true
     ignore_attributes [:inserted_at, :updated_at, :archived_at]
     ignore_actions [:unarchive, :permanent_destroy, :master_unarchive, :master_permanent_destroy]
@@ -1302,7 +1303,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :get_with_versions do
-      description "Retrieves tag with paginated version history (tenant users)"
+      description "Gets one tag that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
       get? true
 
       argument :versions_limit, :integer do
@@ -1333,7 +1334,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :master_get_with_versions do
-      description "Retrieves tag with paginated version history (master users)"
+      description "Gets one tag that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
       multitenancy :bypass
       get? true
 
@@ -1365,7 +1366,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :list_versions do
-      description "Lists all versions for a tag (tenant users)"
+      description "Gets one tag that is not archived with all its versions, newest first, each with when it was written (tenant users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
       argument :tag_id, :uuid do
@@ -1398,7 +1399,7 @@ defmodule MishkaBlog.Tag do
     end
 
     read :master_list_versions do
-      description "Lists all versions for a tag (master users)"
+      description "Gets one tag that is not archived with all its versions, newest first, each with when it was written (master users)"
       multitenancy :bypass
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
@@ -1564,6 +1565,26 @@ defmodule MishkaBlog.Tag do
                version: MishkaBlog.Tag.Version,
                master: true,
                label: dgettext_noop("errors", "tag")}
+    end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this tag again over its old picture, in the background (tenant users). A record visitors cannot open shows no card and is refused"
+
+      argument :tag_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :tag_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this tag again over its old picture, in the background (master users)"
+
+      argument :tag_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :tag_id, master: true}
     end
   end
 

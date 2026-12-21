@@ -193,6 +193,7 @@ defmodule MishkaBlog.Collection do
     primary_key_type :uuid_v7
     change_tracking_mode :snapshot
     store_action_name? true
+    public_timestamps? true
     store_action_inputs? true
     ignore_attributes [:inserted_at, :updated_at, :archived_at]
     ignore_actions [:unarchive, :permanent_destroy, :master_unarchive, :master_permanent_destroy]
@@ -1139,7 +1140,7 @@ defmodule MishkaBlog.Collection do
     field :featured, :boolean, derives: "validate(boolean)"
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1563,7 +1564,7 @@ defmodule MishkaBlog.Collection do
     end
 
     read :get_with_versions do
-      description "Retrieves collection with paginated version history (tenant users)"
+      description "Gets one collection that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
       get? true
 
       argument :versions_limit, :integer do
@@ -1594,7 +1595,7 @@ defmodule MishkaBlog.Collection do
     end
 
     read :master_get_with_versions do
-      description "Retrieves collection with paginated version history (master users)"
+      description "Gets one collection that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
       multitenancy :bypass
       get? true
 
@@ -1626,7 +1627,7 @@ defmodule MishkaBlog.Collection do
     end
 
     read :list_versions do
-      description "Lists all versions for a collection (tenant users)"
+      description "Gets one collection that is not archived with all its versions, newest first, each with when it was written (tenant users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
       argument :collection_id, :uuid do
@@ -1647,7 +1648,7 @@ defmodule MishkaBlog.Collection do
     end
 
     read :master_list_versions do
-      description "Lists all versions for a collection (master users)"
+      description "Gets one collection that is not archived with all its versions, newest first, each with when it was written (master users)"
       multitenancy :bypass
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
@@ -1803,6 +1804,26 @@ defmodule MishkaBlog.Collection do
                version: MishkaBlog.Collection.Version,
                master: true,
                label: dgettext_noop("errors", "collection")}
+    end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this category again over its old picture, in the background (tenant users). A record visitors cannot open shows no card and is refused"
+
+      argument :collection_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :collection_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this category again over its old picture, in the background (master users)"
+
+      argument :collection_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :collection_id, master: true}
     end
   end
 

@@ -36,6 +36,9 @@ defmodule MishkaBlog.Agent.ActionsTest do
                    comment:approve comment:flag comment:mark_spam),
         do: assert(declared["blog:#{name}"].rule == :ask)
 
+    for resource <- ~w(blog_post collection tag blogger team),
+        do: assert(declared["blog:#{resource}:restore_version"].rule == :ask)
+
     for name <- ~w(blog_post:unarchive comment:pin blog_post:read),
         do: assert(declared["blog:#{name}"].rule == nil)
   end
@@ -68,6 +71,25 @@ defmodule MishkaBlog.Agent.ActionsTest do
 
     assert %{action: :analytics, master_action: :master_analytics, group: "content"} =
              declared["blog:post_view_daily:analytics"]
+  end
+
+  test "the generic actions that only read are declared reads, and run alone" do
+    declared = declared()
+
+    for name <- ~w(blog_post:feed blog_post:preview_version blogger:preview_version
+                   team:preview_version collection:preview_version tag:preview_version
+                   post_view_daily:analytics),
+        do: assert(%{type: :read, rule: nil} = declared["blog:#{name}"])
+
+    assert %{type: :update} = declared["blog:blog_post:restore_version"]
+  end
+
+  test "a record's version reads tell an agent they leave archived records out" do
+    declared = declared()
+
+    for resource <- ~w(blog_post collection tag blogger team),
+        action <- ~w(get_with_versions list_versions),
+        do: assert(declared["blog:#{resource}:#{action}"].summary =~ "not archived")
   end
 
   test "what a job, the paper trail or a parent writes is no tool" do

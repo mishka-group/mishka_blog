@@ -1799,6 +1799,23 @@ defmodule MishkaBlogWeb.Api.Json.BlogPostTest do
         assert [user] = included(response, "user")
         assert user["attributes"]["email"] == to_string(author.email)
       end
+
+      test "a master admin gets the author's profile through include=master_comments.author_profile",
+           %{post: post, master_user: master_user} do
+        token = sign_in_master(master_user)
+
+        response =
+          make_api_request(
+            "#{@api_master_path}/#{post.id}?include=master_comments.author_profile",
+            %{},
+            method: :get,
+            headers: [{"authorization", "Bearer #{token}"}, {"x-no-tenant", "true"}]
+          )
+
+        assert response.status == 200
+        assert [profile] = included(response, "blogger")
+        assert profile["attributes"]["display_name"] == "Commenter Profile"
+      end
     end
 
     describe "Paginated relationships - BlogPost with bloggers and users" do

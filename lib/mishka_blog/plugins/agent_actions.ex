@@ -48,12 +48,24 @@ defmodule MishkaBlog.Plugins.AgentActions do
       or at its time.
     * `:ask` for `destroy` of a post, a category, a tag, a blogger, a team and a comment: archiving
       takes it off the site's pages. Its `unarchive` is the undo and runs alone.
+    * `:ask` for `restore_version` of a post, a category, a tag, a blogger and a team: it puts an
+      older version's content back over the current one, and the panel confirms it too.
     * `:ask` for a comment's `approve`, `flag` and `mark_spam`: approving shows a comment to
       readers, and the other two take it off the page.
 
     * `:ask` for a post's `create` and `update` only when they set `status` to `published` or
       `scheduled`, and for a comment's only when they set it to `approved`, `flagged` or `spam`:
       the same change as `publish` or `approve`, sent in one edit, so it asks first like them.
+
+  ## Reads
+
+  The generic actions that only read are declared `reads`, so a reader treats them as a read: a
+  post's `feed`, the `preview_version` of a post, a blogger and a team (a category's and a tag's are
+  read actions already), and the analytics numbers.
+
+  `regenerate_share_card` of a post, a category, a tag, a blogger and a team draws the record's
+  share card again in the background, as the Regenerate button of its Share image field does. It
+  changes no row, so it runs alone.
 
   Everything else is a read or a change that can be undone, and runs alone.
   """
@@ -101,6 +113,12 @@ defmodule MishkaBlog.Plugins.AgentActions do
       {MishkaBlog.BloggerFollower, [:destroy], "the same delete as unfollow"},
       {MishkaBlog.TeamFollower, [:destroy], "the same delete as unfollow"}
     ],
+    reads: [
+      {MishkaBlog.BlogPost, [:feed, :preview_version]},
+      {MishkaBlog.Blogger, [:preview_version]},
+      {MishkaBlog.Team, [:preview_version]},
+      {MishkaBlog.PostViewDaily, [:analytics]}
+    ],
     rules: [
       {MishkaBlog.BlogPost, :permanent_destroy, :person},
       {MishkaBlog.Collection, :permanent_destroy, :person},
@@ -120,6 +138,11 @@ defmodule MishkaBlog.Plugins.AgentActions do
       {MishkaBlog.Blogger, :destroy, :ask},
       {MishkaBlog.Team, :destroy, :ask},
       {MishkaBlog.Comment, :destroy, :ask},
+      {MishkaBlog.BlogPost, :restore_version, :ask},
+      {MishkaBlog.Collection, :restore_version, :ask},
+      {MishkaBlog.Tag, :restore_version, :ask},
+      {MishkaBlog.Blogger, :restore_version, :ask},
+      {MishkaBlog.Team, :restore_version, :ask},
       {MishkaBlog.Comment, :approve, :ask},
       {MishkaBlog.Comment, :flag, :ask},
       {MishkaBlog.Comment, :mark_spam, :ask},

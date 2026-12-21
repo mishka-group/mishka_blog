@@ -25,7 +25,8 @@ defmodule MishkaBlog.Plugins.HubTools do
   site's row are never in the answer.
 
     * `open_fields` is an allow list: the answer holds only these and the record's id. A post's
-      `permissions`, `status`, `schema` and the like are left out.
+      `permissions`, `status`, `schema` and the like are left out; its `url` is the whole address
+      a reader opens it at (`MishkaBlog.Resources.Calculations.Url`).
     * `open_args` are the action's own arguments a stranger may send; a list takes an optional
       `language` (a language tag such as `de`; every language when left out), a read of one
       record takes none, so a stranger sends its `slug`. Both lists also take `limit` and
@@ -47,7 +48,8 @@ defmodule MishkaBlog.Plugins.HubTools do
     :featured_image_url,
     :reading_time_minutes,
     :published_at,
-    :language
+    :language,
+    :url
   ]
   @term_fields [:name, :slug, :description, :language]
 

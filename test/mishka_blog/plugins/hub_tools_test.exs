@@ -20,14 +20,20 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
 
   alias MishkaBlog.{BlogPost, Collection, Tag}
   alias MishkaBlog.Plugins.HubTools
+  alias MishkaCmsCore.Runtime.States.{SiteState, WebRunTimeMetaDataState}
 
   @nobody %{shared: %{hub: %{open: true, client_id: nil, read_only: true, approved: false}}}
 
-  # The read the hub runs for a stranger: no actor, the site, its own context, the open fields.
+  # The read the hub runs for a stranger: no actor, the site, its own context, the open fields
+  # selected when they are attributes and loaded when they are calculations.
   defp as_nobody(tool, site, named, args \\ %{}) do
+    {attributes, loaded} =
+      Enum.split_with(tool.open_fields, &Ash.Resource.Info.attribute(tool.resource, &1))
+
     tool.resource
     |> Ash.Query.new()
-    |> Ash.Query.select(tool.open_fields)
+    |> Ash.Query.select(attributes)
+    |> Ash.Query.load(loaded)
     |> Ash.Query.for_read(tool.action, args,
       actor: nil,
       tenant: site.id,
@@ -70,9 +76,14 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
         assert tool.open_fields != [], tool.name
         assert tool.name =~ ~r/^[a-z0-9_]+([:.][a-z0-9_]+)+$/
 
-        for field <- tool.open_fields ++ tool.get_by do
+        for field <- tool.get_by do
           assert Ash.Resource.Info.public_attribute(tool.resource, field),
                  "#{tool.name} names #{field}, which is not a public attribute"
+        end
+
+        for field <- tool.open_fields do
+          assert Ash.Resource.Info.public_field(tool.resource, field),
+                 "#{tool.name} names #{field}, which is not a public field"
         end
 
         public_args = for %{public?: true, name: name} <- action.arguments, do: name
@@ -152,6 +163,31 @@ defmodule MishkaBlog.Plugins.HubToolsTest do
       assert %Ash.NotLoaded{} = post.permissions
       assert %Ash.NotLoaded{} = post.status
       assert {post.id, post.title} == {posts.published.id, posts.published.title}
+    end
+
+    test "a post's whole address, at the site's post page", %{site: site, posts: posts} do
+      :ok = SiteState.save(Map.take(site, [:id, :name, :host, :priority, :active, :master]))
+
+      :ok =
+        WebRunTimeMetaDataState.save(%{
+          id: Ecto.UUID.generate(),
+          site: site.name,
+          path: "/:lang/blog/:slug",
+          title: "post",
+          created_at: DateTime.utc_now(),
+          section: "Page",
+          priority: 0,
+          language: nil,
+          record: "blog:post"
+        })
+
+      on_exit(fn ->
+        WebRunTimeMetaDataState.delete_by_site(site.name)
+        SiteState.delete(site.id)
+      end)
+
+      [post] = list("blog:blog_post:public_list", site)
+      assert post.url =~ ~r"^https?://#{site.host}(:\d+)?/blog/#{posts.published.slug}$"
     end
 
     test "the active categories and the tags of its site only", %{site: site, other: other} do

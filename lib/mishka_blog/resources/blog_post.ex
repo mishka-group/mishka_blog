@@ -215,6 +215,7 @@ defmodule MishkaBlog.BlogPost do
     primary_key_type :uuid_v7
     change_tracking_mode :snapshot
     store_action_name? true
+    public_timestamps? true
     store_action_inputs? true
     ignore_attributes [:inserted_at, :updated_at, :archived_at]
     ignore_actions [:unarchive, :permanent_destroy, :master_unarchive, :master_permanent_destroy]
@@ -251,7 +252,7 @@ defmodule MishkaBlog.BlogPost do
       :master_bloggers,
       :tenant_bloggers,
       comments: [:author, :author_profile],
-      master_comments: [:author],
+      master_comments: [:author, :author_profile],
       tenant_comments: [:author, :author_profile],
       bloggers: [:user],
       master_bloggers: [:user],
@@ -1468,7 +1469,7 @@ defmodule MishkaBlog.BlogPost do
 
     field :featured, :boolean, derives: "validate(boolean)"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :number, :integer, derives: "validate(optional=[integer, min_len=1])"
@@ -2295,7 +2296,8 @@ defmodule MishkaBlog.BlogPost do
     # VERSION MANAGEMENT - Read Actions
     read :get_with_versions do
       get? true
-      description "Gets a single blog post with paginated sorted versions (tenant users)"
+
+      description "Gets one blog post that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (tenant users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -2321,7 +2323,8 @@ defmodule MishkaBlog.BlogPost do
     read :master_get_with_versions do
       get? true
       multitenancy :bypass
-      description "Gets a single blog post with paginated sorted versions (master users)"
+
+      description "Gets one blog post that is not archived with a page of its versions (versions_limit, versions_offset), newest first, each with when it was written (master users)"
 
       argument :versions_limit, :integer, allow_nil?: true, default: 20
       argument :versions_offset, :integer, allow_nil?: true, default: 0
@@ -2345,7 +2348,7 @@ defmodule MishkaBlog.BlogPost do
     end
 
     read :list_versions do
-      description "Returns blog post with all versions loaded, sorted by date (tenant users)"
+      description "Gets one blog post that is not archived with all its versions, newest first, each with when it was written (tenant users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
 
       argument :post_id, :uuid, allow_nil?: false
@@ -2375,7 +2378,7 @@ defmodule MishkaBlog.BlogPost do
     end
 
     read :master_list_versions do
-      description "Returns blog post with all versions loaded, sorted by date (master users)"
+      description "Gets one blog post that is not archived with all its versions, newest first, each with when it was written (master users)"
       pagination offset?: true, default_limit: 20, max_page_size: 100, countable: true
       multitenancy :bypass
 
@@ -2610,6 +2613,26 @@ defmodule MishkaBlog.BlogPost do
       argument :key, :string
 
       run MishkaBlog.Resources.Actions.Feed
+    end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this blog post again over its old picture, in the background (tenant users). A record visitors cannot open shows no card and is refused"
+
+      argument :post_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :post_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this blog post again over its old picture, in the background (master users)"
+
+      argument :post_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaBlog.Resources.Actions.RegenerateShareCard, record: :post_id, master: true}
     end
   end
 
@@ -3123,6 +3146,12 @@ defmodule MishkaBlog.BlogPost do
     calculate :rendered_content,
               :string,
               {MishkaCmsCore.Runtime.Resources.Calculations.RenderContent, source: :content}
+
+    calculate :url, :string, MishkaBlog.Resources.Calculations.Url do
+      public? true
+
+      description "The post's full public address on its site (scheme, host and port), or nil when the site has no post page or the post cannot fill its path"
+    end
 
     # The featured image with its Media row's size and placeholder, one read for the batch: what
     # the public cover and cards draw their variants from.
