@@ -15,7 +15,7 @@
 - Versions of posts, categories, tags, bloggers and teams show when they were written; the version reads say they read records that are not archived
 - A master includes a comment's author profile through `master_comments`
 - Agents read the feed, version previews and analytics as reads
-- Every dependency is on its newest Hex release (earmark_parser 1.4.49 in `mix.lock`, and the unused comeonin, ex_ast, glob_ex, igniter, owl, rewrite, spitfire and text_diff leave it; every requirement in `mix.exs` names the newest minor)
+- Every dependency is on its newest Hex release (earmark_parser 1.4.49 in `mix.lock`, and the unused ex_ast, glob_ex, igniter, owl, rewrite, spitfire and text_diff leave it; every requirement in `mix.exs` names the newest minor); bcrypt_elixir stays on 3.3 with no override, as ash_authentication 4.15 asks for `~> 3.0` and Hex publishes no package that overrides a dependency
 
 # Changelog for MishkaBlog 0.0.6
 
