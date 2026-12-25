@@ -1,7 +1,7 @@
 # A post asks before it goes live
 
 - **Done**: branch `feat/a-publish-may-be-refused`, two commits: the property tests' generators, and
-  `blog:post:before_publish`. The pull request waits for the owner's push.
+  `blog:post:before_publish`, and its pull request.
 - **The event**: `resources/__changes/publish_lifecycle.ex` asks in a `before_action`, so every way a post goes live passes it once.
   It refuses when a plugin raises or cannot run (hard rule 26).
 - **The schedule**: `workers/publish_scheduled_worker.ex` publishes post by post. A refused one is unpublished and
