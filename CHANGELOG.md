@@ -1,5 +1,7 @@
 # Changelog for MishkaBlog 0.0.8
 
+- A post asks `"blog:post:before_publish"` before it goes live, in every way it can: the Publish button, a master's, a post saved as published and its scheduled time (`MishkaBlog.Resources.Changes.PublishLifecycle`). A plugin is handed the changeset, as the core's before hook hands one, and gives it back, changed, or refused with a sentence the form shows. In a bulk publish each post is asked on its own. With no plugin nothing changes
+- A scheduled post that may not be published at its time goes back to a draft with its schedule cleared, and the site's blog admins get one notification with the reason, "A scheduled post was not published" (`MishkaBlog.Notifiers.PostHeldBack`, with its own switch in the blog's settings). It was tried again every minute before, and one refused post held back the others of its batch. Unpublish also takes back a scheduled post whose time has come
 - The posts page has an address for one post: `/admin/dashboard/blog/posts?post=<id>` opens it in its form. "Open the record" on an agent receipt about a post leads there, through Mishka Automation's `automation:receipt:links` event (`MishkaBlog.Plugins.ReceiptLinks`); the blog does not depend on Automation
 - Every dependency is on its newest Hex release (plug 1.21.0, which keeps uploaded files from other local users, CVE-2026-155471; localize 1.16.1, sourceror 1.13.2, swoosh 1.32.0)
 

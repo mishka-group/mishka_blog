@@ -7,7 +7,9 @@ defmodule MishkaBlog.Workers.PublishScheduledWorkerTest do
 
   alias MishkaBlog.BlogPost
   alias MishkaBlog.Repo
+  alias MishkaBlog.Test.Plugins.BlogPostBeforePublishProbe
   alias MishkaBlog.Workers.PublishScheduledWorker
+  alias MishkaCmsCore.Notify.Notification
 
   # A schedule can only be written in the future (`scheduled_publish_future`), so a due post is a
   # scheduled one whose time is moved back with the check off. The check comes back NOT VALID: the
@@ -142,6 +144,67 @@ defmodule MishkaBlog.Workers.PublishScheduledWorkerTest do
       run!()
 
       assert row(due) == first
+    end
+  end
+
+  describe "a due post a plugin refuses" do
+    setup do
+      {:ok, _} =
+        MishkaInstaller.Event.Event.write(%{
+          name: BlogPostBeforePublishProbe,
+          event: "blog:post:before_publish",
+          extension: :mishka_installer,
+          status: :started
+        })
+
+      :ok =
+        MishkaInstaller.Event.EventHandler.do_compile("blog:post:before_publish", :start, false)
+
+      on_exit(fn ->
+        MishkaInstaller.Event.Event.unregister(:name, BlogPostBeforePublishProbe, false)
+      end)
+    end
+
+    test "is a draft again with one notification that says why, and the others are published" do
+      site = create_site!()
+
+      admin =
+        [site_id: site.id]
+        |> create_user!()
+        |> Ash.Changeset.for_update(
+          :assign_permissions,
+          %{permission_ids: [named_permission!("admin:dashboard:blog:post").id]},
+          authorize?: false
+        )
+        |> Ash.update!()
+
+      [refused, fine] =
+        with_schedule_check_off(fn ->
+          posts = [first, _second] = [scheduled!(site, -5), scheduled!(site, -3)]
+
+          Repo.query!("UPDATE mishka_blog_posts SET title = 'A refused word' WHERE id = $1", [
+            Ecto.UUID.dump!(first.id)
+          ])
+
+          posts
+        end)
+
+      run!()
+
+      assert %{status: "draft", published_at: nil, scheduled_publish_at: nil} = row(refused)
+      assert %{status: "published"} = row(fine)
+
+      # The next minute's run has nothing to try again, and tells nobody a second time.
+      run!()
+
+      assert [told] =
+               Notification
+               |> Ash.Query.for_read(:feed)
+               |> Ash.read!(actor: admin, tenant: site.id, page: false)
+               |> Enum.filter(&(&1.type == "blog:post:held_back"))
+
+      assert told.body == "A refused word: This word may not be published."
+      assert told.link =~ refused.id
     end
   end
 
