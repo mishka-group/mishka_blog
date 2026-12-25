@@ -13,6 +13,10 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   render and shown in a modal beside the form's, the same way
   `MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index` shows a collection's.
 
+  `?post=<id>` in the address opens that post in the form, once: a filter or a page of the table
+  keeps the form as it is. A post the person may not read, or one that is gone, opens nothing and
+  says so.
+
   Restoring goes through the generic `:restore_version_api` / `:master_restore_version_api` actions
   rather than the `update` twins of the same name: `Ash.ActionInput.for_action/3` only accepts an
   action of type `:action`, and handed an update it raises rather than returning `{:error, _}`.
@@ -30,6 +34,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
 
   alias MishkaBlog.BlogPost
   alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
+  alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -51,6 +56,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
       socket
       |> assign(:page_title, gettext("Blog Posts"))
       |> assign(:url_state, nil)
+      |> assign(:linked_post, nil)
       |> VersionsModal.assign_defaults()
 
     {:ok, new_socket}
@@ -59,20 +65,14 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   @impl true
   def handle_params(params, uri, socket) do
     url_state = UrlSync.decode(params, uri, MishkaBlog.BlogPost)
-    {:noreply, assign(socket, :url_state, url_state)}
+    {:noreply, socket |> assign(:url_state, url_state) |> open_linked(params["post"])}
   end
 
   # A language chip opens that edition in the form the row's Edit action opens, so a post has one
   # edit path whichever language you reached it by.
   @impl true
-  def handle_event("show_edition", %{"id" => post_id}, socket) do
-    send_update(MishkaGervaz.Form.Web.Live,
-      id: MishkaGervaz.Resource.Info.Form.component_id(BlogPost),
-      record_id: post_id
-    )
-
-    {:noreply, open_modal(socket, @form_modal)}
-  end
+  def handle_event("show_edition", %{"id" => post_id}, socket),
+    do: {:noreply, open_form(socket, post_id)}
 
   def handle_event("close_versions", _params, socket) do
     {:noreply, VersionsModal.reset(socket)}
@@ -153,4 +153,37 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   def handle_async(:load_versions, result, socket) do
     {:noreply, VersionsModal.loaded(socket, @versions, result)}
   end
+
+  # The table then puts its own address in place of this one, and a patch clears the flash: what
+  # was said about a post that is not there is said once more with it.
+  defp open_linked(%{assigns: %{linked_post: before}} = socket, id)
+       when is_binary(id) and before not in [id, {:missing, id}] do
+    case connected?(socket) && read_post(socket.assigns.current_user, id) do
+      false -> socket
+      {:ok, %BlogPost{}} -> socket |> assign(:linked_post, id) |> open_form(id)
+      _none -> socket |> assign(:linked_post, {:missing, id}) |> put_flash(:error, not_found())
+    end
+  end
+
+  defp open_linked(%{assigns: %{linked_post: {:missing, _id}}} = socket, nil),
+    do: socket |> assign(:linked_post, nil) |> put_flash(:error, not_found())
+
+  defp open_linked(socket, _none), do: socket
+
+  defp open_form(socket, post_id) do
+    send_update(MishkaGervaz.Form.Web.Live,
+      id: MishkaGervaz.Resource.Info.Form.component_id(BlogPost),
+      record_id: post_id
+    )
+
+    open_modal(socket, @form_modal)
+  end
+
+  defp read_post(%User{site_id: nil} = user, id),
+    do: Ash.get(BlogPost, id, action: :master_get, actor: user, not_found_error?: false)
+
+  defp read_post(%User{site_id: site_id} = user, id),
+    do: Ash.get(BlogPost, id, tenant: site_id, actor: user, not_found_error?: false)
+
+  defp not_found, do: Gettext.gettext(MishkaCmsCore.Gettext, @versions[:not_found])
 end

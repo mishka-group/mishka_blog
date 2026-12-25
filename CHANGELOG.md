@@ -1,3 +1,8 @@
+# Changelog for MishkaBlog 0.0.8
+
+- The posts page has an address for one post: `/admin/dashboard/blog/posts?post=<id>` opens it in its form. "Open the record" on an agent receipt about a post leads there, through Mishka Automation's `automation:receipt:links` event (`MishkaBlog.Plugins.ReceiptLinks`); the blog does not depend on Automation
+- Every dependency is on its newest Hex release (plug 1.21.0, which keeps uploaded files from other local users, CVE-2026-155471; localize 1.16.1, sourceror 1.13.2, swoosh 1.32.0)
+
 # Changelog for MishkaBlog 0.0.7
 
 - A post, a category, a tag, a blogger and a team have a `regenerate_share_card` action (and its `master_` twin), the Regenerate button of their Share image field, so the hub draws a record's share card again over the old picture (`MishkaBlog.Resources.Actions.RegenerateShareCard`): it reads the record as the caller, queues a forced look and answers that it was queued; a record visitors cannot open shows no card and is refused with a sentence. Restoring a version of a post, a category, a tag, a blogger or a team asks first in the hub, as its confirmation does in the panel
