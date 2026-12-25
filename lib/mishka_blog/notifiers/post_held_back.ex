@@ -25,7 +25,7 @@ defmodule MishkaBlog.Notifiers.PostHeldBack do
   def type, do: @type_name
 
   @doc "Tells that `post` was held back for `error`, what the write that would publish it answered."
-  @spec tell(Ash.Resource.record(), Exception.t()) :: :ok
+  @spec tell(Ash.Resource.Record.t(), Exception.t()) :: :ok
   def tell(post, error) do
     title = to_string(post.title)
     reason = reason(error)
