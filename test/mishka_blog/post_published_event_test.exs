@@ -9,6 +9,7 @@ defmodule MishkaBlog.Test.PostPublishedEventTest do
   """
   use MishkaBlog.DataCase, async: false
 
+  alias MishkaBlog.BlogPost
   alias MishkaBlog.Test.Plugins.BlogPostPublishedProbe
   alias MishkaInstaller.Event.{Event, EventHandler}
 
@@ -66,5 +67,54 @@ defmodule MishkaBlog.Test.PostPublishedEventTest do
 
     post_id = post.id
     assert_receive {:blog_post_published, ^post_id, _site_id}
+  end
+
+  describe "each way a post becomes published fires it once" do
+    setup %{post: post} do
+      master = create_user_with_permissions!(["*"])
+
+      %{
+        master: master,
+        unscoped: Ash.get!(BlogPost, post.id, action: :master_get, actor: master)
+      }
+    end
+
+    test "a master publishes a draft of the site", ctx do
+      %{site: site, post: post, master: master, unscoped: unscoped} = ctx
+
+      unscoped |> Ash.Changeset.for_update(:master_publish, %{}, actor: master) |> Ash.update!()
+
+      assert fired() == [{post.id, site.id}]
+    end
+
+    test "an update saves a draft as published", %{site: site, post: post} do
+      post
+      |> Ash.Changeset.for_update(:update, %{status: :published},
+        tenant: site.id,
+        authorize?: false
+      )
+      |> Ash.update!()
+
+      assert fired() == [{post.id, site.id}]
+    end
+
+    test "a master's update saves a draft as published", ctx do
+      %{site: site, post: post, master: master, unscoped: unscoped} = ctx
+
+      unscoped
+      |> Ash.Changeset.for_update(:master_update, %{status: :published}, actor: master)
+      |> Ash.update!()
+
+      assert fired() == [{post.id, site.id}]
+    end
+  end
+
+  # The probe runs in the writer, so once the write has returned its messages are all here.
+  defp fired do
+    receive do
+      {:blog_post_published, post_id, site_id} -> [{post_id, site_id} | fired()]
+    after
+      0 -> []
+    end
   end
 end
