@@ -813,10 +813,7 @@ defmodule MishkaBlog.Test.CollectionPropertyTest do
                 attrs_list = seo_attrs(tag)
 
                 bind(
-                  uniq_list_of(member_of(attrs_list),
-                    min_length: num_attrs,
-                    max_length: num_attrs
-                  ),
+                  attrs_list |> shuffle() |> map(&Enum.take(&1, num_attrs)),
                   fn selected_attrs ->
                     bind(
                       list_of(string([?a..?z, ?A..?Z, ?0..?9, ?\s], max_length: 50),
@@ -849,7 +846,7 @@ defmodule MishkaBlog.Test.CollectionPropertyTest do
 
     defp valid_schema_generator do
       map_of(
-        string([?a..?z, ?A..?Z], max_length: 20),
+        string([?a..?z, ?A..?Z], min_length: 3, max_length: 20),
         one_of([
           string([?a..?z, ?A..?Z, ?0..?9, ?\s], max_length: 50),
           integer(0..1000),

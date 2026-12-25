@@ -4,13 +4,20 @@
 
 defmodule MishkaBlog.Workers.PublishScheduledWorker do
   @moduledoc """
-  Publishes every scheduled post whose time has come (Oban Cron). One bulk `:master_publish` over
-  `:due_scheduled` across all sites, run as the system (`authorize?: false`), streaming so a large
-  backlog publishes in constant memory. Each post gets its scheduled time as `published_at` and
+  Publishes every scheduled post whose time has come (Oban Cron): one `:master_publish` for each of
+  `:due_scheduled` across all sites, run as the system (`authorize?: false`), read as a stream so a
+  large backlog publishes in constant memory. Each post gets its scheduled time as `published_at` and
   loses its schedule (`MishkaBlog.Resources.Changes.PublishLifecycle`), and the publish notifies as
   any master publish does: the broadcast, the sitemap, the share card and the feeds follow.
 
   A post already published is no longer `:scheduled`, so a second run publishes nothing.
+
+  A post that may not be published, because a plugin on `"blog:post:before_publish"` refused it or it
+  no longer passes the blog's own checks, goes back to a draft with its schedule cleared
+  (`:master_unpublish`), and the site's blog admins get one notification with the reason
+  (`MishkaBlog.Notifiers.PostHeldBack`). It is not tried again: a person changes it and schedules or
+  publishes it. The other posts of the run go on. Any other error (the database is away) fails the
+  job, which Oban tries again.
 
   The host runs it on its crontab, once a minute:
 
@@ -24,20 +31,39 @@ defmodule MishkaBlog.Workers.PublishScheduledWorker do
   use Oban.Worker, queue: :maintenance, max_attempts: 3
 
   alias MishkaBlog.BlogPost
+  alias MishkaBlog.Notifiers.PostHeldBack
 
   @impl Oban.Worker
   def perform(_job) do
     BlogPost
     |> Ash.Query.for_read(:due_scheduled, %{}, authorize?: false)
-    |> Ash.bulk_update(:master_publish, %{},
-      authorize?: false,
-      strategy: [:stream],
-      notify?: true,
-      return_errors?: true
-    )
+    |> Ash.stream!()
+    |> Enum.flat_map(&publish/1)
     |> case do
-      %Ash.BulkResult{status: :success} -> :ok
-      %Ash.BulkResult{errors: errors} -> {:error, errors}
+      [] -> :ok
+      errors -> {:error, errors}
     end
   end
+
+  defp publish(post) do
+    case write(post, :master_publish) do
+      {:ok, _post} -> []
+      {:error, %Ash.Error.Invalid{} = refused} -> hold_back(post, refused)
+      {:error, error} -> [error]
+    end
+  end
+
+  defp hold_back(post, refused) do
+    case write(post, :master_unpublish) do
+      {:ok, draft} ->
+        :ok = PostHeldBack.tell(draft, refused)
+        []
+
+      {:error, error} ->
+        [error]
+    end
+  end
+
+  defp write(post, action),
+    do: post |> Ash.Changeset.for_update(action, %{}, authorize?: false) |> Ash.update()
 end

@@ -20,10 +20,12 @@ own name: `after_master_update`. `PostViewDaily` fires none.
 ## Before a write
 
 The payload is the changeset, the `meta` as above. A plugin answers the changeset, changed or with an error, which refuses the write.
-A plugin that raises refuses nothing.
+A plugin that raises refuses nothing, but for a publish: while a plugin of `blog:post:before_publish` cannot run, or when one
+raises, the publish is refused.
 
 | Event | Runs before |
 |---|---|
+| `blog:post:before_publish` | a post goes live, in every way it can: the Publish button, a master's, a save as published and its schedule, whose refused post is a draft again |
 | `blog:blog_post:before_create` | a post is created by a site's admin |
 | `blog:comment:before_create_public` | a signed-in reader's comment is kept |
 
@@ -61,3 +63,5 @@ The moduledoc of the module that fires each of them has a whole small plugin.
 whole: `blog:blog_post:public_list`, `blog:blog_post:public_get`, `blog:collection:public_list`, `blog:collection:public_get`,
 `blog:tag:public_list` and `blog:tag:public_get` are the reads the CMS hub may offer without a sign-in
 (`MishkaBlog.Plugins.HubTools`), `blog:blog_post:publish` a write that keeps a receipt (`MishkaBlog.Plugins.AgentOperations`). No plugin hears them.
+`blog:post:held_back` is the kind of the notification that says why a scheduled post is a draft again
+(`MishkaBlog.Notifiers.PostHeldBack`).

@@ -30,6 +30,15 @@ defmodule MishkaBlog.Notifiers.NotifySettings do
       description:
         gettext_noop("Sends an email to this site's blog admins each time a post goes live."),
       user_label: gettext_noop("New posts published")
+    },
+    %{
+      type: "blog:post:held_back",
+      label: gettext_noop("Notify blog admins when a scheduled post is not published"),
+      description:
+        gettext_noop(
+          "Sends an email to this site's blog admins when a scheduled post may not be published at its time and goes back to a draft, with the reason."
+        ),
+      user_label: gettext_noop("Scheduled posts not published")
     }
   ]
 

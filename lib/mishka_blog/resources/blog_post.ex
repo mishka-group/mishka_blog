@@ -2736,9 +2736,14 @@ defmodule MishkaBlog.BlogPost do
              on: [:create],
              before_action?: true
 
-    # A scheduled time still to come, said with the form's own label for the field.
+    # A scheduled time still to come, said with the form's own label for the field. An unpublish
+    # clears the time, also one that has come.
     validate compare(:scheduled_publish_at, greater_than_or_equal_to: &DateTime.utc_now/0),
-      where: [present(:scheduled_publish_at), changing(:scheduled_publish_at)],
+      where: [
+        negate(action_is([:unpublish, :master_unpublish])),
+        present(:scheduled_publish_at),
+        changing(:scheduled_publish_at)
+      ],
       message: dgettext_noop("errors", "Publish At must be in the future.")
 
     # A blogger without Can Publish Directly saves a draft for an editor to publish.
