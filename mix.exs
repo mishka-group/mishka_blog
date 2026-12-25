@@ -136,7 +136,8 @@ defmodule MishkaBlog.MixProject do
     [
       licenses: ["Apache-2.0"],
       maintainers: ["Shahryar Tavakkoli"],
-      files: ~w(lib priv/cms_ui_kits .formatter.exs mix.exs LICENSE README*),
+      files:
+        ~w(lib priv/cms_ui_kits usage-rules .formatter.exs mix.exs LICENSE README* usage-rules.md),
       links: %{
         "Mishka Blog" => "https://mishka.tools/cms/extensions/blog",
         "Official document" => "https://mishka.tools/cms/extensions/blog/docs",
