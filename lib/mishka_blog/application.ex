@@ -122,12 +122,14 @@ defmodule MishkaBlog.Application do
   # `agent:actions` plugin, `MishkaBlog.Plugins.AgentActions`), and its public reads an agent may
   # call with no sign-in through the CMS hub (a `hub:tools` plugin, `MishkaBlog.Plugins.HubTools`),
   # and its published posts as a source Mishka Automation's Knowledge searches where they are (a
-  # `knowledge:sources` plugin, `MishkaBlog.Plugins.KnowledgeSources`).
+  # `knowledge:sources` plugin, `MishkaBlog.Plugins.KnowledgeSources`), and the page a post opens on
+  # from its receipt (an `automation:receipt:links` plugin, `MishkaBlog.Plugins.ReceiptLinks`).
   @agent_plugins [
     MishkaBlog.Plugins.AgentOperations,
     MishkaBlog.Plugins.AgentActions,
     MishkaBlog.Plugins.HubTools,
-    MishkaBlog.Plugins.KnowledgeSources
+    MishkaBlog.Plugins.KnowledgeSources,
+    MishkaBlog.Plugins.ReceiptLinks
   ]
 
   # Each code block of a post being written is lexed in a task of its own under this supervisor — see
