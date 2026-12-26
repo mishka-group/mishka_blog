@@ -43,6 +43,7 @@ defmodule MishkaBlog.Collection do
   import Phoenix.Component, only: [sigil_H: 2, link: 1]
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
+  alias MishkaBlog.Resources.Helpers.Question
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaSlug.Change
   require Ash.Query
@@ -580,8 +581,10 @@ defmodule MishkaBlog.Collection do
         action :table_archive do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to archive this collection?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the collection “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -589,8 +592,8 @@ defmodule MishkaBlog.Collection do
           end
 
           ui do
-            label fn -> dgettext("mishka_gervaz", "Delete") end
-            icon "hero-trash"
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
             class @square_danger
           end
         end
@@ -598,8 +601,10 @@ defmodule MishkaBlog.Collection do
         action :table_unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to restore this collection?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the collection “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -639,10 +644,13 @@ defmodule MishkaBlog.Collection do
           action :menu_permanent_destroy do
             type :permanent_destroy
 
-            confirm dgettext_noop(
-                      "mishka_gervaz",
-                      "Are you sure you want to PERMANENTLY delete this collection? This action cannot be undone!"
-                    )
+            confirm fn record ->
+              dgettext(
+                "mishka_gervaz",
+                "Permanently delete the collection “{$name}”? This cannot be undone.",
+                name: Question.short(record.name)
+              )
+            end
 
             visible fn _record, state ->
               state.archive_status == :archived and state.template == @table_template
@@ -692,8 +700,10 @@ defmodule MishkaBlog.Collection do
         action :archive do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to archive this collection?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the collection “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -701,8 +711,8 @@ defmodule MishkaBlog.Collection do
           end
 
           ui do
-            label fn -> dgettext("mishka_gervaz", "Delete") end
-            icon "hero-trash"
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
             class @danger_action_class
           end
         end
@@ -710,8 +720,10 @@ defmodule MishkaBlog.Collection do
         action :unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to restore this collection?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the collection “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -728,10 +740,13 @@ defmodule MishkaBlog.Collection do
         action :permanent_destroy do
           type :permanent_destroy
 
-          confirm dgettext_noop(
-                    "mishka_gervaz",
-                    "Are you sure you want to PERMANENTLY delete this collection? This action cannot be undone!"
-                  )
+          confirm fn record ->
+            dgettext(
+              "mishka_gervaz",
+              "Permanently delete the collection “{$name}”? This cannot be undone.",
+              name: Question.short(record.name)
+            )
+          end
 
           visible fn _record, state ->
             state.archive_status == :archived and state.template != @table_template
@@ -764,20 +779,61 @@ defmodule MishkaBlog.Collection do
       bulk_actions do
         action :archive,
           type: :destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Archive selected collections?")
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Archive selected collections?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Archive the selected collection?}}\n* {{Archive {$count} selected collections?}}",
+                  count: count
+                )
+            end,
+            tone: :warn,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Archive") end
+          ]
 
         action :unarchive,
           type: :unarchive,
-          confirm: dgettext_noop("mishka_gervaz", "Restore selected collections?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Restore selected collections?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Restore the selected collection?}}\n* {{Restore {$count} selected collections?}}",
+                  count: count
+                )
+            end,
+            tone: :info,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Restore") end
+          ],
           visible: :archived
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm:
-            dgettext_noop(
-              "mishka_gervaz",
-              "Permanently delete selected collections? This cannot be undone."
-            ),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected collections? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected collection? This cannot be undone.}}\n* {{Permanently delete {$count} selected collections? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ],
           visible: :archived
       end
 

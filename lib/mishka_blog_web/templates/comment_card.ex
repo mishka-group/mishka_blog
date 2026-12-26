@@ -138,6 +138,7 @@ defmodule MishkaBlogWeb.Templates.CommentCard do
           />
         </:records>
       </Shared.card_scaffold>
+      {Gervaz.render_overlays(assigns)}
     </div>
     """
   end

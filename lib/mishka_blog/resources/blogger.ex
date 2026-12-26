@@ -43,6 +43,7 @@ defmodule MishkaBlog.Blogger do
   import Phoenix.Component, only: [sigil_H: 2]
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
+  alias MishkaBlog.Resources.Helpers.Question
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
@@ -532,8 +533,10 @@ defmodule MishkaBlog.Blogger do
         action :archive do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to archive this blogger?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the blogger “{$name}”?",
+              name: Question.short(record.display_name)
+            )
           end
 
           visible fn _record, state ->
@@ -541,8 +544,8 @@ defmodule MishkaBlog.Blogger do
           end
 
           ui do
-            label fn -> dgettext("mishka_gervaz", "Delete") end
-            icon "hero-trash"
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
             class @danger_action_class
           end
         end
@@ -550,8 +553,10 @@ defmodule MishkaBlog.Blogger do
         action :unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to restore this blogger?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the blogger “{$name}”?",
+              name: Question.short(record.display_name)
+            )
           end
 
           visible fn _record, state ->
@@ -568,10 +573,13 @@ defmodule MishkaBlog.Blogger do
         action :permanent_destroy do
           type :permanent_destroy
 
-          confirm dgettext_noop(
-                    "mishka_gervaz",
-                    "Are you sure you want to PERMANENTLY delete this blogger? This action cannot be undone!"
-                  )
+          confirm fn record ->
+            dgettext(
+              "mishka_gervaz",
+              "Permanently delete the blogger “{$name}”? This cannot be undone.",
+              name: Question.short(record.display_name)
+            )
+          end
 
           visible fn _record, state ->
             state.archive_status == :archived and state.template != @table_template
@@ -603,8 +611,10 @@ defmodule MishkaBlog.Blogger do
         action :table_archive do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to archive this blogger?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the blogger “{$name}”?",
+              name: Question.short(record.display_name)
+            )
           end
 
           visible fn _record, state ->
@@ -612,8 +622,8 @@ defmodule MishkaBlog.Blogger do
           end
 
           ui do
-            label fn -> dgettext("mishka_gervaz", "Delete") end
-            icon "hero-trash"
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
             class @square_danger
           end
         end
@@ -621,8 +631,10 @@ defmodule MishkaBlog.Blogger do
         action :table_unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to restore this blogger?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the blogger “{$name}”?",
+              name: Question.short(record.display_name)
+            )
           end
 
           visible fn _record, state ->
@@ -662,10 +674,13 @@ defmodule MishkaBlog.Blogger do
           action :menu_permanent_destroy do
             type :permanent_destroy
 
-            confirm dgettext_noop(
-                      "mishka_gervaz",
-                      "Are you sure you want to PERMANENTLY delete this blogger? This action cannot be undone!"
-                    )
+            confirm fn record ->
+              dgettext(
+                "mishka_gervaz",
+                "Permanently delete the blogger “{$name}”? This cannot be undone.",
+                name: Question.short(record.display_name)
+              )
+            end
 
             visible fn _record, state ->
               state.archive_status == :archived and state.template == @table_template

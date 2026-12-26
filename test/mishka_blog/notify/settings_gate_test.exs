@@ -114,4 +114,36 @@ defmodule MishkaBlog.Test.Notify.SettingsGateTest do
                Settings.definition(Notify.setting_key("blog:post:published"))
     end
   end
+
+  describe "a person's own switches" do
+    setup do
+      Settings.load_definitions()
+      :ok
+    end
+
+    # The rule Preferences asks before it draws a switch.
+    defp own(permissions, site_id) do
+      user = create_user_with_permissions!(permissions, site_id: site_id)
+
+      for type <- ~w(blog:post:published blog:post:held_back),
+          Settings.writable?(Settings.definition(Notify.user_setting_key(type)), user),
+          do: type
+    end
+
+    test "stand for those the notices are sent to, on a site and as a master" do
+      site = create_site!()
+
+      for permission <- ~w(admin:dashboard:blog:post admin:dashboard:blog:* *),
+          site_id <- [site.id, nil],
+          do: assert(length(own([permission], site_id)) == 2, permission)
+    end
+
+    test "do not stand for somebody who holds nothing of the blog, or another part of it" do
+      site = create_site!()
+
+      for permission <- ~w(admin:dashboard:document:section admin:dashboard:blog:tag),
+          site_id <- [site.id, nil],
+          do: assert(own([permission], site_id) == [], permission)
+    end
+  end
 end
