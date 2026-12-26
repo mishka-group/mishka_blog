@@ -6,7 +6,7 @@ defmodule MishkaBlog.Test.NotItsOwnParentTest do
   @moduledoc """
   An update that names a tag, a collection or a comment as its own parent is refused on the parent
   field with that record's message, through the update of a site and the update of a master; any
-  other record, or none, is taken as the parent.
+  other record it may have as its parent, or none, is taken.
   """
   use MishkaBlog.DataCase, async: false
 
@@ -17,6 +17,9 @@ defmodule MishkaBlog.Test.NotItsOwnParentTest do
   ]
 
   defp record(factory, site), do: apply(MishkaBlog.Test.Factory, factory, [[site_id: site.id]])
+
+  defp sibling(:create_comment!, comment), do: create_comment!(post_id: comment.post_id)
+  defp sibling(factory, record), do: record(factory, %{id: record.site_id})
 
   defp save(record, :update, params) do
     record
@@ -46,9 +49,8 @@ defmodule MishkaBlog.Test.NotItsOwnParentTest do
     end
 
     test "#{factory} #{action}: another record as the parent is taken" do
-      site = create_site!()
-      record = record(unquote(factory), site)
-      parent = record(unquote(factory), site)
+      record = record(unquote(factory), create_site!())
+      parent = sibling(unquote(factory), record)
 
       assert {:ok, updated} = save(record, unquote(action), %{unquote(field) => parent.id})
       assert Map.fetch!(updated, unquote(field)) == parent.id
