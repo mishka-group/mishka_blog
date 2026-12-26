@@ -12,6 +12,9 @@ defmodule MishkaBlog.Notifiers.NotifySettings do
   Delivery honours it: the engine gates every notification on
   `Settings.get(Notify.setting_key(type), true, site_id)` (site → global → default) before fanning it out.
 
+  Next to each, a person's own switch under Preferences turns their copy off. Only those the notice
+  is sent to see it: the holders of the blog's post area, as the two notifiers ask.
+
   This is the whole "dynamic, admin-managed, grouped-by-extension" settings story — no bespoke
   registry, just a Settings definition per type. Registered in `MishkaBlog.Application`.
 
@@ -22,6 +25,8 @@ defmodule MishkaBlog.Notifiers.NotifySettings do
   use Gettext, backend: MishkaCmsCore.Gettext
 
   alias MishkaCmsCore.{Notify, Settings}
+
+  @told "admin:dashboard:blog:post"
 
   @toggles [
     %{
@@ -56,7 +61,9 @@ defmodule MishkaBlog.Notifiers.NotifySettings do
             label: toggle.label,
             description: toggle.description
           ),
-          Notify.user_pref_definition(toggle.type, toggle.user_label)
+          toggle.type
+          |> Notify.user_pref_definition(toggle.user_label)
+          |> Map.put(:permission, @told)
         ]
       end)
 
