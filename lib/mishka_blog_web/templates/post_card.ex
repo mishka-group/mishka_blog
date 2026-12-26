@@ -144,6 +144,7 @@ defmodule MishkaBlogWeb.Templates.PostCard do
           />
         </:records>
       </Shared.card_scaffold>
+      {Gervaz.render_overlays(assigns)}
     </div>
     """
   end

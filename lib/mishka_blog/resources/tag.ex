@@ -43,6 +43,7 @@ defmodule MishkaBlog.Tag do
   import Phoenix.Component, only: [sigil_H: 2]
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
+  alias MishkaBlog.Resources.Helpers.Question
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaSlug.Change
   require Ash.Query
@@ -434,8 +435,10 @@ defmodule MishkaBlog.Tag do
         action :table_archive do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to archive this tag?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the tag “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -443,8 +446,8 @@ defmodule MishkaBlog.Tag do
           end
 
           ui do
-            label fn -> dgettext("mishka_gervaz", "Delete") end
-            icon "hero-trash"
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
             class @square_danger
           end
         end
@@ -452,8 +455,10 @@ defmodule MishkaBlog.Tag do
         action :table_unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Are you sure you want to restore this tag?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the tag “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible fn _record, state ->
@@ -506,8 +511,10 @@ defmodule MishkaBlog.Tag do
           action :archive do
             type :destroy
 
-            confirm fn _record ->
-              dgettext("mishka_gervaz", "Are you sure you want to archive this tag?")
+            confirm fn record ->
+              dgettext("mishka_gervaz", "Archive the tag “{$name}”?",
+                name: Question.short(record.name)
+              )
             end
 
             visible fn _record, state ->
@@ -515,8 +522,8 @@ defmodule MishkaBlog.Tag do
             end
 
             ui do
-              label fn -> dgettext("mishka_gervaz", "Delete") end
-              icon "hero-trash"
+              label fn -> dgettext("mishka_gervaz", "Archive") end
+              icon "hero-archive-box"
               class @menu_danger
             end
           end
@@ -524,8 +531,10 @@ defmodule MishkaBlog.Tag do
           action :unarchive do
             type :unarchive
 
-            confirm fn _record ->
-              dgettext("mishka_gervaz", "Are you sure you want to restore this tag?")
+            confirm fn record ->
+              dgettext("mishka_gervaz", "Restore the tag “{$name}”?",
+                name: Question.short(record.name)
+              )
             end
 
             visible fn _record, state ->
@@ -556,10 +565,13 @@ defmodule MishkaBlog.Tag do
           action :permanent_destroy do
             type :permanent_destroy
 
-            confirm dgettext_noop(
-                      "mishka_gervaz",
-                      "Are you sure you want to PERMANENTLY delete this tag? This action cannot be undone!"
-                    )
+            confirm fn record ->
+              dgettext(
+                "mishka_gervaz",
+                "Permanently delete the tag “{$name}”? This cannot be undone.",
+                name: Question.short(record.name)
+              )
+            end
 
             visible :archived
 
@@ -579,20 +591,61 @@ defmodule MishkaBlog.Tag do
       bulk_actions do
         action :archive,
           type: :destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Archive selected tags?")
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Archive selected tags?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Archive the selected tag?}}\n* {{Archive {$count} selected tags?}}",
+                  count: count
+                )
+            end,
+            tone: :warn,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Archive") end
+          ]
 
         action :unarchive,
           type: :unarchive,
-          confirm: dgettext_noop("mishka_gervaz", "Restore selected tags?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Restore selected tags?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Restore the selected tag?}}\n* {{Restore {$count} selected tags?}}",
+                  count: count
+                )
+            end,
+            tone: :info,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Restore") end
+          ],
           visible: :archived
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm:
-            dgettext_noop(
-              "mishka_gervaz",
-              "Permanently delete selected tags? This cannot be undone."
-            ),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected tags? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected tag? This cannot be undone.}}\n* {{Permanently delete {$count} selected tags? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ],
           visible: :archived
       end
 
