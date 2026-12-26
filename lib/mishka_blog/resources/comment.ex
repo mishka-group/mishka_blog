@@ -1028,18 +1028,8 @@ defmodule MishkaBlog.Comment do
           display_field :content
           search_field :content
           mode :search
-          depends_on :site_id
-
-          load fn query, state ->
-            site_id =
-              if state.master_user? do
-                Map.get(state.field_values, :site_id)
-              else
-                Map.get(state.current_user, :site_id)
-              end
-
-            Ash.Query.filter_input(query, %{site_id: site_id})
-          end
+          depends_on :post_id
+          load &MishkaBlog.Resources.Helpers.CommentThread.parents/2
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Parent Comment") end
@@ -1223,30 +1213,6 @@ defmodule MishkaBlog.Comment do
 
       # before/reject seam: a plugin can sanitize the changeset or add_error to reject the comment.
       change MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook
-
-      validate fn changeset, context ->
-        parent_id = Ash.Changeset.get_attribute(changeset, :parent_comment_id)
-        post_id = Ash.Changeset.get_attribute(changeset, :post_id)
-
-        if parent_id do
-          case Ash.get(MishkaBlog.Comment, parent_id, tenant: context.tenant, authorize?: false) do
-            {:ok, parent} when parent.post_id == post_id ->
-              :ok
-
-            {:ok, _} ->
-              {:error,
-               field: :parent_comment_id,
-               message: dgettext_noop("errors", "Parent comment must belong to the same post.")}
-
-            _ ->
-              {:error,
-               field: :parent_comment_id,
-               message: dgettext_noop("errors", "Parent comment not found.")}
-          end
-        else
-          :ok
-        end
-      end
     end
 
     update :update do
@@ -1680,6 +1646,14 @@ defmodule MishkaBlog.Comment do
               read_action: :master_read},
              where: [changing(:parent_comment_id)]
 
+    validate MishkaBlog.Resources.Validations.ParentInThread,
+      on: [:update],
+      where: [changing(:parent_comment_id)]
+
+    validate MishkaBlog.Resources.Validations.ParentInThread,
+      on: [:update],
+      where: [changing(:post_id), negate(changing(:parent_comment_id))]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :author_id,
               resource: MishkaCmsCore.Accounts.User,
@@ -1705,6 +1679,11 @@ defmodule MishkaBlog.Comment do
               read_action: :master_read},
              on: [:create],
              before_action?: true
+
+    validate MishkaBlog.Resources.Validations.ParentInThread,
+      on: [:create],
+      where: [present(:parent_comment_id)],
+      before_action?: true
 
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :author_id,

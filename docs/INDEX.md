@@ -59,3 +59,4 @@ errors, processes, telemetry, testing and performance.
 - [artifacts/README.md](artifacts/README.md): illustrated guides; none yet.
 - [handoffs/README.md](handoffs/README.md): how a handoff is written.
 - [handoffs/2026-12-25-before-publish.md](handoffs/2026-12-25-before-publish.md): a post asks before it goes live.
+- [handoffs/2026-12-26-comment-parent.md](handoffs/2026-12-26-comment-parent.md): a comment's parent is on the same post.

@@ -93,11 +93,21 @@ defmodule MishkaBlog.SiteLinksTest do
   defp make(:post, site), do: create_blog_post!(site_id: site.id, status: :published)
 
   defp make(:comment, site),
-    do: create_comment!(site_id: site.id, author_id: make(:user, site).id)
+    do: create_comment!(post_id: commented(site).id, author_id: make(:user, site).id)
 
   defp make(:blogger, site), do: create_blogger!(site_id: site.id)
   defp make(:team, site), do: create_team!(site_id: site.id, status: :active)
   defp make(:user, site), do: create_user!(site_id: site.id)
+
+  # The one post of `site` its comments are on, as a comment's parent is on its own post.
+  defp commented(site) do
+    BlogPost
+    |> Ash.Query.for_read(:read, %{}, tenant: site.id, authorize?: false)
+    |> Ash.Query.sort([:inserted_at, :id])
+    |> Ash.Query.limit(1)
+    |> Ash.read_one!()
+    |> Kernel.||(make(:post, site))
+  end
 
   defp kind(Tag), do: :tag
   defp kind(Collection), do: :collection
@@ -122,7 +132,7 @@ defmodule MishkaBlog.SiteLinksTest do
         |> Map.put(:language, "de")
 
       Comment ->
-        %{post_id: make(:post, site).id, content: "Hello there", status: :approved}
+        %{post_id: commented(site).id, content: "Hello there", status: :approved}
 
       Blogger ->
         %{user_id: make(:user, site).id, display_name: "Blogger #{n}", slug: "blogger-#{n}"}
@@ -1020,7 +1030,8 @@ defmodule MishkaBlog.SiteLinksTest do
   # site picked on a new record, the record's own site on an edit.
   defp offered(resource, field_name, lists, user, site) do
     state = MishkaGervaz.Form.Web.State.init("site-links", resource, user)
-    state = MishkaGervaz.Form.Web.State.update(state, field_values: %{site_id: site.id})
+    values = Map.merge(%{site_id: site.id}, chosen(resource, field_name, site))
+    state = MishkaGervaz.Form.Web.State.update(state, field_values: values)
     field = Enum.find(state.static.fields, &(&1.name == field_name))
 
     {:ok, options, _more?} =
@@ -1035,6 +1046,18 @@ defmodule MishkaBlog.SiteLinksTest do
 
     {field, options |> Enum.map(&elem(&1, 1)) |> Enum.reject(&is_nil/1)}
   end
+
+  # What the form holds beside the site when the picker is opened, and the field the picker waits for.
+  defp chosen(Comment, :parent_comment_id, site), do: %{post_id: commented(site).id}
+  defp chosen(_resource, _field, _site), do: %{}
+
+  defp waits_for(Comment, :parent_comment_id), do: :post_id
+  defp waits_for(_resource, _field), do: :site_id
+
+  # A site user's picker keeps to their own site whatever site the form names; a comment's parent is
+  # looked for on the post the form names.
+  defp site_asked(:parent_comment_id, ctx), do: ctx.site_a
+  defp site_asked(_field, ctx), do: ctx.site_b
 
   defp value(%{language_group_id: group}, :language_group_id), do: group
   defp value(record, _field), do: record.id
@@ -1143,9 +1166,11 @@ defmodule MishkaBlog.SiteLinksTest do
         theirs = make(@target, ctx.site_b)
 
         {field, for_master} = offered(@resource, @field, @lists, ctx.master, ctx.site_a)
-        {_field, for_site_user} = offered(@resource, @field, @lists, ctx.admin_a, ctx.site_b)
 
-        assert field.depends_on == :site_id
+        {_field, for_site_user} =
+          offered(@resource, @field, @lists, ctx.admin_a, site_asked(@field, ctx))
+
+        assert field.depends_on == waits_for(@resource, @field)
         assert value(ours, @field) in for_master
         refute value(theirs, @field) in for_master
         assert value(ours, @field) in for_site_user
