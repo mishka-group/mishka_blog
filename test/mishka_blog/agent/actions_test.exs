@@ -39,8 +39,33 @@ defmodule MishkaBlog.Agent.ActionsTest do
     for resource <- ~w(blog_post collection tag blogger team),
         do: assert(declared["blog:#{resource}:restore_version"].rule == :ask)
 
-    for name <- ~w(blog_post:unarchive comment:pin blog_post:read),
+    for resource <- ~w(collection tag blogger team comment),
+        do: assert(%{rule: :ask, rule_on: nil} = declared["blog:#{resource}:unarchive"])
+
+    # It is back as a draft.
+    for name <- ~w(blog_post:unarchive blog_post:read tag:create blogger:create),
         do: assert(declared["blog:#{name}"].rule == nil)
+  end
+
+  test "a change of what visitors see asks first, the same change of a draft runs alone" do
+    declared = declared()
+    shown = %{status: ["published", "scheduled"]}
+
+    for {resource, actions, on} <- [
+          {"blog_post",
+           ~w(update assign_bloggers add_blogger remove_blogger assign_collections add_collection
+              remove_collection assign_tags add_tag remove_tag), shown},
+          {"collection", ~w(update assign_posts add_post remove_post), %{status: ["active"]}},
+          {"team", ~w(update assign_members add_member remove_member), %{status: ["active"]}},
+          {"comment", ~w(update pin unpin), %{status: ["approved"]}}
+        ],
+        action <- actions,
+        do: assert(%{rule: :ask, rule_on: ^on} = declared["blog:#{resource}:#{action}"])
+
+    # Neither has a draft.
+    for name <- ~w(tag:update tag:assign_posts tag:add_post tag:remove_post
+                   blogger:update blogger:assign_teams blogger:add_team blogger:remove_team),
+        do: assert(%{rule: :ask, rule_when: nil, rule_on: nil} = declared["blog:#{name}"])
   end
 
   test "an edit that publishes or moderates in one call asks first, a plain edit runs alone" do
@@ -59,6 +84,9 @@ defmodule MishkaBlog.Agent.ActionsTest do
             %{rule: :ask, rule_when: %{status: ["approved", "flagged", "spam"]}} =
               declared["blog:#{name}"]
           )
+
+    for name <- ~w(collection:create collection:update team:create team:update),
+        do: assert(%{rule: :ask, rule_when: %{status: ["active"]}} = declared["blog:#{name}"])
 
     assert %{rule: nil, rule_when: nil} = declared["blog:blog_post:unarchive"]
   end

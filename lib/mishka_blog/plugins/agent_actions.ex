@@ -39,6 +39,8 @@ defmodule MishkaBlog.Plugins.AgentActions do
 
   ## Rules
 
+  What visitors see asks a person first, what they do not see yet runs alone.
+
     * `:person` for every `permanent_destroy`: it takes a post, a category, a tag, a blogger, a team
       or a comment and its whole history out of the database, with no undo. An agent archives
       with `destroy` instead.
@@ -47,15 +49,24 @@ defmodule MishkaBlog.Plugins.AgentActions do
     * `:ask` for a post's `publish`, `unpublish` and `schedule`: each changes what readers see, now
       or at its time.
     * `:ask` for `destroy` of a post, a category, a tag, a blogger, a team and a comment: archiving
-      takes it off the site's pages. Its `unarchive` is the undo and runs alone.
+      takes it off the site's pages.
+    * `:ask` for `unarchive` of a category, a tag, a blogger, a team and a comment: each is back on
+      the site's pages at once. A post's `unarchive` makes it a draft, so it runs alone.
     * `:ask` for `restore_version` of a post, a category, a tag, a blogger and a team: it puts an
       older version's content back over the current one, and the panel confirms it too.
     * `:ask` for a comment's `approve`, `flag` and `mark_spam`: approving shows a comment to
       readers, and the other two take it off the page.
-
-    * `:ask` for a post's `create` and `update` only when they set `status` to `published` or
-      `scheduled`, and for a comment's only when they set it to `approved`, `flagged` or `spam`:
-      the same change as `publish` or `approve`, sent in one edit, so it asks first like them.
+    * `:ask` for a `create` and an `update` that set `status` to what `publish` or `approve` would,
+      the same change sent in one edit: a post to `published` or `scheduled`, a category and a team
+      to `active`, a comment to `approved`, `flagged` or `spam`.
+    * `:ask` for a change of a record visitors see now: the `update` of a published or scheduled post,
+      of an active category or team and of an approved comment, a published or scheduled post's
+      authors, categories and tags, an active category's posts, an active team's members, and an
+      approved comment's `pin` and `unpin`. The same change of a draft runs alone, and so do the
+      words of a comment that is flagged or spam.
+    * `:ask` for the `update` of a tag and a blogger, a tag's posts and a blogger's teams: neither has
+      a draft, so visitors see each change. A new one shows nowhere until a post carries it, so its
+      `create` runs alone.
 
   ## Reads
 
@@ -146,9 +157,48 @@ defmodule MishkaBlog.Plugins.AgentActions do
       {MishkaBlog.Comment, :approve, :ask},
       {MishkaBlog.Comment, :flag, :ask},
       {MishkaBlog.Comment, :mark_spam, :ask},
+      {MishkaBlog.Collection, :unarchive, :ask},
+      {MishkaBlog.Tag, :unarchive, :ask},
+      {MishkaBlog.Blogger, :unarchive, :ask},
+      {MishkaBlog.Team, :unarchive, :ask},
+      {MishkaBlog.Comment, :unarchive, :ask},
       {MishkaBlog.BlogPost, :create, {:ask, when: [status: ["published", "scheduled"]]}},
-      {MishkaBlog.BlogPost, :update, {:ask, when: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :update,
+       {:ask,
+        when: [status: ["published", "scheduled"]], on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :assign_bloggers, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :add_blogger, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :remove_blogger, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :assign_collections,
+       {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :add_collection, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :remove_collection, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :assign_tags, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :add_tag, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.BlogPost, :remove_tag, {:ask, on: [status: ["published", "scheduled"]]}},
+      {MishkaBlog.Collection, :create, {:ask, when: [status: ["active"]]}},
+      {MishkaBlog.Collection, :update,
+       {:ask, when: [status: ["active"]], on: [status: ["active"]]}},
+      {MishkaBlog.Collection, :assign_posts, {:ask, on: [status: ["active"]]}},
+      {MishkaBlog.Collection, :add_post, {:ask, on: [status: ["active"]]}},
+      {MishkaBlog.Collection, :remove_post, {:ask, on: [status: ["active"]]}},
+      {MishkaBlog.Tag, :update, :ask},
+      {MishkaBlog.Tag, :assign_posts, :ask},
+      {MishkaBlog.Tag, :add_post, :ask},
+      {MishkaBlog.Tag, :remove_post, :ask},
+      {MishkaBlog.Blogger, :update, :ask},
+      {MishkaBlog.Blogger, :assign_teams, :ask},
+      {MishkaBlog.Blogger, :add_team, :ask},
+      {MishkaBlog.Blogger, :remove_team, :ask},
+      {MishkaBlog.Team, :create, {:ask, when: [status: ["active"]]}},
+      {MishkaBlog.Team, :update, {:ask, when: [status: ["active"]], on: [status: ["active"]]}},
+      {MishkaBlog.Team, :assign_members, {:ask, on: [status: ["active"]]}},
+      {MishkaBlog.Team, :add_member, {:ask, on: [status: ["active"]]}},
+      {MishkaBlog.Team, :remove_member, {:ask, on: [status: ["active"]]}},
       {MishkaBlog.Comment, :create, {:ask, when: [status: ["approved", "flagged", "spam"]]}},
-      {MishkaBlog.Comment, :update, {:ask, when: [status: ["approved", "flagged", "spam"]]}}
+      {MishkaBlog.Comment, :update,
+       {:ask, when: [status: ["approved", "flagged", "spam"]], on: [status: ["approved"]]}},
+      {MishkaBlog.Comment, :pin, {:ask, on: [status: ["approved"]]}},
+      {MishkaBlog.Comment, :unpin, {:ask, on: [status: ["approved"]]}}
     ]
 end
