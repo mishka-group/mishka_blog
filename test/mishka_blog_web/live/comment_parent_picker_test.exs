@@ -81,6 +81,14 @@ defmodule MishkaBlogWeb.Test.CommentParentPickerTest do
     view
   end
 
+  # The form reads the comment, and once it has it, the options of its pickers.
+  defp loaded(view) do
+    render_async(view, @await)
+    render(view)
+    render_async(view, @await)
+    view
+  end
+
   defp box(name), do: "#search-select-comment_form-#{name}"
 
   defp open_box(view, name) do
@@ -141,8 +149,7 @@ defmodule MishkaBlogWeb.Test.CommentParentPickerTest do
       |> element(~s([phx-click*="#{ctx.comment.id}"][phx-click*='"event":"edit"']))
       |> render_click()
 
-      render_async(view, @await)
-      view = open_box(view, "parent_comment_id")
+      view = view |> loaded() |> open_box("parent_comment_id")
 
       assert offered?(view, ctx.beside)
 
