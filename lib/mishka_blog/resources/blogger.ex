@@ -981,6 +981,8 @@ defmodule MishkaBlog.Blogger do
         ui_adapter MishkaCmsCoreWeb.UIAdapters.Admin
       end
 
+      events MishkaBlogWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         # While a profile is added, its slug follows the display name until the author types one.
         on_validate fn params, state ->

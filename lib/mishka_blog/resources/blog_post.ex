@@ -1474,6 +1474,8 @@ defmodule MishkaBlog.BlogPost do
         ui_adapter MishkaCmsCoreWeb.UIAdapters.Admin
       end
 
+      events MishkaBlogWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         # While a post is added, its slug follows the title until the author types one.
         on_validate fn params, state ->

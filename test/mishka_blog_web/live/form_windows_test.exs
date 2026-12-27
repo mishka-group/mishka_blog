@@ -5,8 +5,8 @@
 defmodule MishkaBlogWeb.Test.FormWindowsTest do
   @moduledoc """
   The add and edit window of every dashboard list (`MishkaBlogWeb.Live.Admin.Dashboard.FormWindow`):
-  its close button and Escape close it at once while its form holds nothing new, and ask "Discard
-  your changes?" once something is typed or a picture is chosen. A link, or the browser's Back, that
+  its close button, Escape and the form's Cancel close it at once while its form holds nothing new,
+  and ask "Discard your changes?" once something is typed or a picture is chosen. A link, or the browser's Back, that
   would leave the page asks the same.
   """
   use MishkaBlog.ConnCase
@@ -90,6 +90,13 @@ defmodule MishkaBlogWeb.Test.FormWindowsTest do
   defp form(resource), do: "##{FormInfo.component_id(resource)}-form"
   defp close_button(window), do: "##{window}-close"
 
+  defp cancel(view, window) do
+    view |> element(~s(##{window} [phx-click*='"event":"cancel"'])) |> render_click()
+    render_async(view, @await)
+    render(view)
+    view
+  end
+
   defp typed(view, resource, field) do
     box = "#{form(resource)} [name='form[#{field}]']"
     html = view |> element(box) |> render() |> LazyHTML.from_fragment()
@@ -156,6 +163,30 @@ defmodule MishkaBlogWeb.Test.FormWindowsTest do
         press(view, @add)
         assert typed(view, @resource, @field) == ""
       end
+
+      test "its Cancel closes at once while nothing is typed, and asks once something is", ctx do
+        view = ctx |> visit(@path) |> press(@add) |> cancel(@window)
+
+        refute has_element?(view, @question)
+        assert_hides(view, @window)
+
+        view |> press(@add) |> type(@resource, @field, "Half typed") |> cancel(@window)
+
+        assert has_element?(view, @question, "Discard your changes?")
+        refute_hides(view, @window)
+
+        press(view, "#{@question} [phx-click=question_cancel]")
+        assert typed(view, @resource, @field) == "Half typed"
+
+        cancel(view, @window)
+        view |> element(@question) |> render_submit()
+        render(view)
+        refute has_element?(view, @question)
+        assert_hides(view, @window)
+
+        press(view, @add)
+        assert typed(view, @resource, @field) == ""
+      end
     end
   end
 
@@ -199,6 +230,25 @@ defmodule MishkaBlogWeb.Test.FormWindowsTest do
     assert typed(view, Tag, "name") == "Saved"
   end
 
+  test "Cancel of an edit asks, and it opens again as it was saved", ctx do
+    tag = create_blog_tag!(site_id: ctx.site.id, name: "Saved")
+    edit = ~s([phx-click*="#{tag.id}"][phx-click*='"event":"edit"'])
+
+    view =
+      ctx
+      |> visit("/tags")
+      |> press(edit)
+      |> type(Tag, "name", "Renamed")
+      |> cancel("blog-tag-form-modal")
+
+    assert has_element?(view, @question, "Discard your changes?")
+
+    view |> element(@question) |> render_submit()
+    press(view, edit)
+
+    assert typed(view, Tag, "name") == "Saved"
+  end
+
   test "the window of a collection's language asks too", ctx do
     collection = create_collection!(site_id: ctx.site.id, name: "Saved")
     view = visit(ctx, "/collections")
@@ -214,6 +264,13 @@ defmodule MishkaBlogWeb.Test.FormWindowsTest do
 
     escape(view, "collection-edition-modal")
     assert has_element?(view, @question, "Discard your changes?")
+
+    press(view, "#{@question} [phx-click=question_cancel]")
+    cancel(view, "collection-edition-modal")
+    assert has_element?(view, @question, "Discard your changes?")
+
+    view |> element(@question) |> render_submit()
+    assert_hides(view, "collection-edition-modal")
   end
 
   describe "leaving the page" do
