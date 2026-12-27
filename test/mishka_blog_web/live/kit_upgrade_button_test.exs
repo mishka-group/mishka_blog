@@ -274,7 +274,11 @@ defmodule MishkaBlogWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#blog-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_text?(view, "#blog-kit-upgrade-archived-0", "blog-tag-cloud")
+      # The blog's pages draw it, so a core that can bring one back lists it apart, with a button of its own.
+      group =
+        if function_exported?(UiKitUpgrade, :needed?, 1), do: "needed", else: "archived"
+
+      assert has_text?(view, "#blog-kit-upgrade-#{group}-0", "blog-tag-cloud")
       assert has_text?(view, "#blog-kit-upgrade-safe", "Update #{@components - 1} components")
 
       view |> element("#blog-kit-upgrade-safe") |> render_click()

@@ -26,7 +26,7 @@ raises, the publish is refused.
 | Event | Runs before |
 |---|---|
 | `blog:post:before_publish` | a post goes live, in every way it can: the Publish button, a master's, a save as published and its schedule, whose refused post is a draft again |
-| `blog:blog_post:before_create` | a post is created by a site's admin |
+| `blog:blog_post:before_create` | a post is created, by a site's admin or by a master |
 | `blog:comment:before_create_public` | a signed-in reader's comment is kept |
 
 ## Before a read

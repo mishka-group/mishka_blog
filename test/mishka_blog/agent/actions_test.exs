@@ -13,10 +13,14 @@ defmodule MishkaBlog.Agent.ActionsTest do
     plugin: MishkaBlog.Plugins.AgentActions,
     summaries: :required
 
+  alias MishkaBlog.AgentRules
   alias MishkaBlog.Plugins.AgentActions
   alias MishkaCmsCore.Agent.Actions
 
   defp declared, do: Map.new(Actions.actions(AgentActions), &{&1.name, &1})
+
+  # What a rule says of the record. A core that reads no `on:` yet serves none.
+  defp on(action), do: Map.get(action, :rule_on)
 
   test "a permanent delete and a team's permissions are left to a person" do
     declared = declared()
@@ -39,8 +43,61 @@ defmodule MishkaBlog.Agent.ActionsTest do
     for resource <- ~w(blog_post collection tag blogger team),
         do: assert(declared["blog:#{resource}:restore_version"].rule == :ask)
 
-    for name <- ~w(blog_post:unarchive comment:pin blog_post:read),
+    for resource <- ~w(collection tag blogger team comment),
+        do:
+          assert(
+            {declared["blog:#{resource}:unarchive"].rule,
+             on(declared["blog:#{resource}:unarchive"])} == {:ask, nil}
+          )
+
+    # It is back as a draft.
+    for name <- ~w(blog_post:unarchive blog_post:read tag:create blogger:create),
         do: assert(declared["blog:#{name}"].rule == nil)
+  end
+
+  test "a change of what visitors see asks first, the same change of a draft runs alone" do
+    declared = declared()
+    shown = %{status: ["published", "scheduled"]}
+
+    for {resource, actions, on} <- [
+          {"blog_post",
+           ~w(update assign_bloggers add_blogger remove_blogger assign_collections add_collection
+              remove_collection assign_tags add_tag remove_tag), shown},
+          {"collection", ~w(update assign_posts add_post remove_post), %{status: ["active"]}},
+          {"team", ~w(update assign_members add_member remove_member), %{status: ["active"]}},
+          {"comment", ~w(update pin unpin), %{status: ["approved"]}}
+        ],
+        action <- actions do
+      declared = declared["blog:#{resource}:#{action}"]
+
+      assert declared.rule == :ask
+      assert on(declared) == if(AgentRules.on_the_record?(), do: on)
+    end
+
+    # Neither has a draft.
+    for name <- ~w(tag:update tag:assign_posts tag:add_post tag:remove_post
+                   blogger:update blogger:assign_teams blogger:add_team blogger:remove_team) do
+      assert %{rule: :ask, rule_when: nil} = declared["blog:#{name}"]
+      assert on(declared["blog:#{name}"]) == nil
+    end
+  end
+
+  test "a core that reads no `on:` yet is asked at least as often" do
+    rules = [
+      {MishkaBlog.Comment, :pin, {:ask, on: [status: ["approved"]]}},
+      {MishkaBlog.Comment, :update, {:ask, when: [status: ["spam"]], on: [status: ["approved"]]}},
+      {MishkaBlog.Comment, :create, {:ask, when: [status: ["spam"]]}},
+      {MishkaBlog.Comment, :destroy, :ask}
+    ]
+
+    assert AgentRules.readable(rules, true) == rules
+
+    assert AgentRules.readable(rules, false) == [
+             {MishkaBlog.Comment, :pin, :ask},
+             {MishkaBlog.Comment, :update, {:ask, when: [status: ["spam"]]}},
+             {MishkaBlog.Comment, :create, {:ask, when: [status: ["spam"]]}},
+             {MishkaBlog.Comment, :destroy, :ask}
+           ]
   end
 
   test "an edit that publishes or moderates in one call asks first, a plain edit runs alone" do
@@ -59,6 +116,9 @@ defmodule MishkaBlog.Agent.ActionsTest do
             %{rule: :ask, rule_when: %{status: ["approved", "flagged", "spam"]}} =
               declared["blog:#{name}"]
           )
+
+    for name <- ~w(collection:create collection:update team:create team:update),
+        do: assert(%{rule: :ask, rule_when: %{status: ["active"]}} = declared["blog:#{name}"])
 
     assert %{rule: nil, rule_when: nil} = declared["blog:blog_post:unarchive"]
   end
