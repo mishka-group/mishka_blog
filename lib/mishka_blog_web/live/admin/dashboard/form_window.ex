@@ -44,7 +44,6 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.FormWindow do
   alias MishkaCmsCoreWeb.UIAdapters.Admin
   alias MishkaGervaz.Resource.Info.Form, as: FormInfo
   alias MishkaGervaz.UIAdapters.Tailwind
-  alias Phoenix.LiveView.JS
 
   @leave :blog_leave_page
 
