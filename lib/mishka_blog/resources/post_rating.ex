@@ -146,6 +146,7 @@ defmodule MishkaBlog.PostRating do
     end
 
     bypass action_type(:read) do
+      forbid_unless actor_present()
       authorize_if expr(user_id == ^actor(:id))
     end
 
@@ -154,6 +155,7 @@ defmodule MishkaBlog.PostRating do
     end
 
     bypass action_type(:destroy) do
+      forbid_unless actor_present()
       authorize_if expr(user_id == ^actor(:id))
     end
 

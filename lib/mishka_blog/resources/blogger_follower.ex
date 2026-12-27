@@ -147,6 +147,7 @@ defmodule MishkaBlog.BloggerFollower do
 
     # Other actions check if actor owns the record
     policy action([:read, :toggle_notifications, :unfollow]) do
+      forbid_unless actor_present()
       authorize_if expr(follower_user_id == ^actor(:id))
     end
   end
