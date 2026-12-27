@@ -60,3 +60,4 @@ errors, processes, telemetry, testing and performance.
 - [handoffs/README.md](handoffs/README.md): how a handoff is written.
 - [handoffs/2026-12-25-before-publish.md](handoffs/2026-12-25-before-publish.md): a post asks before it goes live.
 - [handoffs/2026-12-26-comment-parent.md](handoffs/2026-12-26-comment-parent.md): a comment's parent is on the same post.
+- [handoffs/2026-12-27-ask-before-discarding.md](handoffs/2026-12-27-ask-before-discarding.md): a form window asks before it loses what was typed.

@@ -33,7 +33,7 @@ SPDX-License-Identifier: Apache-2.0
         <button
           type="button"
           id="add-post-btn"
-          phx-click={show_form_modal("blog-post-form-modal", MishkaBlog.BlogPost)}
+          phx-click={Windows.show("blog-post-form-modal", MishkaBlog.BlogPost)}
           class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-[17px] text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95 max-[560px]:flex-1! max-[560px]:justify-center!"
         >
           <.icon name="hero-plus" class="size-4" /> {gettext("Add Post")}
@@ -42,14 +42,11 @@ SPDX-License-Identifier: Apache-2.0
     </div>
 
     <%!-- Post Form Modal (MishkaGervaz) --%>
-    <.modal id="blog-post-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id={MishkaGervaz.Resource.Info.Form.component_id(MishkaBlog.BlogPost)}
-        resource={MishkaBlog.BlogPost}
-        current_user={@current_user}
-      />
-    </.modal>
+    <FormWindow.window
+      id="blog-post-form-modal"
+      resource={MishkaBlog.BlogPost}
+      current_user={@current_user}
+    />
 
     <%!-- Posts Table/PostCard Component (MishkaGervaz) --%>
     <.live_component
@@ -84,5 +81,7 @@ SPDX-License-Identifier: Apache-2.0
         empty_hint={gettext("Edits to this post will be recorded here.")}
       />
     </.modal>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

@@ -71,6 +71,7 @@ defmodule MishkaBlog.Comment do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
 
   alias MishkaBlog.Resources.Helpers.Question
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
 
   require Ash.Query
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
@@ -530,7 +531,7 @@ defmodule MishkaBlog.Comment do
 
         action :table_edit do
           type :edit
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("comment-form-modal") end
+          js fn _record -> FormWindow.shown("comment-form-modal") end
 
           visible fn _record, state ->
             state.archive_status == :active and state.template == @table_template
@@ -715,7 +716,7 @@ defmodule MishkaBlog.Comment do
             state.archive_status == :active and state.template != @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("comment-form-modal") end
+          js fn _record -> FormWindow.shown("comment-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

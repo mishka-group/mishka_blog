@@ -45,6 +45,7 @@ defmodule MishkaBlog.BlogPost do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   alias Ash.Error.Query.NotFound
   alias MishkaBlog.Resources.Helpers.Question
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
@@ -642,7 +643,7 @@ defmodule MishkaBlog.BlogPost do
             state.archive_status == :active and state.template != @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blog-post-form-modal") end
+          js fn _record -> FormWindow.shown("blog-post-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end
@@ -698,7 +699,7 @@ defmodule MishkaBlog.BlogPost do
             state.archive_status == :active and state.template == @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blog-post-form-modal") end
+          js fn _record -> FormWindow.shown("blog-post-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

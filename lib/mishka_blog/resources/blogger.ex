@@ -44,6 +44,7 @@ defmodule MishkaBlog.Blogger do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
   alias MishkaBlog.Resources.Helpers.Question
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
@@ -506,7 +507,7 @@ defmodule MishkaBlog.Blogger do
             state.archive_status == :active and state.template != @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blogger-form-modal") end
+          js fn _record -> FormWindow.shown("blogger-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end
@@ -599,7 +600,7 @@ defmodule MishkaBlog.Blogger do
             state.archive_status == :active and state.template == @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blogger-form-modal") end
+          js fn _record -> FormWindow.shown("blogger-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

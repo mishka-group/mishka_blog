@@ -44,6 +44,7 @@ defmodule MishkaBlog.Tag do
   import MishkaCmsCore.CoreComponents, only: [icon: 1]
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
   alias MishkaBlog.Resources.Helpers.Question
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaSlug.Change
   require Ash.Query
@@ -419,7 +420,7 @@ defmodule MishkaBlog.Tag do
 
         action :table_edit do
           type :edit
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blog-tag-form-modal") end
+          js fn _record -> FormWindow.shown("blog-tag-form-modal") end
 
           visible fn _record, state ->
             state.archive_status == :active and state.template == @table_template
@@ -485,7 +486,7 @@ defmodule MishkaBlog.Tag do
               state.archive_status == :active and state.template != @table_template
             end
 
-            js fn _record -> MishkaCmsCore.CoreComponents.show_modal("blog-tag-form-modal") end
+            js fn _record -> FormWindow.shown("blog-tag-form-modal") end
 
             ui do
               label fn -> dgettext("mishka_gervaz", "Edit") end

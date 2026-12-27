@@ -33,7 +33,7 @@ SPDX-License-Identifier: Apache-2.0
         <button
           type="button"
           id="add-tag-btn"
-          phx-click={show_form_modal("blog-tag-form-modal", MishkaBlog.Tag)}
+          phx-click={Windows.show("blog-tag-form-modal", MishkaBlog.Tag)}
           class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-[17px] text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95 max-[560px]:flex-1! max-[560px]:justify-center!"
         >
           <.icon name="hero-plus" class="size-4" /> {gettext("Add Tag")}
@@ -42,14 +42,11 @@ SPDX-License-Identifier: Apache-2.0
     </div>
 
     <%!-- Tag Form Modal (MishkaGervaz) --%>
-    <.modal id="blog-tag-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id={MishkaGervaz.Resource.Info.Form.component_id(MishkaBlog.Tag)}
-        resource={MishkaBlog.Tag}
-        current_user={@current_user}
-      />
-    </.modal>
+    <FormWindow.window
+      id="blog-tag-form-modal"
+      resource={MishkaBlog.Tag}
+      current_user={@current_user}
+    />
 
     <%!-- Tags Table/ChipGrid Component (MishkaGervaz) --%>
     <.live_component
@@ -84,5 +81,7 @@ SPDX-License-Identifier: Apache-2.0
         empty_hint={gettext("Edits to this tag will be recorded here.")}
       />
     </.modal>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

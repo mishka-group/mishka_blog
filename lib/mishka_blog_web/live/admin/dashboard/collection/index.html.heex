@@ -32,7 +32,7 @@ SPDX-License-Identifier: Apache-2.0
         <button
           type="button"
           id="add-collection-btn"
-          phx-click={show_form_modal("collection-form-modal", MishkaBlog.Collection)}
+          phx-click={Windows.show("collection-form-modal", MishkaBlog.Collection)}
           class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-[17px] text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
         >
           <.icon name="hero-plus" class="size-4" /> {gettext("Add Collection")}
@@ -41,14 +41,11 @@ SPDX-License-Identifier: Apache-2.0
     </div>
 
     <%!-- Collection Form Modal (MishkaGervaz) --%>
-    <.modal id="collection-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id={MishkaGervaz.Resource.Info.Form.component_id(MishkaBlog.Collection)}
-        resource={MishkaBlog.Collection}
-        current_user={@current_user}
-      />
-    </.modal>
+    <FormWindow.window
+      id="collection-form-modal"
+      resource={MishkaBlog.Collection}
+      current_user={@current_user}
+    />
 
     <%!-- Collections Table/CardGrid Component (MishkaGervaz) --%>
     <.live_component
@@ -115,11 +112,10 @@ SPDX-License-Identifier: Apache-2.0
       />
     </.modal>
 
-    <.modal
+    <FormWindow.frame
       id="collection-edition-modal"
-      width_class="max-w-[560px]"
-      padding_class="p-0"
-      on_cancel={JS.push("close_edition")}
+      class="sm:w-[min(560px,calc(100vw-48px))]"
+      body_class="p-0"
     >
       <CardChrome.modal_head
         icon="hero-language"
@@ -164,8 +160,11 @@ SPDX-License-Identifier: Apache-2.0
           resource={MishkaBlog.Collection}
           current_user={@current_user}
           record_id={@edition.id}
+          notify_dirty
         />
       </CardChrome.modal_body>
-    </.modal>
+    </FormWindow.frame>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>
