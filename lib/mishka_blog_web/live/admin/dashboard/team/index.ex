@@ -19,10 +19,9 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Team.Index do
 
   on_mount MishkaCmsCore.Accounts.AdminSite
 
-  import MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal, only: [close_modal: 2]
-
   alias MishkaBlog.Team
-  alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
+  alias MishkaBlogWeb.Live.Admin.Dashboard.{FormWindow, VersionsModal}
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -45,6 +44,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Team.Index do
       |> assign(:page_title, gettext("Teams"))
       |> assign(:url_state, nil)
       |> VersionsModal.assign_defaults()
+      |> FormWindow.attach()
 
     {:ok, new_socket}
   end
@@ -80,19 +80,19 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Team.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Team created successfully"))}
   end
 
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Team updated successfully"))}
   end
 
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_modal(socket, @form_modal)}
+    {:noreply, Windows.close(socket, @form_modal)}
   end
 
   def handle_info({:row_action, "show_versions", %{"id" => record_id}}, socket) do

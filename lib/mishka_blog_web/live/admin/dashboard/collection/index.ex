@@ -18,12 +18,11 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
 
   on_mount MishkaCmsCore.Accounts.AdminSite
 
-  import MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal, only: [open_modal: 2, close_modal: 2]
-
-  alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
+  alias MishkaBlogWeb.Live.Admin.Dashboard.{FormWindow, VersionsModal}
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.LanguageAccent
   alias MishkaCmsCore.Runtime.Languages
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -41,8 +40,6 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
     loaded: &__MODULE__.assign_editions/2
   ]
 
-  defp close_form_modal(socket), do: close_modal(socket, "collection-form-modal")
-
   @impl true
   def mount(_params, _session, socket) do
     socket = assign_new(socket, :current_user, fn -> nil end)
@@ -52,6 +49,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
       |> assign(:page_title, gettext("Collections"))
       |> assign(:url_state, nil)
       |> VersionsModal.assign_defaults()
+      |> FormWindow.attach()
       |> assign(:versions_editions, [])
       |> assign(:edition, nil)
       |> assign(:edition_loading, false)
@@ -68,11 +66,6 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
   @impl true
   def handle_event("show_edition", %{"id" => collection_id}, socket) do
     {:noreply, show_edition(socket, collection_id)}
-  end
-
-  @impl true
-  def handle_event("close_edition", _params, socket) do
-    {:noreply, socket |> assign(:edition, nil) |> assign(:edition_loading, false)}
   end
 
   @impl true
@@ -162,24 +155,20 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
     {:noreply, socket}
   end
 
-  # Two modals host the same Gervaz form — the page's own "Add / Edit", and the one an edition chip
-  # opens — and the form announces a save the same way from either. Whichever is open is the one to
-  # close, and an edition being set is what says which that is.
-  defp close_open_form(%{assigns: %{edition: edition}} = socket) when not is_nil(edition) do
-    socket |> close_modal(@edition_modal) |> assign(:edition, nil)
-  end
-
-  defp close_open_form(socket), do: close_form_modal(socket)
+  # Two windows host the same Gervaz form, the page's own "Add / Edit" and the one an edition chip
+  # opens, and the form announces a save the same way from either: the one that is open closes.
+  defp close_open_form(%{assigns: %{open_windows: open}} = socket),
+    do: Enum.reduce(open, socket, &Windows.close(&2, &1))
 
   # Reached two ways — a language chip on the card, and the row's Edit action — and both want the same
-  # modal over the same record, so neither owns the work.
+  # window over the same record, so neither owns the work.
   defp show_edition(socket, collection_id) do
     actor = socket.assigns.current_user
 
     socket
     |> assign(:edition, nil)
     |> assign(:edition_loading, true)
-    |> open_modal(@edition_modal)
+    |> Windows.open(@edition_modal)
     |> MishkaGervaz.Messages.start_async(:load_edition, fn ->
       load_edition(actor, collection_id)
     end)
@@ -198,7 +187,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Collection.Index do
     {:noreply,
      socket
      |> assign(:edition_loading, false)
-     |> close_modal(@edition_modal)
+     |> Windows.close(@edition_modal)
      |> put_flash(:error, gettext("Collection not found or access denied"))}
   end
 

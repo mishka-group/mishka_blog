@@ -20,10 +20,9 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Tag.Index do
 
   on_mount MishkaCmsCore.Accounts.AdminSite
 
-  import MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal, only: [open_modal: 2, close_modal: 2]
-
   alias MishkaBlog.Tag
-  alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
+  alias MishkaBlogWeb.Live.Admin.Dashboard.{FormWindow, VersionsModal}
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -46,6 +45,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Tag.Index do
       |> assign(:page_title, gettext("Tags"))
       |> assign(:url_state, nil)
       |> VersionsModal.assign_defaults()
+      |> FormWindow.attach()
 
     {:ok, new_socket}
   end
@@ -62,10 +62,11 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Tag.Index do
   def handle_event("show_edition", %{"id" => tag_id}, socket) do
     send_update(MishkaGervaz.Form.Web.Live,
       id: MishkaGervaz.Resource.Info.Form.component_id(Tag),
-      record_id: tag_id
+      record_id: tag_id,
+      reset: true
     )
 
-    {:noreply, open_modal(socket, @form_modal)}
+    {:noreply, Windows.open(socket, @form_modal)}
   end
 
   def handle_event("close_versions", _params, socket) do
@@ -92,19 +93,19 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Tag.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Tag created successfully"))}
   end
 
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Tag updated successfully"))}
   end
 
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_modal(socket, @form_modal)}
+    {:noreply, Windows.close(socket, @form_modal)}
   end
 
   def handle_info({:row_action, "show_versions", %{"id" => record_id}}, socket) do

@@ -9,3 +9,4 @@
 - [ ] Two `defstruct`s stand outside guarded_struct (hard rule 13): `lib/mishka_blog/page_source.ex` and `lib/mishka_blog/resources/__preparations/reader_locks.ex`.
 - [ ] The views and Analytics count a day in UTC, not in the site's time zone.
 - [ ] bcrypt_elixir (`mix.exs`): raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
+- [ ] `MishkaBlogWeb.Live.Admin.Dashboard.FormWindow` answers a held link itself: take `MishkaCmsCoreWeb.Live.Admin.Leave` once a `mishka_cms_core` with it is on Hex, and drop `leaving/3`, `decided/2` and the guard.

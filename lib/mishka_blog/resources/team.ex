@@ -54,6 +54,7 @@ defmodule MishkaBlog.Team do
   import MishkaGervaz.UIAdapters.Tailwind, only: [copy_button: 1]
   alias Ash.Error.Query.NotFound
   alias MishkaBlog.Resources.Helpers.Question
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.Media.Derivatives
   alias MishkaSlug.Change
@@ -512,7 +513,7 @@ defmodule MishkaBlog.Team do
 
         action :table_edit do
           type :edit
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("team-form-modal") end
+          js fn _record -> FormWindow.shown("team-form-modal") end
 
           visible fn _record, state ->
             state.archive_status == :active and state.template == @table_template
@@ -633,7 +634,7 @@ defmodule MishkaBlog.Team do
             state.archive_status == :active and state.template != @table_template
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("team-form-modal") end
+          js fn _record -> FormWindow.shown("team-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

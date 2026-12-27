@@ -42,15 +42,12 @@ SPDX-License-Identifier: Apache-2.0
     </div>
 
     <%!-- Comment Form Modal (MishkaGervaz) --%>
-    <.modal id="comment-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id={MishkaGervaz.Resource.Info.Form.component_id(MishkaBlog.Comment)}
-        resource={MishkaBlog.Comment}
-        current_user={@current_user}
-        defaults={@reply_defaults}
-      />
-    </.modal>
+    <FormWindow.window
+      id="comment-form-modal"
+      resource={MishkaBlog.Comment}
+      current_user={@current_user}
+      defaults={@reply_defaults}
+    />
 
     <%!-- Comments Table/CommentCard Component (MishkaGervaz) --%>
     <.live_component
@@ -60,5 +57,7 @@ SPDX-License-Identifier: Apache-2.0
       current_user={@current_user}
       url_state={@url_state}
     />
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

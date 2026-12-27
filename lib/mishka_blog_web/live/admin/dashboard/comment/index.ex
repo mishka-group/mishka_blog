@@ -18,20 +18,12 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
 
   on_mount MishkaCmsCore.Accounts.AdminSite
 
+  alias MishkaBlogWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaGervaz.Table.Web.UrlSync
 
   @form_modal "comment-form-modal"
-
-  defp open_modal(socket, id),
-    do: exec_modal_js(socket, id, MishkaCmsCore.CoreComponents.show_modal(id))
-
-  defp close_modal(socket, id),
-    do: exec_modal_js(socket, id, MishkaCmsCore.CoreComponents.hide_modal(id))
-
-  defp exec_modal_js(socket, id, js) do
-    push_event(socket, "gervaz:exec-js", %{target: id, js: Jason.encode!(js.ops)})
-  end
 
   @impl true
   def mount(_params, _session, socket) do
@@ -42,6 +34,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
       |> assign(:page_title, gettext("Comments"))
       |> assign(:url_state, nil)
       |> assign(:reply_defaults, nil)
+      |> FormWindow.attach()
 
     {:ok, new_socket}
   end
@@ -63,7 +56,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
       reset: true
     )
 
-    {:noreply, socket |> assign(:reply_defaults, nil) |> open_modal(@form_modal)}
+    {:noreply, socket |> assign(:reply_defaults, nil) |> Windows.open(@form_modal)}
   end
 
   @impl true
@@ -108,7 +101,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
         {:noreply,
          socket
          |> assign(:reply_defaults, defaults)
-         |> open_modal(@form_modal)}
+         |> Windows.open(@form_modal)}
 
       _not_found ->
         {:noreply, put_flash(socket, :error, gettext("Comment not found"))}
@@ -120,7 +113,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> assign(:reply_defaults, nil)
      |> put_flash(:success, gettext("Comment created successfully"))}
   end
@@ -128,12 +121,12 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Comment.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Comment updated successfully"))}
   end
 
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, socket |> close_modal(@form_modal) |> assign(:reply_defaults, nil)}
+    {:noreply, socket |> Windows.close(@form_modal) |> assign(:reply_defaults, nil)}
   end
 
   def handle_info(_message, socket), do: {:noreply, socket}

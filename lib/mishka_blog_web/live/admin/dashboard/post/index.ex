@@ -30,11 +30,10 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   # Tells an agent receipt this page received the broadcast of the post it is about.
   on_mount MishkaCmsCore.Agent.UiObserver
 
-  import MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal, only: [open_modal: 2, close_modal: 2]
-
   alias MishkaBlog.BlogPost
-  alias MishkaBlogWeb.Live.Admin.Dashboard.VersionsModal
+  alias MishkaBlogWeb.Live.Admin.Dashboard.{FormWindow, VersionsModal}
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaGervaz.Table.Web.UrlSync
@@ -58,6 +57,7 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
       |> assign(:url_state, nil)
       |> assign(:linked_post, nil)
       |> VersionsModal.assign_defaults()
+      |> FormWindow.attach()
 
     {:ok, new_socket}
   end
@@ -109,19 +109,19 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Post created successfully"))}
   end
 
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_modal(@form_modal)
+     |> Windows.close(@form_modal)
      |> put_flash(:success, gettext("Post updated successfully"))}
   end
 
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_modal(socket, @form_modal)}
+    {:noreply, Windows.close(socket, @form_modal)}
   end
 
   def handle_info({:row_action, "show_versions", %{"id" => record_id}}, socket) do
@@ -173,10 +173,11 @@ defmodule MishkaBlogWeb.Live.Admin.Dashboard.Post.Index do
   defp open_form(socket, post_id) do
     send_update(MishkaGervaz.Form.Web.Live,
       id: MishkaGervaz.Resource.Info.Form.component_id(BlogPost),
-      record_id: post_id
+      record_id: post_id,
+      reset: true
     )
 
-    open_modal(socket, @form_modal)
+    Windows.open(socket, @form_modal)
   end
 
   defp read_post(%User{site_id: nil} = user, id),
