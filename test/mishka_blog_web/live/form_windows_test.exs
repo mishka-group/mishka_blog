@@ -203,6 +203,9 @@ defmodule MishkaBlogWeb.Test.FormWindowsTest do
     collection = create_collection!(site_id: ctx.site.id, name: "Saved")
     view = visit(ctx, "/collections")
     render_click(view, "show_edition", %{"id" => collection.id})
+
+    # The page reads the edition, and only then the form it draws reads its record.
+    render_async(view, @await)
     render_async(view, @await)
 
     view
