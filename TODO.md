@@ -7,3 +7,4 @@
 - [ ] The Analytics page has a table and a form written by hand (hard rule 6): `lib/mishka_blog_web/live/admin/dashboard/analytics/`.
 - [ ] Two `defstruct`s stand outside guarded_struct (hard rule 13): `lib/mishka_blog/page_source.ex` and `lib/mishka_blog/resources/__preparations/reader_locks.ex`.
 - [ ] The views and Analytics count a day in UTC, not in the site's time zone.
+- [ ] bcrypt_elixir (`mix.exs`): raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
