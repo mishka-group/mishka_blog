@@ -792,6 +792,45 @@ defmodule MishkaBlog.SiteLinksTest do
       )
     end
 
+    # The `event:` that names the twin came to the core with `save_event_name/1`.
+    @before_hook Code.ensure_loaded!(MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook)
+    @tag skip: not function_exported?(@before_hook, :save_event_name, 1)
+    test "a master's new post is asked about as a site admin's, once and with its site", ctx do
+      with_plugin(
+        MishkaBlog.Test.Plugins.BlogPostBeforeCreateRelink,
+        "blog:blog_post:before_create",
+        fn ->
+          create = fn group ->
+            attrs =
+              BlogPost
+              |> new_attrs(ctx.site_a)
+              |> Map.merge(%{
+                site_id: ctx.site_a.id,
+                language_group_id: make(:post, ctx.site_a).id
+              })
+
+            result =
+              BlogPost
+              |> Ash.Changeset.for_create(:master_create, attrs,
+                actor: ctx.master,
+                context: %{relink: %{language_group_id: group.id}}
+              )
+              |> Ash.create()
+
+            {result, attrs.slug}
+          end
+
+          {result, slug} = create.(make(:post, ctx.site_b))
+          assert_refused(result, "a plugin setting a master's post's language group")
+          refute written?(BlogPost, ctx.site_a, :slug, slug)
+
+          ours = make(:post, ctx.site_a)
+          assert {{:ok, post}, _slug} = create.(ours)
+          assert post.language_group_id == ours.id
+        end
+      )
+    end
+
     # Every action that hands a plugin its changeset before the write is a create, and each link
     # its resource checks when the changeset is built is checked again after the plugin has run.
     test "every action a plugin rewrites checks its links after the plugin" do
@@ -810,6 +849,7 @@ defmodule MishkaBlog.SiteLinksTest do
             do: {resource, action}
 
       assert {BlogPost, :create} in Enum.map(hooked, fn {r, a} -> {r, a.name} end)
+      assert {BlogPost, :master_create} in Enum.map(hooked, fn {r, a} -> {r, a.name} end)
       assert {Comment, :create_public} in Enum.map(hooked, fn {r, a} -> {r, a.name} end)
 
       for {resource, action} <- hooked do

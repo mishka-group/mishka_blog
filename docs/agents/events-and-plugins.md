@@ -7,7 +7,7 @@ How Mishka Blog asks and tells plugins, and how a new event is added. Every exte
 | Part | Where |
 |---|---|
 | after a write, `blog:<resource>:after_<action>` and `after_save` | the core's notifier `PluginHook`, listed by every resource but `PostViewDaily` |
-| before a write | the core's change `PluginBeforeHook`, on `:create` of a post and `:create_public` of a comment |
+| before a write | the core's change `PluginBeforeHook`, on `:create` and `:master_create` of a post, under one name, and `:create_public` of a comment |
 | before a read | the core's preparation `PluginQueryHook`, on six public reads |
 | a post's HTML | the core's calculation `RenderContent` (`:rendered_content` of a post) |
 | a publish | `resources/__validations/publish_directly.ex` asks who may, `resources/__changes/publish_lifecycle.ex` asks whether this post may and tells |
