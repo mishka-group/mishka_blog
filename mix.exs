@@ -90,7 +90,7 @@ defmodule MishkaBlog.MixProject do
       mishka_dep(:mishka_installer, "~> 0.1.19"),
       {:guarded_struct, "~> 0.1.12"},
       mishka_dep(:mishka_cms_core, "~> 0.0.11-alpha.4"),
-      mishka_dep(:mishka_gervaz, "~> 0.0.17"),
+      mishka_dep(:mishka_gervaz, "~> 0.0.18-alpha.1"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:bcrypt_elixir, "~> 3.3"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
