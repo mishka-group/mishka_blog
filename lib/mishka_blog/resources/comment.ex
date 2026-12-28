@@ -1125,6 +1125,8 @@ defmodule MishkaBlog.Comment do
         end
       end
 
+      events MishkaBlogWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         on_cancel fn state -> state end
       end
